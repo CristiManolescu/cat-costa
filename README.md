@@ -6,7 +6,7 @@ Joc de petrecere: ghiciți prețurile reale (în lei) ale produselor din Lidl ș
 - **Telefoane:** deschide același site, alege „Sunt jucător”, scrie numele și codul.
 - Fiecare trimite prețul de pe telefon; TV-ul dezvăluie prețul real și dă puncte.
 
-Conexiunea TV ↔ telefoane folosește [PeerJS](https://peerjs.com) (WebRTC, gratuit, fără conturi).
+Conexiunea TV ↔ telefoane folosește MQTT prin WebSocket securizat (brokeri publici gratuiți HiveMQ și EMQX, fără conturi), deci merge pe orice rețea, inclusiv date mobile.
 Funcționează pe orice hosting static (GitHub Pages, Netlify etc.).
 
 Prețuri: lidl.ro (20 dec 2026) și catalogul Kaufland Sfântu Gheorghe de pe Wolt (dec 2026).

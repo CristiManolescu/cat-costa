@@ -210,72 +210,70 @@ const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Ma
 const basePts = (g,p) => Math.max(0, Math.round(100*(1 - Math.abs(g-p)/p)));
 
 // ---------- conexiunea live TV <-> telefoane ----------
-// Pe claude.ai: capabilitatea "room". Pe orice alt site (GitHub Pages etc.): PeerJS (WebRTC, gratuit, fără cont).
+// Pe claude.ai: capabilitatea "room". Pe orice alt site (GitHub Pages etc.): MQTT prin WebSocket securizat
+// (brokeri publici gratuiți, fără cont). Merge pe orice rețea, inclusiv date mobile, Android și iPhone.
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === "function");
 const roomP = IN_CLAUDE ? window.claude.use("room").catch(() => null) : Promise.resolve(null);
-const PEER_PREFIX = "catcosta-ro-v1-";
-function loadPeerJS(){
-  if (window.Peer) return Promise.resolve(true);
+const BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
+function loadMQTT(){
+  if (window.mqtt) return Promise.resolve(true);
   return new Promise(res => {
     const sc = document.createElement("script");
-    sc.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
-    sc.onload = () => res(!!window.Peer); sc.onerror = () => res(false);
+    sc.src = "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js";
+    sc.onload = () => res(!!window.mqtt); sc.onerror = () => res(false);
     document.head.appendChild(sc);
   });
 }
 // Imită interfața folosită de joc: presence(patch) + onPeers(cb) + leave()
-function peerHost(code){
+// Ne conectăm la doi brokeri deodată; ce vine de la oricare e bun (starea e trimisă mereu întreagă).
+function mqttRoom(code, asHost){
   return new Promise(resolve => {
-    let mine = {}, cbs = [], others = {}, conns = {}, done = false;
-    const peer = new Peer(PEER_PREFIX + code.toLowerCase());
+    const base = "catcosta-ro-v2/" + code.toUpperCase();
+    const me = "c" + Math.random().toString(36).slice(2, 12);
+    const myTopic = asHost ? base + "/host" : base + "/p/" + me;
+    let mine = {}, cbs = [], others = {}, resolved = false, api = null;
     const emit = () => { const peers = [{sameTab:true, presence:mine, updatedAt:Date.now()}].concat(Object.values(others)); cbs.forEach(f => f({peers})); };
-    const api = {
-      presence(patch){ Object.assign(mine, patch); for (const k in conns){ try { conns[k].send({t:"p", p:mine}); } catch(e){} } return Promise.resolve(); },
+    const send = c => { try { if (c.connected) c.publish(myTopic, JSON.stringify({p:mine}), {qos:0, retain:asHost}); } catch(e){} };
+    api = {
+      presence(patch){ Object.assign(mine, patch); clients.forEach(send); return Promise.resolve(); },
       onPeers(cb){ cbs.push(cb); setTimeout(emit, 0); return () => {}; },
-      leave(){ try { peer.destroy(); } catch(e){} return Promise.resolve(); }
+      leave(){ clearInterval(iv); clients.forEach(c => { try { if (!asHost && c.connected) c.publish(myTopic, JSON.stringify({bye:1})); c.end(true); } catch(e){} }); return Promise.resolve(); }
     };
-    peer.on("open", () => { done = true; resolve(api); });
-    peer.on("connection", conn => {
-      conn.on("open", () => { conns[conn.peer] = conn; try { conn.send({t:"p", p:mine}); } catch(e){} });
-      conn.on("data", d => { if (d && d.t === "p" && d.p && typeof d.p === "object"){ others[conn.peer] = {sameTab:false, presence:d.p, updatedAt:Date.now()}; emit(); } });
-      const drop = () => { delete conns[conn.peer]; delete others[conn.peer]; emit(); };
-      conn.on("close", drop); conn.on("error", drop);
+    const clients = BROKERS.map(url => {
+      const c = window.mqtt.connect(url, {clientId: me + Math.random().toString(36).slice(2, 6), reconnectPeriod: 2000, connectTimeout: 10000, clean: true, keepalive: 30});
+      c.on("connect", () => {
+        c.subscribe(asHost ? base + "/p/+" : base + "/host");
+        send(c);
+        if (!resolved){ resolved = true; resolve(api); }
+      });
+      c.on("message", (topic, buf) => {
+        let d; try { d = JSON.parse(String(buf)); } catch(e){ return; }
+        if (!d || typeof d !== "object") return;
+        const id = asHost ? topic.split("/").pop() : "host";
+        if (d.bye){ delete others[id]; emit(); return; }
+        if (!d.p || typeof d.p !== "object") return;
+        others[id] = {sameTab:false, presence:d.p, updatedAt:Date.now()};
+        emit();
+      });
+      c.on("error", () => {});
+      return c;
     });
-    peer.on("disconnected", () => { try { peer.reconnect(); } catch(e){} });
-    peer.on("error", e => { if (!done){ done = true; resolve(e && e.type === "unavailable-id" ? "taken" : null); } });
-    setTimeout(() => { if (!done){ done = true; resolve(null); } }, 12000);
-  });
-}
-function peerPlayer(code){
-  return new Promise(resolve => {
-    let mine = {}, cbs = [], host = null, conn = null, alive = true, done = false;
-    const peer = new Peer();
-    const emit = () => { const peers = [{sameTab:true, presence:mine, updatedAt:Date.now()}]; if (host) peers.push(host); cbs.forEach(f => f({peers})); };
-    const connect = () => {
-      if (!alive) return;
-      conn = peer.connect(PEER_PREFIX + code.toLowerCase(), {reliable:true});
-      conn.on("open", () => { try { conn.send({t:"p", p:mine}); } catch(e){} });
-      conn.on("data", d => { if (d && d.t === "p" && d.p && typeof d.p === "object"){ host = {sameTab:false, presence:d.p, updatedAt:Date.now()}; emit(); } });
-      conn.on("close", () => { host = null; emit(); setTimeout(connect, 2500); });
-    };
-    const api = {
-      presence(patch){ Object.assign(mine, patch); try { if (conn && conn.open) conn.send({t:"p", p:mine}); } catch(e){} return Promise.resolve(); },
-      onPeers(cb){ cbs.push(cb); setTimeout(emit, 0); return () => {}; },
-      leave(){ alive = false; try { peer.destroy(); } catch(e){} return Promise.resolve(); }
-    };
-    peer.on("open", () => { done = true; resolve(api); connect(); });
-    peer.on("error", e => {
-      if (e && e.type === "peer-unavailable"){ host = null; emit(); setTimeout(connect, 3000); return; }
-      if (!done){ done = true; resolve(null); }
-    });
-    peer.on("disconnected", () => { try { peer.reconnect(); } catch(e){} });
-    setTimeout(() => { if (!done){ done = true; resolve(null); } }, 12000);
+    // bătăi de inimă: fiecare își retrimite starea; gazda scoate jucătorii tăcuți de 25 s
+    const iv = setInterval(() => {
+      clients.forEach(send);
+      if (asHost){
+        const now = Date.now(); let ch = false;
+        for (const k in others) if (now - others[k].updatedAt > 25000){ delete others[k]; ch = true; }
+        if (ch) emit();
+      }
+    }, 5000);
+    setTimeout(() => { if (!resolved){ resolved = true; clearInterval(iv); resolve(null); } }, 15000);
   });
 }
 async function joinRoom(code, asHost){
   if (!IN_CLAUDE){
-    if (!(await loadPeerJS())) return null;
-    return asHost ? peerHost(code) : peerPlayer(code);
+    if (!(await loadMQTT())) return null;
+    return mqttRoom(code, asHost);
   }
   const r = await roomP;
   if (!r) return null;
@@ -527,14 +525,14 @@ function renderJoin(msg){
       <p class="mut">Codul e afișat sus, pe ecranul mare.</p>
       <form id="pForm">
         <label for="pName">Numele tău</label><input id="pName" maxlength="16" autocomplete="nickname" value="${esc(P.name)}">
-        <label for="pCode">Codul jocului</label><input id="pCode" maxlength="4" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800" value="${esc(P.code)}">
+        <label for="pCode">Codul jocului</label><input id="pCode" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800" value="${esc(P.code)}">
         <p class="small" id="pMsg">${esc(msg || "")}</p>
         <button style="width:100%;margin-top:6px">Intră</button>
       </form>
     </div>`;
   $("pForm").onsubmit = e => {
     e.preventDefault();
-    const n = $("pName").value.trim().slice(0,16), c = $("pCode").value.trim().toUpperCase();
+    const n = $("pName").value.trim().slice(0,16), c = $("pCode").value.replace(/[^a-z]/gi,"").toUpperCase();
     if (!n){ $("pMsg").textContent = "Scrie-ți numele."; return; }
     if (!/^[A-Z]{4}$/.test(c)){ $("pMsg").textContent = "Codul are 4 litere."; return; }
     P.name = n; P.code = c; store.set("cc-player", {pid:P.pid, name:n, code:c});
