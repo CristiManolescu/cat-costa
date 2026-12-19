@@ -53,7 +53,7 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
         <button id="goHost">Ecranul mare (TV) <span>→</span></button>
         <button id="goPlayer" class="ghost">Sunt jucător (telefon) <span>→</span></button>
       </div>
-      <p class="small" style="margin-top:18px">34 de produse cu poză, prețuri reale în lei, de la Lidl și Kaufland România (decembrie 2026).</p>
+      <p class="small" style="margin-top:18px">100 de produse cu poză, prețuri reale în lei, de la Lidl și Kaufland România (decembrie 2026). Joacă pe produse sau pe coșuri.</p>
     </div>
     <div class="pricetag" aria-hidden="true">
       <img src="img/jacobs.jpg" alt="" style="width:170px;height:170px;object-fit:contain;background:#fff;border-radius:14px;display:block;margin-bottom:12px"><div class="what">Jacobs Krönung, 250 g</div>
@@ -78,7 +78,7 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 .plist .st.done{color:var(--ok)}
 .plist input{width:110px;min-height:40px;padding:6px 10px}
 .main{display:flex;flex-direction:column;gap:20px}
-.setup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.setup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .howto{background:var(--card);border-radius:22px;padding:24px;font-size:19px}
 .howto ol{margin:8px 0 0;padding-left:22px}
 .howto li{margin:6px 0}
@@ -110,6 +110,15 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 .badge{font-size:13px;font-weight:800;background:var(--acc);color:#fff;border-radius:99px;padding:2px 8px;margin-left:8px}
 .team{background:var(--tag);color:var(--tagink);border-radius:18px;padding:16px 20px;font-weight:800;font-size:19px}
 .src{font-size:13px;color:var(--mut)}
+.basket{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.bitem{background:#fff;color:#16261f;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.bitem img{width:100%;aspect-ratio:1;object-fit:contain}
+.bitem b{font-size:clamp(15px,1.5vw,20px);line-height:1.2}
+.bitem .sz{font-weight:600;color:#4b5f55}
+.bprices{display:grid;gap:6px}
+.bprices div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:6px 14px 6px 6px}
+.bprices img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px}
+.bprices b{color:var(--tag)}
 .podium{display:grid;gap:10px}
 @media(max-width:900px){.stage{grid-template-columns:1fr}.setup{grid-template-columns:1fr}.reveal{grid-template-columns:1fr}.prod{grid-template-columns:1fr;text-align:center}}
 </style>
@@ -149,6 +158,11 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 .sent{margin-top:14px;background:var(--bg2);border-radius:14px;padding:14px;font-weight:600}
 .sent b{color:var(--tag);font-size:24px}
 .ptimer{font-family:"Archivo Black";color:var(--tag);font-size:22px;float:right}
+.pbasket{display:grid;gap:8px;margin:8px 0 16px}
+.pbasket div{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center}
+.pbasket img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:10px}
+.pbasket b{display:block;font-size:15px;line-height:1.25}
+.pbasket em{font-style:normal;font-weight:800;color:var(--tag)}
 .bigpts{font-family:"Archivo Black";font-size:56px;color:var(--tag);line-height:1}
 </style>
 <section id="player" class="hide">
@@ -199,7 +213,74 @@ const PRODUCTS = [
   {i:"hs",n:"Șampon Head & Shoulders 2în1 Menthol",s:"400 ml",st:"Kaufland",p:29.89,src:"K"},
   {i:"elseve",n:"Șampon Elseve Ulei Extraordinar",s:"400 ml",st:"Kaufland",p:27.99,src:"K"},
   {i:"persil",n:"Detergent pudră Persil Active Clean",s:"1,5 kg",st:"Kaufland",p:40.66,src:"K"},
-  {i:"selection",n:"Detergent pudră Selection Universal",s:"8 kg",st:"Kaufland",p:50.83,src:"K"}
+  {i:"selection",n:"Detergent pudră Selection Universal",s:"8 kg",st:"Kaufland",p:50.83,src:"K"},
+  // --- adăugate în decembrie 2026: Kaufland (catalog Wolt) și Lidl (lidl.ro) ---
+  {i:"milka-cookies",n:"Biscuiți Milka Choco Cookies",s:"135 g",st:"Kaufland",p:6.99,src:"K"},
+  {i:"oreo",n:"Biscuiți Oreo Original",s:"154 g",st:"Kaufland",p:7.19,src:"K"},
+  {i:"milka-moo",n:"Biscuiți Milka Choco Moo",s:"120 g",st:"Kaufland",p:5.89,src:"K"},
+  {i:"belvita",n:"Biscuiți belVita cu fructe de pădure",s:"300 g",st:"Kaufland",p:13.85,src:"K"},
+  {i:"milka-grains",n:"Biscuiți Milka Choco Grains",s:"126 g",st:"Kaufland",p:5.89,src:"K"},
+  {i:"oreo-crumbs",n:"Oreo Crumbs (bucățele)",s:"300 g",st:"Kaufland",p:15.99,src:"K"},
+  {i:"pfanner",n:"Nectar de ananas Pfanner",s:"2 L",st:"Kaufland",p:22.99,src:"K"},
+  {i:"santal-portocale",n:"Nectar de portocale Santal",s:"1 L",st:"Kaufland",p:13.99,src:"K"},
+  {i:"santal-ananas",n:"Nectar de ananas Santal",s:"1 L",st:"Kaufland",p:11.09,src:"K"},
+  {i:"tymbark",n:"Nectar de piersici Tymbark",s:"1 L",st:"Kaufland",p:8.99,src:"K"},
+  {i:"donsimon",n:"Nectar de mango Don Simon",s:"1,5 L",st:"Kaufland",p:31.49,src:"K"},
+  {i:"sirop-soc",n:"Sirop de soc Mautner Markhof, fără zahăr",s:"0,7 L",st:"Kaufland",p:21.49,src:"K"},
+  {i:"cotnari-feteasca",n:"Vin Cotnari Fetească Albă, demidulce",s:"0,75 L",st:"Kaufland",p:18.99,src:"K"},
+  {i:"cotnari-tamaioasa",n:"Vin Cotnari Tămâioasă Românească, dulce",s:"0,75 L",st:"Kaufland",p:18.99,src:"K"},
+  {i:"cotnari-selectionat",n:"Vin Cotnari Selecționat, demidulce",s:"1 L",st:"Kaufland",p:18.49,src:"K"},
+  {i:"cotnari-3l",n:"Vin Cotnari Etichetă Galbenă, demisec, la cutie",s:"3 L",st:"Kaufland",p:43.49,src:"K"},
+  {i:"murfatlar",n:"Vin Murfatlar Zestrea Sauvignon Blanc, sec",s:"0,75 L",st:"Kaufland",p:19.99,src:"K"},
+  {i:"fistic",n:"Fistic Nutline",s:"150 g",st:"Kaufland",p:26.79,src:"K"},
+  {i:"mogyi",n:"Arahide prăjite și sărate Mogyi",s:"300 g",st:"Kaufland",p:12.29,src:"K"},
+  {i:"klc-arahide",n:"Arahide prăjite și sărate K-Classic",s:"500 g",st:"Kaufland",p:9.99,src:"K"},
+  {i:"nutline-seminte",n:"Semințe pestrițe cu sare Nutline",s:"300 g",st:"Kaufland",p:10.03,src:"K"},
+  {i:"lacornette",n:"Semințe negre La Cornette",s:"100 g",st:"Kaufland",p:3.14,src:"K"},
+  {i:"star",n:"Pufuleți Star cu arahide și alune",s:"80 g",st:"Kaufland",p:4.95,src:"K"},
+  {i:"flips",n:"Peanut Flips K-Classic",s:"150 g",st:"Kaufland",p:4.59,src:"K"},
+  {i:"ladorna-lapte",n:"Lapte UHT La Dorna 3,5%",s:"1 L",st:"Kaufland",p:10.99,src:"K"},
+  {i:"prodlacta",n:"Lapte de la munte Prodlacta 1,5%",s:"1 L",st:"Kaufland",p:8.99,src:"K"},
+  {i:"zuzu",n:"Lapte Zuzu Barista pentru cafea",s:"1 L",st:"Kaufland",p:11.99,src:"K"},
+  {i:"fulga",n:"Lapte Fulga cu banane",s:"200 ml",st:"Kaufland",p:4.29,src:"K"},
+  {i:"ladorna-smantana",n:"Smântână pentru gătit La Dorna 15%",s:"200 ml",st:"Kaufland",p:8.39,src:"K"},
+  {i:"ladorna-1l",n:"Smântână pentru gătit La Dorna 32%",s:"1 L",st:"Kaufland",p:36.85,src:"K"},
+  {i:"grancucina",n:"Cremă vegetală pentru gătit Gran Cucina",s:"500 ml",st:"Kaufland",p:12.99,src:"K"},
+  {i:"wein",n:"Șuncă crud-uscată Wein",s:"100 g",st:"Kaufland",p:8.49,src:"K"},
+  {i:"caroli",n:"Șuncă Praga Caroli",s:"650 g",st:"Kaufland",p:38.99,src:"K"},
+  {i:"meda",n:"Șuncă Praga Meda, felii",s:"200 g",st:"Kaufland",p:9.99,src:"K"},
+  {i:"sissi",n:"Șuncă din pulpă de porc Sissi",s:"170 g",st:"Kaufland",p:12.19,src:"K"},
+  {i:"pizza",n:"Pizza Edenia Prosciutto e Funghi, congelată",s:"345 g",st:"Kaufland",p:18.99,src:"K"},
+  {i:"aviko",n:"Cartofi prăjiți Aviko Zig Zag, congelați",s:"1 kg",st:"Kaufland",p:14.99,src:"K"},
+  {i:"frosta",n:"Batoane de pește Frosta",s:"450 g",st:"Kaufland",p:22.89,src:"K"},
+  {i:"creveti",n:"Creveți prefierți Ocean Fish",s:"500 g",st:"Kaufland",p:64.05,src:"K"},
+  {i:"edenia-creveti",n:"Creveți pane Edenia",s:"225 g",st:"Kaufland",p:38.49,src:"K"},
+  {i:"riomare",n:"Ton în ulei de măsline Rio Mare",s:"3 × 80 g",st:"Kaufland",p:28.99,src:"K"},
+  {i:"navodul",n:"File de macrou în sos tomat Năvodul Plin",s:"180 g",st:"Kaufland",p:9.99,src:"K"},
+  {i:"calvo",n:"Sardine în ulei de măsline Calvo",s:"115 g",st:"Kaufland",p:16.49,src:"K"},
+  {i:"windfish",n:"Sardine în ulei Windfish",s:"240 g",st:"Kaufland",p:12.49,src:"K"},
+  {i:"campeneasca",n:"Pâine albă Câmpenească cu maia",s:"600 g",st:"Kaufland",p:8.69,src:"K"},
+  {i:"kbtoast",n:"Pâine toast KB",s:"600 g",st:"Kaufland",p:9.65,src:"K"},
+  {i:"barilla",n:"Spaghetti Barilla n.5",s:"1 kg",st:"Kaufland",p:10.59,src:"K"},
+  {i:"emiliane",n:"Taglierini cu ou Barilla Emiliane",s:"250 g",st:"Kaufland",p:10.99,src:"K"},
+  {i:"baneasa-spaghete",n:"Spaghete cu ou Băneasa",s:"400 g",st:"Kaufland",p:5.39,src:"K"},
+  {i:"baneasa-tagliatelle",n:"Tagliatelle Băneasa",s:"200 g",st:"Kaufland",p:3.69,src:"K"},
+  {i:"raureni",n:"Roșii tocate țărănești Răureni",s:"700 g",st:"Kaufland",p:10.19,src:"K"},
+  {i:"olympia",n:"Roșii tăiate cuburi Olympia",s:"400 g",st:"Kaufland",p:8.49,src:"K"},
+  {i:"faina-cozonac",n:"Făină pentru cozonac Băneasa",s:"1 kg",st:"Kaufland",p:3.05,src:"K"},
+  {i:"titan",n:"Făină albă 000 Titan",s:"1 kg",st:"Kaufland",p:2.35,src:"K"},
+  {i:"pedigree-junior",n:"Hrană umedă câini Pedigree Junior",s:"4 × 100 g",st:"Kaufland",p:11.99,src:"K"},
+  {i:"pedigree-adult",n:"Hrană umedă câini Pedigree Adult",s:"4 × 100 g",st:"Kaufland",p:11.99,src:"K"},
+  {i:"friskies",n:"Hrană uscată câini Friskies Balance",s:"2,4 kg",st:"Kaufland",p:37.19,src:"K"},
+  {i:"friskies-dental",n:"Recompense câini Friskies Dental Fresh",s:"110 g",st:"Kaufland",p:6.59,src:"K"},
+  {i:"cesar",n:"Hrană câini Cesar, vită și ficat",s:"150 g",st:"Kaufland",p:5.99,src:"K"},
+  {i:"persil-gel",n:"Detergent gel Persil Deep Clean",s:"3,96 L",st:"Kaufland",p:98.99,src:"K"},
+  {i:"ariel-lichid",n:"Detergent lichid Ariel Color",s:"2,7 L",st:"Kaufland",p:84.99,src:"K"},
+  {i:"ariel-caps",n:"Capsule detergent Ariel Color",s:"44 buc",st:"Kaufland",p:79.99,src:"K"},
+  {i:"dero",n:"Detergent lichid Dero Pro",s:"0,9 L",st:"Kaufland",p:31.69,src:"K"},
+  {i:"pilos-lapte",n:"Lapte de consum Pilos",s:"1,5 L",st:"Lidl",p:7.49,src:"L"},
+  {i:"kefir",n:"Kefir din lapte de vacă Artesana",s:"350 ml",st:"Lidl",p:8.49,src:"L"},
+  {i:"milka",n:"Ciocolată Milka cu lapte alpin",s:"100 g",st:"Lidl",p:9.99,src:"L"}
 ];
 
 // ---------- utilitare ----------
@@ -307,10 +388,17 @@ function show(v){ for (const id of ["home","host","player"]) $(id).classList.tog
 let G = null, hRoom = null, live = {}, lastLeft = -1, tick = null;
 
 function newGame(code){
-  return {id: rid(6), code: code || rid(4), ph:"lobby", r:0, n:10, timer:30, st:"all", deck:[], end:0,
+  return {v:2, id: rid(6), code: code || rid(4), ph:"lobby", mode:"single", r:0, n:10, timer:30, st:"all", deck:[], end:0,
     scores:{}, manual:[], guesses:{}, gtime:{}, res:null, team:0, teamN:0};
 }
-function cur(){ return G.deck[G.r-1]; }
+const PBY = Object.fromEntries(PRODUCTS.map(p => [p.i, p]));
+// o rundă = listă de produse; la „Produs individual” are un singur produs, la „Coș” 4–5. Prețul rundei = suma.
+function cur(){
+  const items = (G.deck[G.r-1] || []).map(k => PBY[k]).filter(Boolean);
+  const p = Math.round(items.reduce((t, x) => t + x.p, 0) * 100) / 100;
+  return {items, p, basket: items.length > 1};
+}
+const unit = () => G.mode === "basket" ? "Coșul" : "Produsul";
 
 function players(){
   const list = [];
@@ -336,9 +424,9 @@ function publish(){
   store.set("cc-host", G);
   if (!hRoom) return;
   const s = {id:G.id, ph:G.ph, r:G.r, n:G.n};
-  if (G.ph === "guess" || G.ph === "reveal"){ const c = cur(); s.p = {i:c.i, n:c.n, s:c.s, st:c.st}; }
+  if (G.ph === "guess" || G.ph === "reveal"){ const c = cur(); s.b = c.items.map(x => [x.i, x.n.slice(0,60), x.s, x.st]); }
   if (G.ph === "guess") s.left = G.timer ? Math.max(0, Math.ceil((G.end - Date.now())/1000)) : -1;
-  if (G.ph === "reveal"){ s.price = cur().p; s.res = G.res.rows.map(x => [x.pid, x.name.slice(0,16), x.g, x.pts, x.fast || 0]); s.team = G.res.team; }
+  if (G.ph === "reveal"){ s.price = cur().p; s.bp = cur().items.map(x => x.p); s.res = G.res.rows.map(x => [x.pid, x.name.slice(0,16), x.g, x.pts, x.fast || 0]); s.team = G.res.team; }
   if (G.ph === "final" || G.ph === "reveal") s.sc = ranking().slice(0,20).map(x => [x.pid, x.name.slice(0,16), x.score]);
   if (G.ph === "final") s.tp = G.teamN ? Math.round(G.team / G.teamN) : 0;
   hRoom.presence({role:"host", s}).catch(()=>{});
@@ -349,8 +437,21 @@ function ranking(){
 }
 
 function startGame(){
-  let pool = PRODUCTS.filter(p => G.st === "all" || p.st === G.st);
-  G.deck = shuffle(pool).slice(0, Math.min(G.n, pool.length));
+  const pool = PRODUCTS.filter(p => G.st === "all" || p.st === G.st).map(p => p.i);
+  if (G.mode === "basket"){
+    // coșuri de 4–5 produse diferite; produsele nu se repetă până nu s-au folosit toate
+    let bag = shuffle(pool); G.deck = [];
+    for (let r = 0; r < G.n; r++){
+      const size = 4 + Math.floor(Math.random()*2), b = [];
+      while (b.length < size){
+        if (!bag.length) bag = shuffle(pool);
+        const k = bag.pop(); if (!b.includes(k)) b.push(k);
+      }
+      G.deck.push(b);
+    }
+  } else {
+    G.deck = shuffle(pool).slice(0, Math.min(G.n, pool.length)).map(k => [k]);
+  }
   G.n = G.deck.length;
   G.scores = {}; G.team = 0; G.teamN = 0;
   for (const p of players()) G.scores[p.pid] = {name:p.name, score:0};
@@ -436,30 +537,32 @@ function renderHost(){
         <ol>
           <li>Deschideți același link pe telefon și alegeți <b>Sunt jucător</b>.</li>
           <li>Introduceți codul <b style="color:var(--tag)">${esc(G.code)}</b> și numele vostru.</li>
-          <li>La fiecare produs, scrieți prețul în lei. Cine e mai aproape ia mai multe puncte.</li>
+          <li>${G.mode === "basket" ? "La fiecare coș, scrieți <b>totalul</b> în lei pentru toate produsele din el." : "La fiecare produs, scrieți prețul în lei."} Cine e mai aproape ia mai multe puncte.</li>
         </ol>
       </div>
       <div class="setup">
-        <div><label for="sN">Produse</label><select id="sN">${[5,10,15,20,34].map(v=>`<option ${v===G.n?"selected":""} value="${v}">${v===34?"Toate (34)":v}</option>`).join("")}</select></div>
+        <div><label for="sM">Mod de joc</label><select id="sM">${[["single","Produs individual"],["basket","Coș de 4–5 produse (ghicești totalul)"]].map(([v,t])=>`<option ${v===G.mode?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
+        <div><label for="sN">Runde</label><select id="sN">${[5,10,15,20,30].map(v=>`<option ${v===G.n?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
         <div><label for="sT">Timp pe produs</label><select id="sT">${[[20,"20 secunde"],[30,"30 secunde"],[45,"45 secunde"],[60,"60 secunde"],[0,"Fără limită"]].map(([v,t])=>`<option ${v===G.timer?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
         <div><label for="sS">Magazin</label><select id="sS">${[["all","Lidl și Kaufland"],["Lidl","Doar Lidl"],["Kaufland","Doar Kaufland"]].map(([v,t])=>`<option ${v===G.st?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
       </div>
       <div class="actions"><button id="hStart">Începe jocul</button></div>
       <p class="small">Punctaj: până la 100 de puncte după cât de aproape ești, +25 pentru cel mai apropiat, +50 dacă nimerești la 2% de prețul real. Dacă mai mulți dau același preț, cel mai rapid ia +20 și al doilea +10. Media tuturor e ghicitul echipei.</p>`;
+    $("sM").onchange = e => { G.mode = e.target.value; if (G.mode === "basket" && G.timer && G.timer < 45) G.timer = 45; store.set("cc-host", G); renderHost(); };
     $("sN").onchange = e => { G.n = +e.target.value; store.set("cc-host", G); };
     $("sT").onchange = e => { G.timer = +e.target.value; store.set("cc-host", G); };
     $("sS").onchange = e => { G.st = e.target.value; store.set("cc-host", G); };
     $("hStart").onclick = () => { if (!players().length && !window.confirmNoPlayers){ window.confirmNoPlayers = true; $("hStart").textContent = "Nu e niciun jucător. Începe oricum"; return; } startGame(); };
   }
   else if (G.ph === "guess"){
-    const c = cur();
+    const c = cur(), x0 = c.items[0];
+    const body = c.basket
+      ? `<div class="basket">${c.items.map(x => `<div class="bitem"><img src="img/${esc(x.i)}.jpg" alt="${esc(x.n)}"><span class="store">${esc(x.st)}</span><b>${esc(x.n)}</b><span class="sz">${esc(x.s)}</span></div>`).join("")}</div>`
+      : `<div class="prod"><img class="ph" src="img/${esc(x0.i)}.jpg" alt="${esc(x0.n)}"><div><span class="store">${esc(x0.st)}</span><h2>${esc(x0.n)}</h2><div class="sz">${esc(x0.s)}</div></div></div>`;
     m.innerHTML = `
-      <div class="rnd"><span class="lbl">Produsul ${G.r} din ${G.n}</span><span class="timer" id="hTimer">${G.timer ? G.timer : ""}</span></div>
-      <div class="prod">
-        <img class="ph" src="img/${esc(c.i)}.jpg" alt="${esc(c.n)}">
-        <div><span class="store">${esc(c.st)}</span><h2>${esc(c.n)}</h2><div class="sz">${esc(c.s)}</div></div>
-      </div>
-      <div class="actions"><button id="hReveal" class="red">Dezvăluie prețul</button></div>`;
+      <div class="rnd"><span class="lbl">${unit()} ${G.r} din ${G.n}${c.basket ? ` · ${c.items.length} produse · ghiciți totalul` : ""}</span><span class="timer" id="hTimer">${G.timer ? G.timer : ""}</span></div>
+      ${body}
+      <div class="actions"><button id="hReveal" class="red">${c.basket ? "Dezvăluie totalul" : "Dezvăluie prețul"}</button></div>`;
     $("hReveal").onclick = reveal;
   }
   else if (G.ph === "reveal"){
@@ -477,17 +580,18 @@ function renderHost(){
       return `<div class="mk" style="left:${x}%;top:${-lift*22}px">${esc(m.names.join(", "))}<i style="height:${40 + lift*22}px"></i></div>`;
     }).join("");
     m.innerHTML = `
-      <div class="rnd"><span class="lbl">Produsul ${G.r} din ${G.n} · ${esc(c.n)}, ${esc(c.s)}</span></div>
+      <div class="rnd"><span class="lbl">${unit()} ${G.r} din ${G.n}${c.basket ? " · totalul coșului" : ` · ${esc(c.items[0].n)}, ${esc(c.items[0].s)}`}</span></div>
       <div class="reveal">
         <div>
           <div class="scale" aria-hidden="true"><div class="axis"></div>${marks}<div class="mk real" style="left:${pos(c.p)}%"><i></i>${lei(c.p)}</div></div>
         </div>
-        <div class="pricetag"><img src="img/${esc(c.i)}.jpg" alt="" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:12px;display:block;margin-bottom:10px"><div class="what">${esc(c.st)} · ${esc(c.s)}</div><div class="big">${lei(c.p)}</div></div>
+        <div class="pricetag">${c.basket ? `<div class="what">Total coș · ${c.items.length} produse</div>` : `<img src="img/${esc(c.items[0].i)}.jpg" alt="" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:12px;display:block;margin-bottom:10px"><div class="what">${esc(c.items[0].st)} · ${esc(c.items[0].s)}</div>`}<div class="big">${lei(c.p)}</div></div>
       </div>
-      <div class="res">${R.rows.length ? R.rows.map((r,i) => `<div class="row"><b>${i+1}</b><span>${esc(r.name)}${r.exact?'<span class="badge">Fix!</span>':''}${r.fast?`<span class="badge fast">Rapid +${r.fast}</span>`:''}</span><span>${lei(r.g)}</span><span class="pts">+${r.pts}</span></div>`).join("") : `<p class="mut">Nimeni n-a trimis un preț la produsul ăsta.</p>`}</div>
+      <div class="res">${R.rows.length ? R.rows.map((r,i) => `<div class="row"><b>${i+1}</b><span>${esc(r.name)}${r.exact?'<span class="badge">Fix!</span>':''}${r.fast?`<span class="badge fast">Rapid +${r.fast}</span>`:''}</span><span>${lei(r.g)}</span><span class="pts">+${r.pts}</span></div>`).join("") : `<p class="mut">Nimeni n-a trimis un preț în runda asta.</p>`}</div>
       ${R.team ? `<div class="team">Ghicitul echipei (media): ${lei(R.team.avg)} · ${R.team.pts} puncte de precizie</div>` : ""}
-      <div class="src">Sursa prețului: ${esc(SRC[c.src])}</div>
-      <div class="actions"><button id="hNext">${G.r >= G.n ? "Vezi clasamentul" : "Următorul produs"}</button></div>`;
+      ${c.basket ? `<div class="bprices">${c.items.map(x => `<div><img src="img/${esc(x.i)}.jpg" alt=""><span>${esc(x.n)}, ${esc(x.s)}</span><b>${lei(x.p)}</b></div>`).join("")}</div>` : ""}
+      <div class="src">Sursa ${c.basket ? "prețurilor" : "prețului"}: ${[...new Set(c.items.map(x => SRC[x.src]))].map(esc).join("; ")}</div>
+      <div class="actions"><button id="hNext">${G.r >= G.n ? "Vezi clasamentul" : (c.basket ? "Următorul coș" : "Următorul produs")}</button></div>`;
     $("hNext").onclick = nextRound;
   }
   else if (G.ph === "final"){
@@ -506,7 +610,8 @@ function renderHost(){
 async function startHost(){
   show("host");
   const saved = store.get("cc-host");
-  G = (saved && saved.code && saved.deck) ? saved : newGame();
+  G = (saved && saved.v === 2 && saved.code && saved.deck) ? saved : newGame();
+  if (!G.mode) G.mode = "single";
   if (!G.manual) G.manual = [];
   renderHost();
   $("hManAdd").onclick = () => {
@@ -624,6 +729,16 @@ function renderOffline(){
   };
 }
 
+const pIsBasket = s => Array.isArray(s.b) && s.b.length > 1;
+const pUnit = s => pIsBasket(s) ? "Coșul" : "Produsul";
+function pItems(s, prices){
+  const b = Array.isArray(s.b) ? s.b : [];
+  if (b.length === 1){
+    const x = b[0];
+    return `<div class="pprod"><img class="ph" src="img/${esc(x[0])}.jpg" alt=""><span><b>${esc(x[1])}</b><span class="mut">${esc(x[2])}</span></span></div>`;
+  }
+  return `<div class="pbasket">${b.map((x, j) => `<div><img src="img/${esc(x[0])}.jpg" alt=""><span><b>${esc(x[1])}</b><span class="mut">${esc(x[2])}</span></span>${prices ? `<em>${lei(prices[j])}</em>` : ""}</div>`).join("")}</div>`;
+}
 function myRes(){ return (H.res || []).find(x => x[0] === P.pid); }
 function myScore(){ const x = (H.sc || []).find(x => x[0] === P.pid); return x ? x[2] : 0; }
 
@@ -644,10 +759,10 @@ function renderPlayer(){
     $("pBody").innerHTML = `
       <div class="pcard">
         <span class="ptimer" id="pT">${s.left >= 0 ? s.left + " s" : ""}</span>
-        <div class="small">Produsul ${s.r} din ${s.n} · ${esc(s.p.st)}</div>
-        <div class="pprod"><img class="ph" src="img/${esc(s.p.i)}.jpg" alt=""><span><b>${esc(s.p.n)}</b><span class="mut">${esc(s.p.s)}</span></span></div>
+        <div class="small">${pUnit(s)} ${s.r} din ${s.n}${pIsBasket(s) ? " · scrie totalul" : " · " + esc(s.b[0][3])}</div>
+        ${pItems(s)}
         <form id="pGF">
-          <div class="guessbox"><input id="pG" data-k="${esc(key)}" inputmode="decimal" placeholder="0,00" aria-label="Prețul tău în lei" value="${mine ? String(mine).replace(".", ",") : ""}"><span>lei</span></div>
+          <div class="guessbox"><input id="pG" data-k="${esc(key)}" inputmode="decimal" placeholder="0,00" aria-label="${pIsBasket(s) ? "Totalul tău în lei" : "Prețul tău în lei"}" value="${mine ? String(mine).replace(".", ",") : ""}"><span>lei</span></div>
           <button style="width:100%;margin-top:12px">${mine ? "Schimbă prețul" : "Trimite"}</button>
         </form>
         <div id="pSent">${mine ? `<div class="sent">Ai trimis <b>${lei(mine)}</b><br><span class="small">Poți schimba până se dezvăluie prețul.</span></div>` : ""}</div>
@@ -667,10 +782,10 @@ function renderPlayer(){
     const r = myRes();
     $("pBody").innerHTML = `
       <div class="pcard">
-        <div class="small">Produsul ${s.r} din ${s.n}</div>
-        <div class="pprod"><img class="ph" src="img/${esc(s.p.i)}.jpg" alt=""><span><b>${esc(s.p.n)}</b><span class="mut">${esc(s.p.s)}</span></span></div>
-        <p style="margin:0">Prețul real: <b style="color:var(--tag);font-size:24px">${lei(s.price)}</b></p>
-        ${r ? `<p style="margin:6px 0 14px">Tu ai zis ${lei(r[2])}</p><div class="bigpts">+${r[3]}</div>${r[4] ? `<p style="margin:6px 0 0;font-weight:800;color:var(--tag)">Ai fost rapid: +${r[4]} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte · total ${myScore()}</p>` : `<p class="mut">N-ai trimis un preț la produsul ăsta.</p><p>Total: <b>${myScore()}</b> puncte</p>`}
+        <div class="small">${pUnit(s)} ${s.r} din ${s.n}</div>
+        ${pItems(s, s.bp)}
+        <p style="margin:0">${pIsBasket(s) ? "Totalul real" : "Prețul real"}: <b style="color:var(--tag);font-size:24px">${lei(s.price)}</b></p>
+        ${r ? `<p style="margin:6px 0 14px">Tu ai zis ${lei(r[2])}</p><div class="bigpts">+${r[3]}</div>${r[4] ? `<p style="margin:6px 0 0;font-weight:800;color:var(--tag)">Ai fost rapid: +${r[4]} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte · total ${myScore()}</p>` : `<p class="mut">N-ai trimis un preț în runda asta.</p><p>Total: <b>${myScore()}</b> puncte</p>`}
       </div>`;
     return;
   }
