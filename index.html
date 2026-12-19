@@ -220,7 +220,7 @@ const roomP = IN_CLAUDE ? window.claude.use("room").catch(() => null) : Promise.
 const NET = {clients:[], rx:0};
 function netShow(){
   const ok = NET.clients.filter(c => c.connected).length;
-  const t = NET.clients.length ? `Server: ${ok}/${NET.clients.length} conectate · mesaje primite: ${NET.rx}` : "";
+  const t = NET.clients.length ? `Server: ${ok}/${NET.clients.length} conectate · mesaje primite: ${NET.rx}` + (ok ? "" : (NET.err ? " · " + NET.err : "")) : "";
   document.querySelectorAll(".netInfo").forEach(el => { el.textContent = t; });
 }
 setInterval(netShow, 2000);
@@ -272,7 +272,7 @@ function mqttRoom(code, asHost){
         others[id] = {sameTab:false, presence:d.p, updatedAt:Date.now()};
         emit();
       });
-      c.on("error", () => {});
+      c.on("error", e => { NET.err = (b.url.split("/")[2] || "") + ": " + String(e && e.message || e).slice(0, 80); netShow(); });
       c.on("close", () => netShow());
       c.on("connect", () => netShow());
       return c;
