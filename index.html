@@ -96,7 +96,7 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 .reveal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
 .reveal .pricetag{transform:rotate(-3deg)}
 .reveal .pricetag .big{font-size:clamp(52px,7vw,96px)}
-.scale{position:relative;height:150px;margin:10px 12px 0}
+.scale{position:relative;height:150px;margin:54px 12px 0}
 .scale .axis{position:absolute;left:0;right:0;top:92px;height:6px;border-radius:3px;background:var(--line)}
 .mk{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-weight:800;font-size:14px;white-space:nowrap}
 .mk i{display:block;width:4px;height:40px;margin:4px auto 0;background:var(--mut);border-radius:2px}
@@ -106,6 +106,7 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 .res .row{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--card);padding:12px 16px;border-radius:14px;font-size:19px}
 .res .row b{font-family:"Archivo Black";font-weight:400}
 .res .pts{color:var(--tag);font-weight:800}
+.badge.fast{background:var(--tag);color:var(--tagink)}
 .badge{font-size:13px;font-weight:800;background:var(--acc);color:#fff;border-radius:99px;padding:2px 8px;margin-left:8px}
 .team{background:var(--tag);color:var(--tagink);border-radius:18px;padding:16px 20px;font-weight:800;font-size:19px}
 .src{font-size:13px;color:var(--mut)}
@@ -307,7 +308,7 @@ let G = null, hRoom = null, live = {}, lastLeft = -1, tick = null;
 
 function newGame(code){
   return {id: rid(6), code: code || rid(4), ph:"lobby", r:0, n:10, timer:30, st:"all", deck:[], end:0,
-    scores:{}, manual:[], guesses:{}, res:null, team:0, teamN:0};
+    scores:{}, manual:[], guesses:{}, gtime:{}, res:null, team:0, teamN:0};
 }
 function cur(){ return G.deck[G.r-1]; }
 
@@ -322,7 +323,12 @@ function collect(){
   if (G.ph !== "guess") return;
   for (const pid in live){
     const p = live[pid];
-    if (p.g === G.id && p.r === G.r && typeof p.v === "number" && isFinite(p.v) && p.v > 0) G.guesses[pid] = Math.round(p.v*100)/100;
+    if (p.g === G.id && p.r === G.r && typeof p.v === "number" && isFinite(p.v) && p.v > 0){
+      const v = Math.round(p.v*100)/100;
+      if (!G.gtime) G.gtime = {};
+      if (G.guesses[pid] !== v) G.gtime[pid] = Date.now();   // momentul ultimei schimbări de preț
+      G.guesses[pid] = v;
+    }
   }
 }
 
@@ -332,7 +338,7 @@ function publish(){
   const s = {id:G.id, ph:G.ph, r:G.r, n:G.n};
   if (G.ph === "guess" || G.ph === "reveal"){ const c = cur(); s.p = {i:c.i, n:c.n, s:c.s, st:c.st}; }
   if (G.ph === "guess") s.left = G.timer ? Math.max(0, Math.ceil((G.end - Date.now())/1000)) : -1;
-  if (G.ph === "reveal"){ s.price = cur().p; s.res = G.res.rows.map(x => [x.pid, x.name.slice(0,16), x.g, x.pts]); s.team = G.res.team; }
+  if (G.ph === "reveal"){ s.price = cur().p; s.res = G.res.rows.map(x => [x.pid, x.name.slice(0,16), x.g, x.pts, x.fast || 0]); s.team = G.res.team; }
   if (G.ph === "final" || G.ph === "reveal") s.sc = ranking().slice(0,20).map(x => [x.pid, x.name.slice(0,16), x.score]);
   if (G.ph === "final") s.tp = G.teamN ? Math.round(G.team / G.teamN) : 0;
   hRoom.presence({role:"host", s}).catch(()=>{});
@@ -353,7 +359,7 @@ function startGame(){
 }
 function nextRound(){
   if (G.r >= G.n){ G.ph = "final"; renderHost(); publish(); return; }
-  G.r++; G.ph = "guess"; G.guesses = {}; G.res = null;
+  G.r++; G.ph = "guess"; G.guesses = {}; G.gtime = {}; G.res = null;
   G.end = G.timer ? Date.now() + G.timer*1000 : 0;
   lastLeft = -1;
   renderHost(); publish();
@@ -372,11 +378,25 @@ function reveal(){
     if (r.exact) r.pts += 50;
     r.best = r.err === best;
     if (r.best) r.pts += 25;
+    r.fast = 0;
+  }
+  // Bonus de viteză: la același preț, cel mai rapid ia +20, al doilea +10.
+  // Doar pentru ghicirile trimise de pe telefon (cele tastate pe TV nu au oră).
+  const tm = pid => (G.gtime && G.gtime[pid]) || Infinity;
+  const groups = {};
+  for (const r of rows) (groups[r.g.toFixed(2)] = groups[r.g.toFixed(2)] || []).push(r);
+  for (const k in groups){
+    const g = groups[k].filter(r => isFinite(tm(r.pid))).sort((a,b) => tm(a.pid) - tm(b.pid));
+    if (groups[k].length < 2) continue;
+    if (g[0]){ g[0].fast = 20; g[0].pts += 20; }
+    if (g[1]){ g[1].fast = 10; g[1].pts += 10; }
+  }
+  for (const r of rows){
     if (!G.scores[r.pid]) G.scores[r.pid] = {name:r.name, score:0};
     G.scores[r.pid].name = r.name;
     G.scores[r.pid].score += r.pts;
   }
-  rows.sort((a,b) => a.err - b.err);
+  rows.sort((a,b) => (a.err - b.err) || (b.fast - a.fast) || (tm(a.pid) - tm(b.pid)));
   let team = null;
   if (rows.length){
     const avg = Math.round(rows.reduce((s,r) => s + r.g, 0) / rows.length * 100)/100;
@@ -425,7 +445,7 @@ function renderHost(){
         <div><label for="sS">Magazin</label><select id="sS">${[["all","Lidl și Kaufland"],["Lidl","Doar Lidl"],["Kaufland","Doar Kaufland"]].map(([v,t])=>`<option ${v===G.st?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
       </div>
       <div class="actions"><button id="hStart">Începe jocul</button></div>
-      <p class="small">Punctaj: până la 100 de puncte după cât de aproape ești, +25 pentru cel mai apropiat, +50 dacă nimerești la 2% de prețul real. Media tuturor e ghicitul echipei.</p>`;
+      <p class="small">Punctaj: până la 100 de puncte după cât de aproape ești, +25 pentru cel mai apropiat, +50 dacă nimerești la 2% de prețul real. Dacă mai mulți dau același preț, cel mai rapid ia +20 și al doilea +10. Media tuturor e ghicitul echipei.</p>`;
     $("sN").onchange = e => { G.n = +e.target.value; store.set("cc-host", G); };
     $("sT").onchange = e => { G.timer = +e.target.value; store.set("cc-host", G); };
     $("sS").onchange = e => { G.st = e.target.value; store.set("cc-host", G); };
@@ -447,7 +467,15 @@ function renderHost(){
     const vals = R.rows.map(r => r.g).concat([c.p]);
     const max = Math.max(c.p*2, ...vals) * 1.08;
     const pos = v => Math.min(100, v/max*100);
-    const marks = R.rows.map(r => `<div class="mk" style="left:${pos(r.g)}%">${esc(r.name)}<i></i></div>`).join("");
+    // același preț = un singur marcaj cu toate numele; marcajele apropiate se urcă pe rânduri diferite
+    const byVal = {};
+    for (const r of R.rows) (byVal[r.g.toFixed(2)] = byVal[r.g.toFixed(2)] || {g:r.g, names:[]}).names.push(r.name);
+    let lastPos = -100, lift = 0;
+    const marks = Object.values(byVal).sort((x,y) => x.g - y.g).map(m => {
+      const x = pos(m.g);
+      lift = (x - lastPos < 14) ? (lift + 1) % 3 : 0; lastPos = x;
+      return `<div class="mk" style="left:${x}%;top:${-lift*22}px">${esc(m.names.join(", "))}<i style="height:${40 + lift*22}px"></i></div>`;
+    }).join("");
     m.innerHTML = `
       <div class="rnd"><span class="lbl">Produsul ${G.r} din ${G.n} · ${esc(c.n)}, ${esc(c.s)}</span></div>
       <div class="reveal">
@@ -456,7 +484,7 @@ function renderHost(){
         </div>
         <div class="pricetag"><img src="img/${esc(c.i)}.jpg" alt="" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:12px;display:block;margin-bottom:10px"><div class="what">${esc(c.st)} · ${esc(c.s)}</div><div class="big">${lei(c.p)}</div></div>
       </div>
-      <div class="res">${R.rows.length ? R.rows.map((r,i) => `<div class="row"><b>${i+1}</b><span>${esc(r.name)}${r.exact?'<span class="badge">Fix!</span>':''}</span><span>${lei(r.g)}</span><span class="pts">+${r.pts}</span></div>`).join("") : `<p class="mut">Nimeni n-a trimis un preț la produsul ăsta.</p>`}</div>
+      <div class="res">${R.rows.length ? R.rows.map((r,i) => `<div class="row"><b>${i+1}</b><span>${esc(r.name)}${r.exact?'<span class="badge">Fix!</span>':''}${r.fast?`<span class="badge fast">Rapid +${r.fast}</span>`:''}</span><span>${lei(r.g)}</span><span class="pts">+${r.pts}</span></div>`).join("") : `<p class="mut">Nimeni n-a trimis un preț la produsul ăsta.</p>`}</div>
       ${R.team ? `<div class="team">Ghicitul echipei (media): ${lei(R.team.avg)} · ${R.team.pts} puncte de precizie</div>` : ""}
       <div class="src">Sursa prețului: ${esc(SRC[c.src])}</div>
       <div class="actions"><button id="hNext">${G.r >= G.n ? "Vezi clasamentul" : "Următorul produs"}</button></div>`;
@@ -642,7 +670,7 @@ function renderPlayer(){
         <div class="small">Produsul ${s.r} din ${s.n}</div>
         <div class="pprod"><img class="ph" src="img/${esc(s.p.i)}.jpg" alt=""><span><b>${esc(s.p.n)}</b><span class="mut">${esc(s.p.s)}</span></span></div>
         <p style="margin:0">Prețul real: <b style="color:var(--tag);font-size:24px">${lei(s.price)}</b></p>
-        ${r ? `<p style="margin:6px 0 14px">Tu ai zis ${lei(r[2])}</p><div class="bigpts">+${r[3]}</div><p class="mut" style="margin:4px 0 0">puncte · total ${myScore()}</p>` : `<p class="mut">N-ai trimis un preț la produsul ăsta.</p><p>Total: <b>${myScore()}</b> puncte</p>`}
+        ${r ? `<p style="margin:6px 0 14px">Tu ai zis ${lei(r[2])}</p><div class="bigpts">+${r[3]}</div>${r[4] ? `<p style="margin:6px 0 0;font-weight:800;color:var(--tag)">Ai fost rapid: +${r[4]} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte · total ${myScore()}</p>` : `<p class="mut">N-ai trimis un preț la produsul ăsta.</p><p>Total: <b>${myScore()}</b> puncte</p>`}
       </div>`;
     return;
   }
