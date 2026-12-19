@@ -260,7 +260,6 @@ function mqttRoom(code, asHost){
       c.on("connect", () => {
         c.subscribe(asHost ? base + "/p/+" : base + "/host");
         send(c);
-        if (!resolved){ resolved = true; resolve(api); }
       });
       c.on("message", (topic, buf) => {
         let d; try { const txt = typeof buf === "string" ? buf : new TextDecoder().decode(buf); d = JSON.parse(txt); } catch(e){ return; }
@@ -287,7 +286,8 @@ function mqttRoom(code, asHost){
         if (ch) emit();
       }
     }, 5000);
-    setTimeout(() => { if (!resolved){ resolved = true; clearInterval(iv); resolve(null); } }, 15000);
+    // nu renunțăm niciodată: clientul MQTT reîncearcă singur la fiecare 3 s
+    resolve(api);
   });
 }
 async function joinRoom(code, asHost){
@@ -511,7 +511,7 @@ async function startHost(){
     $("hConn").textContent = "Telefoanele nu se pot conecta aici. Adăugați jucătorii mai jos și introduceți voi ghicirile lor.";
     return;
   }
-  $("hConn").textContent = "Conectat. Telefoanele intră cu codul de sus.";
+  $("hConn").textContent = "Telefoanele intră cu codul de sus. Dacă cineva nu reușește, adăugați-l mai jos.";
   hRoom.onPeers(ch => {
     const next = {};
     for (const p of ch.peers){
