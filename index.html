@@ -124,6 +124,7 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
       <h3 id="hSideTitle">Jucători</h3>
       <ul class="plist" id="hPlayers"></ul>
       <p class="small" id="hConn">Se conectează…</p>
+      <p class="small" id="netInfo"></p>
       <div id="hManual" style="margin-top:12px">
         <label for="hManName">Adaugă jucător fără telefon</label>
         <div style="display:flex;gap:8px"><input id="hManName" maxlength="16" placeholder="Nume"><button id="hManAdd">+</button></div>
@@ -152,6 +153,7 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 <section id="player" class="hide">
   <div class="logo">Cât <span>costă?</span></div>
   <div id="pBody"></div>
+  <p class="small" id="netInfo" style="margin-top:14px"></p>
 </section>
 
 <script>
@@ -214,6 +216,14 @@ const basePts = (g,p) => Math.max(0, Math.round(100*(1 - Math.abs(g-p)/p)));
 // (brokeri publici gratuiți, fără cont). Merge pe orice rețea, inclusiv date mobile, Android și iPhone.
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === "function");
 const roomP = IN_CLAUDE ? window.claude.use("room").catch(() => null) : Promise.resolve(null);
+// stare conexiune afișată mic pe ecran (ajută la depanare la petrecere)
+const NET = {clients:[], rx:0};
+function netShow(){
+  const el = document.getElementById("netInfo"); if (!el) return;
+  const ok = NET.clients.filter(c => c.connected).length;
+  el.textContent = `Server: ${ok}/${NET.clients.length} conectate · mesaje primite: ${NET.rx}`;
+}
+setInterval(netShow, 2000);
 const BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
 function loadMQTT(){
   if (window.mqtt) return Promise.resolve(true);
@@ -239,6 +249,7 @@ function mqttRoom(code, asHost){
       onPeers(cb){ cbs.push(cb); setTimeout(emit, 0); return () => {}; },
       leave(){ clearInterval(iv); clients.forEach(c => { try { if (!asHost && c.connected) c.publish(myTopic, JSON.stringify({bye:1})); c.end(true); } catch(e){} }); return Promise.resolve(); }
     };
+    NET.clients = [];
     const clients = BROKERS.map(url => {
       const c = window.mqtt.connect(url, {clientId: me + Math.random().toString(36).slice(2, 6), reconnectPeriod: 2000, connectTimeout: 10000, clean: true, keepalive: 30});
       c.on("connect", () => {
@@ -247,7 +258,8 @@ function mqttRoom(code, asHost){
         if (!resolved){ resolved = true; resolve(api); }
       });
       c.on("message", (topic, buf) => {
-        let d; try { d = JSON.parse(String(buf)); } catch(e){ return; }
+        let d; try { const txt = typeof buf === "string" ? buf : new TextDecoder().decode(buf); d = JSON.parse(txt); } catch(e){ return; }
+        NET.rx++;
         if (!d || typeof d !== "object") return;
         const id = asHost ? topic.split("/").pop() : "host";
         if (d.bye){ delete others[id]; emit(); return; }
@@ -256,8 +268,11 @@ function mqttRoom(code, asHost){
         emit();
       });
       c.on("error", () => {});
+      c.on("close", () => netShow());
+      c.on("connect", () => netShow());
       return c;
     });
+    NET.clients = clients;
     // bătăi de inimă: fiecare își retrimite starea; gazda scoate jucătorii tăcuți de 25 s
     const iv = setInterval(() => {
       clients.forEach(send);
