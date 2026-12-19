@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cât costă? Ghicește prețul</title>
+<meta name="claude:search" content="Joc de petrecere în limba română: ghicește prețul produselor din supermarketurile românești Lidl și Kaufland, în lei. Un ecran mare (TV) arată produsul, iar fiecare jucător își trimite estimarea de pe telefon; apoi se dezvăluie prețul real și se dau puncte. Seamănă cu emisiunea Prețul corect și cu jocurile de tip Kahoot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f3d2e;--bg2:#0a2c21;--card:#14503c;--line:#2f6f58;--ink:#fff8ea;--mut:#b7d3c4;--tag:#ffd23f;--tagink:#231a00;--acc:#ff5a4e;--ok:#8ee07a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Archivo Black",Inter,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:14px;padding:12px 20px;min-height:48px;background:var(--tag);color:var(--tagink);font-weight:800}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.red{background:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+input,select{background:var(--bg2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size:15px}
+.hide{display:none!important}
+.mut{color:var(--mut)}
+.small{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 80% 10%,#1d6a50 0,transparent 45%),var(--bg)}
+.hero{max-width:980px;width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(44px,8vw,96px)}
+.hero h1 span{color:var(--tag)}
+.hero p{font-size:19px;color:var(--mut);max-width:30em}
+.roles{display:grid;gap:14px;margin-top:26px}
+.roles button{font-size:20px;padding:20px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.pricetag{position:relative;background:var(--tag);color:var(--tagink);border-radius:18px 18px 18px 18px;padding:36px 30px 30px 54px;transform:rotate(-4deg);box-shadow:0 20px 50px #0006}
+.pricetag::before{content:"";position:absolute;left:20px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--bg)}
+.pricetag .big{font-size:clamp(56px,9vw,110px)}
+.pricetag .what{font-weight:800;font-size:18px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.pricetag{order:-1;max-width:340px}}
+</style>
+<section id="home">
+  <div class="hero">
+    <div>
+      <h1>Cât <span>costă?</span></h1>
+      <p>Ghiciți prețurile reale din Lidl și Kaufland. Televizorul arată produsul, fiecare își trimite estimarea de pe telefon, apoi dezvăluim prețul de pe raft.</p>
+      <div class="roles">
+        <button id="goHost">Ecranul mare (TV) <span>→</span></button>
+        <button id="goPlayer" class="ghost">Sunt jucător (telefon) <span>→</span></button>
+      </div>
+      <p class="small" style="margin-top:18px">34 de produse cu poză, prețuri reale în lei, de la Lidl și Kaufland România (decembrie 2026).</p>
+    </div>
+    <div class="pricetag" aria-hidden="true">
+      <img src="img/jacobs.jpg" alt="" style="width:170px;height:170px;object-fit:contain;background:#fff;border-radius:14px;display:block;margin-bottom:12px"><div class="what">Jacobs Krönung, 250 g</div>
+      <div class="big">?? lei</div>
+    </div>
+  </div>
+</section>
+
+<style>
+#host{min-height:100vh;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:16px;padding:14px clamp(16px,3vw,36px);background:var(--bg2);flex-wrap:wrap}
+.bar .logo{font-family:"Archivo Black";font-size:24px}
+.bar .logo span{color:var(--tag)}
+.code{margin-left:auto;display:flex;align-items:center;gap:12px}
+.code b{font-family:"Archivo Black";font-weight:400;font-size:34px;letter-spacing:.12em;background:var(--tag);color:var(--tagink);padding:2px 14px;border-radius:10px}
+.stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:clamp(16px,3vw,36px);padding:clamp(16px,3vw,36px)}
+.side{background:var(--card);border-radius:22px;padding:20px;align-self:start}
+.side h3{font-size:22px;margin-bottom:12px}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;background:var(--bg2);border-radius:12px;font-weight:600}
+.plist .st{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap}
+.plist .st.done{color:var(--ok)}
+.plist input{width:110px;min-height:40px;padding:6px 10px}
+.main{display:flex;flex-direction:column;gap:20px}
+.setup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.howto{background:var(--card);border-radius:22px;padding:24px;font-size:19px}
+.howto ol{margin:8px 0 0;padding-left:22px}
+.howto li{margin:6px 0}
+.prod{background:#fff;color:#16261f;border-radius:28px;padding:clamp(20px,3vw,40px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;min-height:42vh}
+.prod .ph{width:clamp(200px,30vw,400px);aspect-ratio:1;object-fit:contain;display:block;margin:auto}
+.store{display:inline-block;font-weight:800;font-size:15px;padding:4px 12px;border-radius:99px;background:#16261f;color:var(--ink)}
+.prod h2{font-size:clamp(32px,4.6vw,64px);margin:12px 0 8px}
+.prod .sz{font-size:clamp(20px,2.4vw,30px);font-weight:600;color:#4b5f55}
+.rnd{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.rnd .lbl{font-family:"Archivo Black";font-size:26px}
+.timer{font-family:"Archivo Black";font-size:44px;color:var(--tag);min-width:2.5em;text-align:right}
+.timer.low{color:var(--acc)}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.actions button{font-size:19px;padding:14px 26px}
+.reveal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+.reveal .pricetag{transform:rotate(-3deg)}
+.reveal .pricetag .big{font-size:clamp(52px,7vw,96px)}
+.scale{position:relative;height:150px;margin:10px 12px 0}
+.scale .axis{position:absolute;left:0;right:0;top:92px;height:6px;border-radius:3px;background:var(--line)}
+.mk{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-weight:800;font-size:14px;white-space:nowrap}
+.mk i{display:block;width:4px;height:40px;margin:4px auto 0;background:var(--mut);border-radius:2px}
+.mk.real{top:auto;bottom:0;color:var(--tag);font-size:18px}
+.mk.real i{background:var(--tag);height:46px;width:6px;margin:0 auto 4px}
+.res{display:grid;gap:8px}
+.res .row{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--card);padding:12px 16px;border-radius:14px;font-size:19px}
+.res .row b{font-family:"Archivo Black";font-weight:400}
+.res .pts{color:var(--tag);font-weight:800}
+.badge{font-size:13px;font-weight:800;background:var(--acc);color:#fff;border-radius:99px;padding:2px 8px;margin-left:8px}
+.team{background:var(--tag);color:var(--tagink);border-radius:18px;padding:16px 20px;font-weight:800;font-size:19px}
+.src{font-size:13px;color:var(--mut)}
+.podium{display:grid;gap:10px}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.setup{grid-template-columns:1fr}.reveal{grid-template-columns:1fr}.prod{grid-template-columns:1fr;text-align:center}}
+</style>
+<section id="host" class="hide">
+  <div class="bar">
+    <div class="logo">Cât <span>costă?</span></div>
+    <div class="code"><span class="mut">Codul jocului</span><b id="hCode">----</b></div>
+    <button class="ghost" id="hFull">Ecran complet</button>
+  </div>
+  <div class="stage">
+    <div class="main" id="hMain"></div>
+    <aside class="side">
+      <h3 id="hSideTitle">Jucători</h3>
+      <ul class="plist" id="hPlayers"></ul>
+      <p class="small" id="hConn">Se conectează…</p>
+      <div id="hManual" style="margin-top:12px">
+        <label for="hManName">Adaugă jucător fără telefon</label>
+        <div style="display:flex;gap:8px"><input id="hManName" maxlength="16" placeholder="Nume"><button id="hManAdd">+</button></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+#player{min-height:100vh;padding:20px 18px 40px;max-width:520px;margin:0 auto}
+#player .logo{font-family:"Archivo Black";font-size:24px;margin-bottom:18px}
+#player .logo span{color:var(--tag)}
+.pcard{background:var(--card);border-radius:22px;padding:22px}
+.pcard h2{font-size:28px;margin-bottom:6px}
+.pprod{display:flex;gap:14px;align-items:center;margin:8px 0 16px}
+.pprod .ph{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:14px;flex:none}
+.pprod b{display:block;font-size:19px;line-height:1.25}
+.guessbox{display:flex;gap:10px;align-items:center}
+.guessbox input{font-size:30px;font-weight:800;text-align:right;min-height:64px}
+.guessbox span{font-weight:800;font-size:22px}
+.sent{margin-top:14px;background:var(--bg2);border-radius:14px;padding:14px;font-weight:600}
+.sent b{color:var(--tag);font-size:24px}
+.ptimer{font-family:"Archivo Black";color:var(--tag);font-size:22px;float:right}
+.bigpts{font-family:"Archivo Black";font-size:56px;color:var(--tag);line-height:1}
+</style>
+<section id="player" class="hide">
+  <div class="logo">Cât <span>costă?</span></div>
+  <div id="pBody"></div>
+</section>
+
+<script>
+{
+// ---------- Produse (prețuri reale, lei, România) ----------
+const SRC = {
+  L:"lidl.ro, prețul afișat pe 20 decembrie 2026 (fără Lidl Plus)",
+  K:"Kaufland Sfântu Gheorghe, catalogul Wolt (decembrie 2026)"
+};
+// i = poza produsului (img/<i>.jpg)
+const PRODUCTS = [
+  {i:"orez",n:"Orez bob lung",s:"1 kg",st:"Lidl",p:4.69,src:"L"},
+  {i:"tagliatelle",n:"Deluxe Tagliatelle",s:"500 g",st:"Lidl",p:9.49,src:"L"},
+  {i:"tagliolini",n:"Deluxe Tagliolini cu trufe",s:"250 g",st:"Lidl",p:9.99,src:"L"},
+  {i:"tchibo",n:"Cafea boabe Tchibo Exclusive",s:"1 kg",st:"Lidl",p:59.99,src:"L"},
+  {i:"bellarom-macinata",n:"Cafea măcinată Bellarom Espresso Classico",s:"250 g",st:"Lidl",p:16.99,src:"L"},
+  {i:"bellarom-gold",n:"Cafea boabe Bellarom Gold Crema",s:"1 kg",st:"Lidl",p:48.99,src:"L"},
+  {i:"chocapic",n:"Cereale Nestlé Chocapic",s:"450 g",st:"Lidl",p:12.29,src:"L"},
+  {i:"acadele",n:"Acadele din ciocolată Favorina",s:"10 × 15 g",st:"Lidl",p:9.99,src:"L"},
+  {i:"stelute",n:"Steluțe de ciocolată Favorina, în cutie stea",s:"43 g",st:"Lidl",p:14.99,src:"L"},
+  {i:"pralines",n:"Praline Favorina în cană de cafea",s:"80 g",st:"Lidl",p:34.99,src:"L"},
+  {i:"bilute",n:"Biluțe de ciocolată cu lapte Favorina",s:"200 g",st:"Lidl",p:14.99,src:"L"},
+  {i:"nixe",n:"File de ton Nixe în ulei de floarea-soarelui",s:"185 g",st:"Lidl",p:8.99,src:"L"},
+  {i:"dispenser",n:"Dispenser electric de săpun, cu senzor (Livarno)",s:"1 buc",st:"Lidl",p:24.99,src:"L"},
+  {i:"smantana",n:"Smântână 20% Pilos",s:"1 kg",st:"Lidl",p:15.29,src:"L"},
+  {i:"bulion",n:"Bulion Cămara Noastră",s:"750 g",st:"Lidl",p:5.49,src:"L"},
+  {i:"cozonac-nuca",n:"Cozonac cu nucă Tastino",s:"600 g",st:"Lidl",p:12.99,src:"L"},
+  {i:"cozonac-bucovinean",n:"Cozonac în stil bucovinean Cămara Noastră",s:"500 g",st:"Lidl",p:18.99,src:"L"},
+  {i:"covoras",n:"Covoraș pentru baie Livarno",s:"1 buc",st:"Lidl",p:34.99,src:"L"},
+  {i:"martipan",n:"Baton cu marțipan și nougat Favorina",s:"100 g",st:"Lidl",p:9.99,src:"L"},
+  {i:"riso-scotti",n:"Orez pentru pilaf Riso Scotti",s:"1 kg",st:"Kaufland",p:9.49,src:"K"},
+  {i:"natura",n:"Orez Classic bob lung Natura",s:"1 kg",st:"Kaufland",p:10.99,src:"K"},
+  {i:"jacobs",n:"Cafea măcinată Jacobs Krönung",s:"250 g",st:"Kaufland",p:29.99,src:"K"},
+  {i:"meinl",n:"Cafea măcinată Julius Meinl Präsident",s:"500 g",st:"Kaufland",p:54.99,src:"K"},
+  {i:"spornic",n:"Ulei de floarea-soarelui Spornic",s:"2 L",st:"Kaufland",p:16.59,src:"K"},
+  {i:"klc-masline",n:"Ulei de măsline extravirgin K-Classic",s:"750 ml",st:"Kaufland",p:29.99,src:"K"},
+  {i:"sensodyne",n:"Pastă de dinți Sensodyne Rapid Relief",s:"75 ml",st:"Kaufland",p:27.89,src:"K"},
+  {i:"zewa",n:"Hârtie igienică Zewa Deluxe, 3 straturi",s:"10 role",st:"Kaufland",p:23.99,src:"K"},
+  {i:"pufina",n:"Hârtie igienică Pufina Lux, lavandă",s:"20 role",st:"Kaufland",p:38.99,src:"K"},
+  {i:"fairy",n:"Detergent de vase Fairy Lemon",s:"450 ml",st:"Kaufland",p:7.89,src:"K"},
+  {i:"fairy-caps",n:"Capsule pentru mașina de vase Fairy Original",s:"84 buc",st:"Kaufland",p:99.99,src:"K"},
+  {i:"hs",n:"Șampon Head & Shoulders 2în1 Menthol",s:"400 ml",st:"Kaufland",p:29.89,src:"K"},
+  {i:"elseve",n:"Șampon Elseve Ulei Extraordinar",s:"400 ml",st:"Kaufland",p:27.99,src:"K"},
+  {i:"persil",n:"Detergent pudră Persil Active Clean",s:"1,5 kg",st:"Kaufland",p:40.66,src:"K"},
+  {i:"selection",n:"Detergent pudră Selection Universal",s:"8 kg",st:"Kaufland",p:50.83,src:"K"}
+];
+
+// ---------- utilitare ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lei = v => (Math.round(v*100)/100).toLocaleString("ro-RO",{minimumFractionDigits:2,maximumFractionDigits:2}) + " lei";
+const parseLei = t => { const v = parseFloat(String(t).replace(/\s|lei/gi,"").replace(",", ".")); return isFinite(v) && v > 0 && v < 100000 ? Math.round(v*100)/100 : null; };
+const rid = n => Array.from({length:n}, () => "ABCDEFGHJKLMNPRSTUVWXYZ"[Math.floor(Math.random()*23)]).join("");
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const basePts = (g,p) => Math.max(0, Math.round(100*(1 - Math.abs(g-p)/p)));
+
+// ---------- conexiunea live TV <-> telefoane ----------
+// Pe claude.ai: capabilitatea "room". Pe orice alt site (GitHub Pages etc.): PeerJS (WebRTC, gratuit, fără cont).
+const IN_CLAUDE = !!(window.claude && typeof window.claude.use === "function");
+const roomP = IN_CLAUDE ? window.claude.use("room").catch(() => null) : Promise.resolve(null);
+const PEER_PREFIX = "catcosta-ro-v1-";
+function loadPeerJS(){
+  if (window.Peer) return Promise.resolve(true);
+  return new Promise(res => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+    sc.onload = () => res(!!window.Peer); sc.onerror = () => res(false);
+    document.head.appendChild(sc);
+  });
+}
+// Imită interfața folosită de joc: presence(patch) + onPeers(cb) + leave()
+function peerHost(code){
+  return new Promise(resolve => {
+    let mine = {}, cbs = [], others = {}, conns = {}, done = false;
+    const peer = new Peer(PEER_PREFIX + code.toLowerCase());
+    const emit = () => { const peers = [{sameTab:true, presence:mine, updatedAt:Date.now()}].concat(Object.values(others)); cbs.forEach(f => f({peers})); };
+    const api = {
+      presence(patch){ Object.assign(mine, patch); for (const k in conns){ try { conns[k].send({t:"p", p:mine}); } catch(e){} } return Promise.resolve(); },
+      onPeers(cb){ cbs.push(cb); setTimeout(emit, 0); return () => {}; },
+      leave(){ try { peer.destroy(); } catch(e){} return Promise.resolve(); }
+    };
+    peer.on("open", () => { done = true; resolve(api); });
+    peer.on("connection", conn => {
+      conn.on("open", () => { conns[conn.peer] = conn; try { conn.send({t:"p", p:mine}); } catch(e){} });
+      conn.on("data", d => { if (d && d.t === "p" && d.p && typeof d.p === "object"){ others[conn.peer] = {sameTab:false, presence:d.p, updatedAt:Date.now()}; emit(); } });
+      const drop = () => { delete conns[conn.peer]; delete others[conn.peer]; emit(); };
+      conn.on("close", drop); conn.on("error", drop);
+    });
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch(e){} });
+    peer.on("error", e => { if (!done){ done = true; resolve(e && e.type === "unavailable-id" ? "taken" : null); } });
+    setTimeout(() => { if (!done){ done = true; resolve(null); } }, 12000);
+  });
+}
+function peerPlayer(code){
+  return new Promise(resolve => {
+    let mine = {}, cbs = [], host = null, conn = null, alive = true, done = false;
+    const peer = new Peer();
+    const emit = () => { const peers = [{sameTab:true, presence:mine, updatedAt:Date.now()}]; if (host) peers.push(host); cbs.forEach(f => f({peers})); };
+    const connect = () => {
+      if (!alive) return;
+      conn = peer.connect(PEER_PREFIX + code.toLowerCase(), {reliable:true});
+      conn.on("open", () => { try { conn.send({t:"p", p:mine}); } catch(e){} });
+      conn.on("data", d => { if (d && d.t === "p" && d.p && typeof d.p === "object"){ host = {sameTab:false, presence:d.p, updatedAt:Date.now()}; emit(); } });
+      conn.on("close", () => { host = null; emit(); setTimeout(connect, 2500); });
+    };
+    const api = {
+      presence(patch){ Object.assign(mine, patch); try { if (conn && conn.open) conn.send({t:"p", p:mine}); } catch(e){} return Promise.resolve(); },
+      onPeers(cb){ cbs.push(cb); setTimeout(emit, 0); return () => {}; },
+      leave(){ alive = false; try { peer.destroy(); } catch(e){} return Promise.resolve(); }
+    };
+    peer.on("open", () => { done = true; resolve(api); connect(); });
+    peer.on("error", e => {
+      if (e && e.type === "peer-unavailable"){ host = null; emit(); setTimeout(connect, 3000); return; }
+      if (!done){ done = true; resolve(null); }
+    });
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch(e){} });
+    setTimeout(() => { if (!done){ done = true; resolve(null); } }, 12000);
+  });
+}
+async function joinRoom(code, asHost){
+  if (!IN_CLAUDE){
+    if (!(await loadPeerJS())) return null;
+    return asHost ? peerHost(code) : peerPlayer(code);
+  }
+  const r = await roomP;
+  if (!r) return null;
+  try { return await r.join("pret-" + code.toLowerCase()); } catch(e){ return r; }
+}
+
+function show(v){ for (const id of ["home","host","player"]) $(id).classList.toggle("hide", id !== v); }
+
+// ================= GAZDA (TV) =================
+let G = null, hRoom = null, live = {}, lastLeft = -1, tick = null;
+
+function newGame(code){
+  return {id: rid(6), code: code || rid(4), ph:"lobby", r:0, n:10, timer:30, st:"all", deck:[], end:0,
+    scores:{}, manual:[], guesses:{}, res:null, team:0, teamN:0};
+}
+function cur(){ return G.deck[G.r-1]; }
+
+function players(){
+  const list = [];
+  for (const pid in live) list.push({pid, name: live[pid].name, live:true});
+  for (const m of G.manual) list.push({pid:m.pid, name:m.name, live:false});
+  return list;
+}
+
+function collect(){
+  if (G.ph !== "guess") return;
+  for (const pid in live){
+    const p = live[pid];
+    if (p.g === G.id && p.r === G.r && typeof p.v === "number" && isFinite(p.v) && p.v > 0) G.guesses[pid] = Math.round(p.v*100)/100;
+  }
+}
+
+function publish(){
+  store.set("cc-host", G);
+  if (!hRoom) return;
+  const s = {id:G.id, ph:G.ph, r:G.r, n:G.n};
+  if (G.ph === "guess" || G.ph === "reveal"){ const c = cur(); s.p = {i:c.i, n:c.n, s:c.s, st:c.st}; }
+  if (G.ph === "guess") s.left = G.timer ? Math.max(0, Math.ceil((G.end - Date.now())/1000)) : -1;
+  if (G.ph === "reveal"){ s.price = cur().p; s.res = G.res.rows.map(x => [x.pid, x.name.slice(0,16), x.g, x.pts]); s.team = G.res.team; }
+  if (G.ph === "final" || G.ph === "reveal") s.sc = ranking().slice(0,20).map(x => [x.pid, x.name.slice(0,16), x.score]);
+  if (G.ph === "final") s.tp = G.teamN ? Math.round(G.team / G.teamN) : 0;
+  hRoom.presence({role:"host", s}).catch(()=>{});
+}
+
+function ranking(){
+  return Object.entries(G.scores).map(([pid,v]) => ({pid, name:v.name, score:v.score})).sort((a,b) => b.score - a.score);
+}
+
+function startGame(){
+  let pool = PRODUCTS.filter(p => G.st === "all" || p.st === G.st);
+  G.deck = shuffle(pool).slice(0, Math.min(G.n, pool.length));
+  G.n = G.deck.length;
+  G.scores = {}; G.team = 0; G.teamN = 0;
+  for (const p of players()) G.scores[p.pid] = {name:p.name, score:0};
+  G.r = 0;
+  nextRound();
+}
+function nextRound(){
+  if (G.r >= G.n){ G.ph = "final"; renderHost(); publish(); return; }
+  G.r++; G.ph = "guess"; G.guesses = {}; G.res = null;
+  G.end = G.timer ? Date.now() + G.timer*1000 : 0;
+  lastLeft = -1;
+  renderHost(); publish();
+}
+function reveal(){
+  if (G.ph !== "guess") return;
+  collect();
+  // ghicituri introduse de gazdă pentru jucătorii fără telefon
+  for (const m of G.manual){ const el = $("mg-"+m.pid); const v = el ? parseLei(el.value) : null; if (v) G.guesses[m.pid] = v; }
+  const price = cur().p, names = Object.fromEntries(players().map(p => [p.pid, p.name]));
+  let rows = Object.entries(G.guesses).map(([pid,g]) => ({pid, name: names[pid] || (G.scores[pid]||{}).name || "Jucător", g, err: Math.abs(g-price)}));
+  const best = rows.length ? Math.min(...rows.map(r => r.err)) : 0;
+  for (const r of rows){
+    r.pts = basePts(r.g, price);
+    r.exact = r.err/price <= 0.02;
+    if (r.exact) r.pts += 50;
+    r.best = r.err === best;
+    if (r.best) r.pts += 25;
+    if (!G.scores[r.pid]) G.scores[r.pid] = {name:r.name, score:0};
+    G.scores[r.pid].name = r.name;
+    G.scores[r.pid].score += r.pts;
+  }
+  rows.sort((a,b) => a.err - b.err);
+  let team = null;
+  if (rows.length){
+    const avg = Math.round(rows.reduce((s,r) => s + r.g, 0) / rows.length * 100)/100;
+    team = {avg, pts: basePts(avg, price)};
+    G.team += team.pts; G.teamN++;
+  }
+  G.res = {rows, team};
+  G.ph = "reveal";
+  renderHost(); publish();
+}
+
+function renderPlayersSide(){
+  const list = players();
+  const out = list.map(p => {
+    let st = p.live ? "pe telefon" : "fără telefon";
+    let cls = "";
+    if (G.ph === "guess"){
+      if (!p.live) return `<li>${esc(p.name)} <input id="mg-${esc(p.pid)}" inputmode="decimal" placeholder="lei" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
+      if (p.pid in G.guesses){ st = "a ghicit ✓"; cls = " done"; } else st = "se gândește…";
+    } else if (G.scores[p.pid]) st = G.scores[p.pid].score + " p";
+    return `<li><span>${esc(p.name)}</span><span class="st${cls}">${st}</span></li>`;
+  });
+  // păstrează valorile tastate de gazdă la re-randare
+  const kept = {}; for (const m of G.manual){ const el = $("mg-"+m.pid); if (el) kept[m.pid] = el.value; }
+  $("hPlayers").innerHTML = out.join("") || `<li class="mut" style="font-weight:400">Încă nu a intrat nimeni.</li>`;
+  for (const pid in kept){ const el = $("mg-"+pid); if (el) el.value = kept[pid]; }
+  $("hSideTitle").textContent = `Jucători (${list.length})`;
+}
+
+function renderHost(){
+  $("hCode").textContent = G.code;
+  const m = $("hMain");
+  if (G.ph === "lobby"){
+    m.innerHTML = `
+      <div class="howto">
+        <h2 style="font-size:clamp(30px,4vw,48px);margin-bottom:10px">Intrați în joc</h2>
+        <ol>
+          <li>Deschideți același link pe telefon și alegeți <b>Sunt jucător</b>.</li>
+          <li>Introduceți codul <b style="color:var(--tag)">${esc(G.code)}</b> și numele vostru.</li>
+          <li>La fiecare produs, scrieți prețul în lei. Cine e mai aproape ia mai multe puncte.</li>
+        </ol>
+      </div>
+      <div class="setup">
+        <div><label for="sN">Produse</label><select id="sN">${[5,10,15,20,34].map(v=>`<option ${v===G.n?"selected":""} value="${v}">${v===34?"Toate (34)":v}</option>`).join("")}</select></div>
+        <div><label for="sT">Timp pe produs</label><select id="sT">${[[20,"20 secunde"],[30,"30 secunde"],[45,"45 secunde"],[60,"60 secunde"],[0,"Fără limită"]].map(([v,t])=>`<option ${v===G.timer?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
+        <div><label for="sS">Magazin</label><select id="sS">${[["all","Lidl și Kaufland"],["Lidl","Doar Lidl"],["Kaufland","Doar Kaufland"]].map(([v,t])=>`<option ${v===G.st?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
+      </div>
+      <div class="actions"><button id="hStart">Începe jocul</button></div>
+      <p class="small">Punctaj: până la 100 de puncte după cât de aproape ești, +25 pentru cel mai apropiat, +50 dacă nimerești la 2% de prețul real. Media tuturor e ghicitul echipei.</p>`;
+    $("sN").onchange = e => { G.n = +e.target.value; store.set("cc-host", G); };
+    $("sT").onchange = e => { G.timer = +e.target.value; store.set("cc-host", G); };
+    $("sS").onchange = e => { G.st = e.target.value; store.set("cc-host", G); };
+    $("hStart").onclick = () => { if (!players().length && !window.confirmNoPlayers){ window.confirmNoPlayers = true; $("hStart").textContent = "Nu e niciun jucător. Începe oricum"; return; } startGame(); };
+  }
+  else if (G.ph === "guess"){
+    const c = cur();
+    m.innerHTML = `
+      <div class="rnd"><span class="lbl">Produsul ${G.r} din ${G.n}</span><span class="timer" id="hTimer">${G.timer ? G.timer : ""}</span></div>
+      <div class="prod">
+        <img class="ph" src="img/${esc(c.i)}.jpg" alt="${esc(c.n)}">
+        <div><span class="store">${esc(c.st)}</span><h2>${esc(c.n)}</h2><div class="sz">${esc(c.s)}</div></div>
+      </div>
+      <div class="actions"><button id="hReveal" class="red">Dezvăluie prețul</button></div>`;
+    $("hReveal").onclick = reveal;
+  }
+  else if (G.ph === "reveal"){
+    const c = cur(), R = G.res;
+    const vals = R.rows.map(r => r.g).concat([c.p]);
+    const max = Math.max(c.p*2, ...vals) * 1.08;
+    const pos = v => Math.min(100, v/max*100);
+    const marks = R.rows.map(r => `<div class="mk" style="left:${pos(r.g)}%">${esc(r.name)}<i></i></div>`).join("");
+    m.innerHTML = `
+      <div class="rnd"><span class="lbl">Produsul ${G.r} din ${G.n} · ${esc(c.n)}, ${esc(c.s)}</span></div>
+      <div class="reveal">
+        <div>
+          <div class="scale" aria-hidden="true"><div class="axis"></div>${marks}<div class="mk real" style="left:${pos(c.p)}%"><i></i>${lei(c.p)}</div></div>
+        </div>
+        <div class="pricetag"><img src="img/${esc(c.i)}.jpg" alt="" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:12px;display:block;margin-bottom:10px"><div class="what">${esc(c.st)} · ${esc(c.s)}</div><div class="big">${lei(c.p)}</div></div>
+      </div>
+      <div class="res">${R.rows.length ? R.rows.map((r,i) => `<div class="row"><b>${i+1}</b><span>${esc(r.name)}${r.exact?'<span class="badge">Fix!</span>':''}</span><span>${lei(r.g)}</span><span class="pts">+${r.pts}</span></div>`).join("") : `<p class="mut">Nimeni n-a trimis un preț la produsul ăsta.</p>`}</div>
+      ${R.team ? `<div class="team">Ghicitul echipei (media): ${lei(R.team.avg)} · ${R.team.pts} puncte de precizie</div>` : ""}
+      <div class="src">Sursa prețului: ${esc(SRC[c.src])}</div>
+      <div class="actions"><button id="hNext">${G.r >= G.n ? "Vezi clasamentul" : "Următorul produs"}</button></div>`;
+    $("hNext").onclick = nextRound;
+  }
+  else if (G.ph === "final"){
+    const rk = ranking(), tp = G.teamN ? Math.round(G.team / G.teamN) : 0;
+    m.innerHTML = `
+      <h2 style="font-size:clamp(40px,6vw,80px)">${rk.length ? `A câștigat <span style="color:var(--tag)">${esc(rk[0].name)}</span>` : "Gata jocul!"}</h2>
+      <div class="podium res">${rk.map((r,i) => `<div class="row"><b>${i+1}</b><span>${esc(r.name)}</span><span></span><span class="pts">${r.score} p</span></div>`).join("")}</div>
+      <div class="team">Echipa a avut o precizie medie de ${tp}% (media ghicirilor față de prețul real).</div>
+      <div class="actions"><button id="hAgain">Joc nou, aceiași jucători</button><button class="ghost" id="hLobby">Înapoi la start</button></div>`;
+    $("hAgain").onclick = () => { G.id = rid(6); startGame(); };
+    $("hLobby").onclick = () => { G.id = rid(6); G.ph = "lobby"; renderHost(); publish(); };
+  }
+  renderPlayersSide();
+}
+
+async function startHost(){
+  show("host");
+  const saved = store.get("cc-host");
+  G = (saved && saved.code && saved.deck) ? saved : newGame();
+  if (!G.manual) G.manual = [];
+  renderHost();
+  $("hManAdd").onclick = () => {
+    const n = $("hManName").value.trim().slice(0,16); if (!n) return;
+    const pid = "m" + rid(5);
+    G.manual.push({pid, name:n});
+    if (G.ph !== "lobby") G.scores[pid] = {name:n, score:0};
+    $("hManName").value = ""; renderPlayersSide(); store.set("cc-host", G);
+  };
+  $("hManName").onkeydown = e => { if (e.key === "Enter") $("hManAdd").click(); };
+  $("hFull").onclick = () => { try { document.documentElement.requestFullscreen().catch(()=>{}); } catch(e){} };
+  tick = setInterval(() => {
+    if (G.ph !== "guess") return;
+    collect();
+    if (G.timer){
+      const left = Math.max(0, Math.ceil((G.end - Date.now())/1000));
+      const t = $("hTimer"); if (t){ t.textContent = left; t.classList.toggle("low", left <= 5); }
+      if (left !== lastLeft){ lastLeft = left; publish(); }
+      if (left <= 0) reveal();
+    }
+  }, 250);
+
+  hRoom = await joinRoom(G.code, true);
+  for (let tries = 0; hRoom === "taken" && tries < 5; tries++){
+    // codul e deja folosit de alt joc: alegem altul
+    G.code = rid(4); renderHost(); hRoom = await joinRoom(G.code, true);
+  }
+  if (hRoom === "taken") hRoom = null;
+  if (!hRoom){
+    $("hConn").textContent = "Telefoanele nu se pot conecta aici. Adăugați jucătorii mai jos și introduceți voi ghicirile lor.";
+    return;
+  }
+  $("hConn").textContent = "Conectat. Telefoanele intră cu codul de sus.";
+  hRoom.onPeers(ch => {
+    const next = {};
+    for (const p of ch.peers){
+      const pr = p.presence || {};
+      if (p.sameTab || pr.role !== "player" || typeof pr.pid !== "string") continue;
+      next[pr.pid.slice(0,20)] = {name: String(pr.name || "Jucător").slice(0,16), g: pr.g, r: pr.r, v: pr.v};
+    }
+    live = next;
+    const before = Object.keys(G.guesses).length;
+    collect();
+    // toți jucătorii cu telefon au răspuns și nu e nimeni manual: dezvăluie singur
+    if (G.ph === "guess" && !G.manual.length){
+      const ids = Object.keys(live);
+      if (ids.length && ids.every(id => id in G.guesses)) { setTimeout(reveal, 900); }
+    }
+    renderPlayersSide();
+    if (Object.keys(G.guesses).length !== before) store.set("cc-host", G);
+  }, () => { $("hConn").textContent = "Conexiunea cu telefoanele s-a oprit. Puteți continua cu ghiciri introduse manual."; });
+  publish();
+}
+
+// ================= JUCĂTOR (telefon) =================
+let P = {pid:null, name:"", code:"", sent:{}}, pRoom = null, H = null, hostSeen = false;
+
+function pSet(extra){ if (pRoom) pRoom.presence(Object.assign({role:"player", pid:P.pid, name:P.name}, extra || {})).catch(()=>{}); }
+
+function renderJoin(msg){
+  $("pBody").innerHTML = `
+    <div class="pcard">
+      <h2>Intră în joc</h2>
+      <p class="mut">Codul e afișat sus, pe ecranul mare.</p>
+      <form id="pForm">
+        <label for="pName">Numele tău</label><input id="pName" maxlength="16" autocomplete="nickname" value="${esc(P.name)}">
+        <label for="pCode">Codul jocului</label><input id="pCode" maxlength="4" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800" value="${esc(P.code)}">
+        <p class="small" id="pMsg">${esc(msg || "")}</p>
+        <button style="width:100%;margin-top:6px">Intră</button>
+      </form>
+    </div>`;
+  $("pForm").onsubmit = e => {
+    e.preventDefault();
+    const n = $("pName").value.trim().slice(0,16), c = $("pCode").value.trim().toUpperCase();
+    if (!n){ $("pMsg").textContent = "Scrie-ți numele."; return; }
+    if (!/^[A-Z]{4}$/.test(c)){ $("pMsg").textContent = "Codul are 4 litere."; return; }
+    P.name = n; P.code = c; store.set("cc-player", {pid:P.pid, name:n, code:c});
+    connectPlayer();
+  };
+}
+
+async function connectPlayer(){
+  $("pBody").innerHTML = `<div class="pcard"><h2>Te conectăm…</h2><p class="mut">Cod ${esc(P.code)}</p></div>`;
+  pRoom = await joinRoom(P.code, false);
+  if (!pRoom){ renderOffline(); return; }
+  pSet({g:null, r:null, v:null});
+  pRoom.onPeers(ch => {
+    let host = null;
+    for (const p of ch.peers){ const pr = p.presence || {}; if (pr.role === "host" && pr.s && (!host || p.updatedAt > host.updatedAt)) host = p; }
+    const s = host ? host.presence.s : null;
+    if (s){ hostSeen = true; H = s; renderPlayer(); }
+    else if (!hostSeen) renderWaitHost();
+  }, () => renderOffline());
+  setTimeout(() => { if (!hostSeen) renderWaitHost(true); }, 6000);
+}
+
+function renderWaitHost(slow){
+  $("pBody").innerHTML = `<div class="pcard"><h2>Salut, ${esc(P.name)}!</h2><p class="mut">Aștept ecranul mare cu codul <b>${esc(P.code)}</b>…</p>${slow ? `<p class="small">Verifică codul de pe TV. Dacă e greșit:</p><button class="ghost" id="pBack">Schimbă codul</button>` : ""}</div>`;
+  const b = $("pBack"); if (b) b.onclick = () => { if (pRoom && pRoom.leave) pRoom.leave().catch(()=>{}); pRoom = null; renderJoin(); };
+}
+
+function renderOffline(){
+  // fără conexiune: telefonul devine un bilețel pe care îl arăți / îl spui gazdei
+  $("pBody").innerHTML = `
+    <div class="pcard">
+      <h2>Mod bilețel</h2>
+      <p class="mut">Telefonul nu se poate conecta la ecranul mare. Scrie prețul aici, apasă Blochează și spune-l gazdei când se dezvăluie.</p>
+      <div class="guessbox"><input id="oG" inputmode="decimal" placeholder="0,00" aria-label="Prețul tău în lei"><span>lei</span></div>
+      <button id="oLock" style="width:100%;margin-top:12px">Blochează</button>
+      <div id="oShow"></div>
+    </div>`;
+  $("oLock").onclick = () => {
+    const v = parseLei($("oG").value);
+    $("oShow").innerHTML = v ? `<div class="sent">Ghicitul tău blocat:<br><b>${lei(v)}</b><br><span class="small">${new Date().toLocaleTimeString("ro-RO")}</span></div>` : `<p class="small">Scrie un preț, de exemplu 12,50.</p>`;
+  };
+}
+
+function myRes(){ return (H.res || []).find(x => x[0] === P.pid); }
+function myScore(){ const x = (H.sc || []).find(x => x[0] === P.pid); return x ? x[2] : 0; }
+
+function renderPlayer(){
+  const s = H;
+  if (s.ph === "lobby"){
+    $("pBody").innerHTML = `<div class="pcard"><h2>Ești în joc, ${esc(P.name)}!</h2><p class="mut">Uită-te la ecranul mare. Jocul începe imediat.</p></div>`;
+    return;
+  }
+  if (s.ph === "guess"){
+    const key = s.id + ":" + s.r, mine = P.sent[key];
+    const existing = $("pG");
+    // dacă suntem deja pe ecranul de ghicit pentru aceeași rundă, actualizează doar cronometrul
+    if (existing && existing.dataset.k === key){
+      const t = $("pT"); if (t) t.textContent = s.left >= 0 ? s.left + " s" : "";
+      return;
+    }
+    $("pBody").innerHTML = `
+      <div class="pcard">
+        <span class="ptimer" id="pT">${s.left >= 0 ? s.left + " s" : ""}</span>
+        <div class="small">Produsul ${s.r} din ${s.n} · ${esc(s.p.st)}</div>
+        <div class="pprod"><img class="ph" src="img/${esc(s.p.i)}.jpg" alt=""><span><b>${esc(s.p.n)}</b><span class="mut">${esc(s.p.s)}</span></span></div>
+        <form id="pGF">
+          <div class="guessbox"><input id="pG" data-k="${esc(key)}" inputmode="decimal" placeholder="0,00" aria-label="Prețul tău în lei" value="${mine ? String(mine).replace(".", ",") : ""}"><span>lei</span></div>
+          <button style="width:100%;margin-top:12px">${mine ? "Schimbă prețul" : "Trimite"}</button>
+        </form>
+        <div id="pSent">${mine ? `<div class="sent">Ai trimis <b>${lei(mine)}</b><br><span class="small">Poți schimba până se dezvăluie prețul.</span></div>` : ""}</div>
+      </div>`;
+    $("pGF").onsubmit = e => {
+      e.preventDefault();
+      const v = parseLei($("pG").value);
+      if (!v){ $("pSent").innerHTML = `<p class="small">Scrie un preț, de exemplu 12,50.</p>`; return; }
+      P.sent[key] = v;
+      pSet({g:s.id, r:s.r, v});
+      $("pSent").innerHTML = `<div class="sent">Ai trimis <b>${lei(v)}</b><br><span class="small">Poți schimba până se dezvăluie prețul.</span></div>`;
+      $("pG").blur();
+    };
+    return;
+  }
+  if (s.ph === "reveal"){
+    const r = myRes();
+    $("pBody").innerHTML = `
+      <div class="pcard">
+        <div class="small">Produsul ${s.r} din ${s.n}</div>
+        <div class="pprod"><img class="ph" src="img/${esc(s.p.i)}.jpg" alt=""><span><b>${esc(s.p.n)}</b><span class="mut">${esc(s.p.s)}</span></span></div>
+        <p style="margin:0">Prețul real: <b style="color:var(--tag);font-size:24px">${lei(s.price)}</b></p>
+        ${r ? `<p style="margin:6px 0 14px">Tu ai zis ${lei(r[2])}</p><div class="bigpts">+${r[3]}</div><p class="mut" style="margin:4px 0 0">puncte · total ${myScore()}</p>` : `<p class="mut">N-ai trimis un preț la produsul ăsta.</p><p>Total: <b>${myScore()}</b> puncte</p>`}
+      </div>`;
+    return;
+  }
+  if (s.ph === "final"){
+    const sc = s.sc || [], i = sc.findIndex(x => x[0] === P.pid);
+    $("pBody").innerHTML = `
+      <div class="pcard">
+        <h2>${i === 0 ? "Ai câștigat!" : "Gata jocul!"}</h2>
+        ${i >= 0 ? `<div class="bigpts">Locul ${i+1}</div><p class="mut">${sc[i][2]} puncte</p>` : ""}
+        <p>Precizia echipei: <b>${s.tp || 0}%</b></p>
+      </div>`;
+  }
+}
+
+function startPlayer(){
+  show("player");
+  const saved = store.get("cc-player") || {};
+  P.pid = saved.pid || ("p" + rid(8));
+  P.name = saved.name || ""; P.code = saved.code || "";
+  store.set("cc-player", {pid:P.pid, name:P.name, code:P.code});
+  renderJoin();
+}
+
+// ================= pornire =================
+$("goHost").onclick = () => { location.hash = "tv"; startHost(); };
+$("goPlayer").onclick = () => { location.hash = "jucator"; startPlayer(); };
+if (location.hash === "#tv") startHost();
+else if (location.hash === "#jucator") startPlayer();
+}
+</script>
+</body>
+</html>
