@@ -91,6 +91,12 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 .plist input{width:110px;min-height:40px;padding:6px 10px}
 .main{display:flex;flex-direction:column;gap:20px}
 .setup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.chainpick{grid-column:1/-1}
+.lbl2{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{color:inherit;font-size:16px;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.25);cursor:pointer;font-weight:700;margin:0;user-select:none}
+.chip input{width:18px;height:18px;margin:0;accent-color:var(--tag)}
+.chip.on{border-color:var(--tag);background:rgba(255,214,64,.12)}
 .howto{background:var(--card);border-radius:22px;padding:24px;font-size:19px}
 .howto ol{margin:8px 0 0;padding-left:22px}
 .howto li{margin:6px 0}
@@ -698,7 +704,8 @@ function ranking(){
 
 function startGame(){
   if (G.cat === "fast") G.mode = "single";
-  let fast = FAST.filter(p => G.st === "all" || p.st === G.st); if (!fast.length) fast = FAST;
+  const ch = chainsSel();
+  let fast = FAST.filter(p => !ch.length || ch.includes(p.st)); if (!fast.length) fast = FAST;
   const pool = (G.cat === "fast" ? fast : PRODUCTS).map(p => p.i);
   if (G.mode === "basket"){
     // coșuri de 4–5 produse diferite; produsele nu se repetă până nu s-au folosit toate
@@ -793,11 +800,13 @@ function renderPlayersSide(){
   $("hSideTitle").textContent = `Jucători (${list.length})`;
 }
 
+// lanțurile alese la Fast-food: [] = toate (G.st e "all" sau o listă; jocurile vechi pot avea un singur nume)
+function chainsSel(){ const s = G.st; if (Array.isArray(s)) return s.filter(c => CHAINS.includes(c)); return (s && s !== "all" && CHAINS.includes(s)) ? [s] : []; }
 function setupHTML(){
   return `
       <div class="setup">
         <div><label for="sC">Categorie</label><select id="sC">${[["super","Supermarket"],["fast","Fast-food"]].map(([v,t])=>`<option ${v===G.cat?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
-        ${G.cat === "fast" ? `<div><label for="sS">Restaurant</label><select id="sS">${[["all","Toate lanțurile"]].concat(CHAINS.map(c=>[c,c])).map(([v,t])=>`<option ${v===G.st?"selected":""} value="${esc(v)}">${esc(t)}</option>`).join("")}</select></div>` : ""}
+        ${G.cat === "fast" ? `<div class="chainpick"><span class="lbl2">Restaurante <small class="mut">(alege unul sau mai multe)</small></span><div class="chips">${[["all","Toate lanțurile"]].concat(CHAINS.map(c=>[c,c])).map(([v,t])=>{ const on = v === "all" ? !chainsSel().length : chainsSel().includes(v); return `<label class="chip${on ? " on" : ""}"><input type="checkbox" data-ch="${esc(v)}" ${on ? "checked" : ""}>${esc(t)}</label>`; }).join("")}</div></div>` : ""}
         ${G.cat === "fast" ? "" : `<div><label for="sM">Mod de joc</label><select id="sM">${[["single","Produs individual"],["basket","Coș de 4–5 produse (ghicești totalul)"]].map(([v,t])=>`<option ${v===G.mode?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>`}
         <div><label for="sN">Runde</label><select id="sN">${[5,10,15,20,30].map(v=>`<option ${v===G.n?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
         <div><label for="sT">Timp pe produs</label><select id="sT">${[[20,"20 secunde"],[30,"30 secunde"],[45,"45 secunde"],[60,"60 secunde"],[0,"Fără limită"]].map(([v,t])=>`<option ${v===G.timer?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
@@ -809,7 +818,15 @@ function bindSetup(){
     $("sN").onchange = e => { G.n = +e.target.value; saveG(); };
     $("sT").onchange = e => { G.timer = +e.target.value; saveG(); };
     $("sC").onchange = e => { G.cat = e.target.value; G.st = "all"; if (G.cat === "fast") G.mode = "single"; saveG(); rerender(); };
-    if ($("sS")) $("sS").onchange = e => { G.st = e.target.value; saveG(); };
+    document.querySelectorAll("input[data-ch]").forEach(cb => cb.onchange = () => {
+      const v = cb.dataset.ch;
+      let sel = chainsSel();
+      if (v === "all") sel = [];
+      else if (cb.checked){ if (!sel.includes(v)) sel.push(v); }
+      else sel = sel.filter(x => x !== v);
+      if (sel.length === CHAINS.length) sel = [];   // toate bifate = toate lanțurile
+      G.st = sel.length ? sel : "all"; saveG(); rerender();
+    });
 }
 
 function renderHost(){
