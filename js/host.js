@@ -173,19 +173,21 @@ function reveal(){
 
 function renderPlayersSide(){
   if (PHONE) return phoneRender();
-  const pts = p => (G.scores[p.pid] ? G.scores[p.pid].score : 0);
-  // sort by points (highest first); ties alphabetically
-  const list = players().slice().sort((x, y) => pts(y) - pts(x) || x.name.localeCompare(y.name, "ro"));
+  // status table: who is in and, while guessing, who has answered (no points here)
+  const list = players().slice().sort((x, y) => x.name.localeCompare(y.name, "ro"));
   const out = list.map(p => {
     let st = p.live ? "pe telefon" : "fără telefon";
     let cls = "";
     if (G.ph === "guess"){
-      if (!p.live) return `<li>${esc(p.name)}${G.scores[p.pid] ? ` <small class="mut">${pts(p)} p</small>` : ""} <input id="mg-${esc(p.pid)}" inputmode="decimal" placeholder="lei" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
-      if (p.pid in G.guesses){ st = "a ghicit ✓"; cls = " done"; } else st = "se gândește…";
-      if (G.scores[p.pid]) st = pts(p) + " p, " + st;
-    } else if (G.scores[p.pid]) st = G.scores[p.pid].score + " p";
+      if (!p.live) return `<li>${esc(p.name)} <input id="mg-${esc(p.pid)}" inputmode="decimal" placeholder="lei" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
+      if (p.pid in G.guesses){ st = "a ghicit"; cls = " done"; } else st = "se gândește…";
+    }
     return `<li><span>${esc(p.name)}</span><span class="st${cls}">${st}</span></li>`;
   });
+  // scoreboard: a separate table under the status table, once the game has started
+  const rk = G.ph === "lobby" ? [] : ranking();
+  $("hScoreBox").classList.toggle("hide", !rk.length);
+  $("hScore").innerHTML = rk.map((r, i) => `<li><span><span class="rk">${i+1}.</span>${esc(r.name)}</span><span class="pts">${r.score} p</span></li>`).join("");
   // keep values typed by the host across re-renders
   const kept = {}; for (const m of G.manual){ const el = $("mg-"+m.pid); if (el) kept[m.pid] = el.value; }
   $("hPlayers").innerHTML = out.join("") || `<li class="mut" style="font-weight:400">Încă nu a intrat nimeni.</li>`;

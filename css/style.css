@@ -82,6 +82,9 @@ label{display:block;font-weight:700;color:var(--ink);margin:16px 0 6px;font-size
 .plist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;background:var(--raft);border-radius:10px;font-weight:700}
 .plist .st{font-size:15px;color:var(--mut);font-weight:400;white-space:nowrap}
 .plist .st.done{color:var(--ok);font-weight:700}
+#hScoreBox{margin-top:18px}
+.plist .pts{color:var(--ink);font-weight:700;white-space:nowrap}
+.plist .rk{color:var(--mut);margin-right:8px}
 .plist input{width:110px;min-height:40px;padding:6px 10px}
 .main{display:flex;flex-direction:column;gap:22px}
 .setup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
