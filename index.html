@@ -8,145 +8,198 @@
 <meta name="claude:search" content="Joc de petrecere în limba română: ghicește prețul produselor din supermarketurile românești (Lidl, Kaufland, Carrefour, Auchan) și de la fast-food-uri (KFC, Taco Bell, Mesopotamia, Noodle Pack), în lei. Gazda (un TV) arată produsul, iar fiecare jucător își trimite estimarea de pe telefon; apoi se dezvăluie prețul real și se dau puncte. Seamănă cu emisiunea Prețul corect și cu jocurile de tip Kahoot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0f3d2e;--bg2:#0a2c21;--card:#14503c;--line:#2f6f58;--ink:#fff8ea;--mut:#b7d3c4;--tag:#ffd23f;--tagink:#231a00;--acc:#ff5a4e;--ok:#8ee07a}
+/* Design: a supermarket shelf. Aisle grey, white paper, navy ink for text and the shelf edge.
+   Label yellow is reserved for prices (the real one, always as a shelf label) and primary buttons. */
+:root{color-scheme:light;--raft:#E8ECF1;--paper:#fff;--ink:#14213D;--mut:#55607A;--line:#C7CFDA;--tag:#FFD400;--tagdk:#F0C400;--red:#D42A25;--ok:#137A47;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;--text:Lexend,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.big{font-family:"Archivo Black",Inter,sans-serif;font-weight:400;line-height:1.05;margin:0}
-button,input,select{font:inherit;font-size:16px}
-button{cursor:pointer;border:0;border-radius:14px;padding:12px 20px;min-height:48px;background:var(--tag);color:var(--tagink);font-weight:800}
+body{margin:0;background:var(--raft);color:var(--ink);font:300 17px/1.55 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.big{font-family:var(--display);font-weight:800;line-height:1.02;letter-spacing:-.015em;margin:0}
+h3{font-size:22px;font-weight:700}
+b,strong{font-weight:600}
+button,input,select{font:inherit;font-size:17px}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 22px;min-height:50px;background:var(--tag);color:var(--ink);font-weight:600;transition:background-color .15s}
+button:hover{background:var(--tagdk)}
 button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
-button.red{background:var(--acc);color:#fff}
+button.ghost:hover{border-color:var(--ink);background:transparent}
+button.red{background:var(--red);color:#fff}
+button.red:hover{background:#B8211D}
 button:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
-input,select{background:var(--bg2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
-label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size:15px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+input,select{background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:12px 14px;min-height:50px;width:100%}
+input:focus,select:focus{border-color:var(--ink)}
+label{display:block;font-weight:700;color:var(--ink);margin:16px 0 6px;font-size:16px}
 .hide{display:none!important}
 .mut{color:var(--mut)}
-.small{font-size:13px;color:var(--mut)}
+.small{font-size:15px;color:var(--mut)}
+/* shelf-label price: big lei, raised bani, small "lei" */
+.pr{font-family:var(--display);font-stretch:75%;font-weight:800;line-height:.85;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-flex;align-items:flex-start}
+.pr sup{font-size:.42em;line-height:1;margin:.08em 0 0 .04em;vertical-align:baseline}
+.pr small{font-size:.22em;font-stretch:100%;font-weight:700;align-self:flex-end;margin:0 0 .12em -.9em;letter-spacing:0}
+@keyframes hang{from{transform:translateY(-24px) rotate(-5deg);opacity:0}60%{transform:translateY(4px) rotate(1.5deg);opacity:1}to{transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-#home{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 80% 10%,#1d6a50 0,transparent 45%),var(--bg)}
-.hero{max-width:980px;width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
-.hero h1{font-size:clamp(44px,8vw,96px)}
-.hero h1 span{color:var(--tag)}
-.hero p{font-size:19px;color:var(--mut);max-width:30em}
-.roles{display:grid;gap:14px;margin-top:26px}
-.roles button{font-size:20px;padding:20px;text-align:left;display:flex;justify-content:space-between;align-items:center}
-.pricetag{position:relative;background:var(--tag);color:var(--tagink);border-radius:18px 18px 18px 18px;padding:36px 30px 30px 54px;transform:rotate(-4deg);box-shadow:0 20px 50px #0006}
-.pricetag::before{content:"";position:absolute;left:20px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--bg)}
-.pricetag .big{font-size:clamp(56px,9vw,110px)}
-.pricetag .what{font-weight:800;font-size:18px}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.pricetag{order:-1;max-width:340px}}
-.back{padding:8px 14px;font-size:15px;white-space:nowrap}
-.ptab{list-style:none;counter-reset:n;padding:0;margin:8px 0 14px;display:grid;gap:6px}
-.ptab li{counter-increment:n;display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:rgba(0,0,0,.18);border-radius:10px;padding:8px 12px}
-.ptab li::before{content:counter(n);font-weight:800;color:var(--tag)}
-.ptab li.me{outline:2px solid var(--tag)}
+#home{min-height:100vh;padding:clamp(20px,5vw,64px) clamp(18px,5vw,64px) 40px;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(36px,6vw,64px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(64px,11vw,148px);font-stretch:80%;letter-spacing:-.035em;line-height:.88}
+.lede{font-size:clamp(19px,1.6vw,22px);max-width:30em;margin:22px 0 0}
+.roles{display:grid;gap:10px;margin-top:30px;max-width:520px}
+.roles button{display:grid;gap:2px;text-align:left;padding:16px 20px;border-radius:14px}
+.roles button b{font-family:var(--display);font-size:22px;font-weight:700;line-height:1.15}
+.roles button span{font-weight:300;font-size:16px;color:var(--ink)}
+.roles button.ghost{background:var(--paper);border-color:var(--paper)}
+.roles button.ghost:hover{border-color:var(--ink)}
+.roles button.ghost span{color:var(--mut)}
+/* the shelf: product on white, navy shelf edge, yellow label clipped onto it */
+.shelf{margin:0;display:flex;flex-direction:column;align-items:center}
+.shelf img{width:100%;aspect-ratio:1.25;object-fit:contain;display:block;background:var(--paper);border-radius:24px 24px 0 0;padding:32px 32px 24px}
+.rail{align-self:stretch;height:26px;background:var(--ink);border-radius:0 0 4px 4px}
+.label{background:var(--tag);color:var(--ink);border-radius:4px;padding:12px 18px 14px;margin-top:-13px;min-width:62%;box-shadow:0 6px 14px rgba(20,33,61,.18);transform-origin:50% 0}
+.label .lname{font-weight:700;font-size:15px;line-height:1.25;border-bottom:1.5px solid var(--ink);padding-bottom:6px;margin-bottom:8px}
+.label .pr{font-size:clamp(72px,8vw,104px)}
+.label .unit{font-size:13px;margin-top:6px}
+.shelfwrap{padding-bottom:40px}
+.facts{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);border-top:2px solid var(--ink);padding-top:24px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
+.steps li{counter-increment:s;font-size:16px;line-height:1.45}
+.steps li::before{content:counter(s);display:block;font-family:var(--display);font-weight:800;font-size:34px;line-height:1;margin-bottom:8px}
+.steps b{display:block;font-size:17px}
+.trust{margin:0;font-size:15px;color:var(--mut);max-width:34em}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.shelfwrap{order:-1;max-width:380px;width:100%;margin:0 auto;padding-bottom:0}.shelf img{aspect-ratio:2;padding:18px 18px 12px}.label .pr{font-size:60px}.hero h1{font-size:clamp(56px,17vw,96px)}.facts{grid-template-columns:1fr}.steps{grid-template-columns:1fr;gap:14px}.steps li{display:grid;grid-template-columns:36px 1fr}.steps li::before{font-size:26px}}
+.back{padding:8px 14px;font-size:15px;min-height:42px;white-space:nowrap}
+.logo{font-family:var(--display);font-weight:800;font-stretch:80%;font-size:26px;letter-spacing:-.02em;white-space:nowrap}
+.ptab{list-style:none;counter-reset:n;padding:0;margin:8px 0 16px;display:grid;gap:6px}
+.ptab li{counter-increment:n;display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--raft);border-radius:10px;padding:9px 12px}
+.ptab li::before{content:counter(n);font-weight:700;color:var(--mut)}
+.ptab li.me{outline:2px solid var(--ink);background:var(--paper)}
+.ptab li b{color:var(--ok)}
 .ptab span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pCtl .setup{grid-template-columns:1fr;margin:12px 0}
-.pcode{font-family:"Archivo Black";font-size:44px;letter-spacing:.15em;color:var(--tag);margin:4px 0 6px}
+.pcode{display:inline-block;font-family:var(--display);font-weight:800;font-size:48px;line-height:1;letter-spacing:.14em;background:var(--tag);color:var(--ink);border-radius:4px;padding:10px 10px 10px 18px;margin:8px 0}
 .ptop{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-#player .ptop .logo{margin:0}
 </style>
 <section id="home">
   <div class="hero">
     <div>
-      <h1>Cât <span>costă?</span></h1>
-      <p>Ghiciți prețurile reale din supermarket sau de la fast-food. Jucați cu un TV ca gazdă sau doar pe telefoane: fiecare își trimite estimarea de pe telefon, apoi dezvăluim prețul real.</p>
+      <h1>Cât costă?</h1>
+      <p class="lede">Ghicește prețul real al lucrurilor pe care le cumperi în fiecare săptămână, de la cafea și detergent până la un meniu de la fast-food. Cine e mai aproape câștigă.</p>
       <div class="roles">
-        <button id="goHost">Gazdă (TV) <span>→</span></button>
-        <button id="goPhone" class="ghost">Joc doar pe telefoane <span>→</span></button>
-        <button id="goPlayer" class="ghost">Sunt jucător (telefon) <span>→</span></button>
+        <button id="goHost"><b>Joc cu televizorul</b><span>Produsele apar pe TV, fiecare ghicește de pe telefonul lui.</span></button>
+        <button id="goPhone" class="ghost"><b>Joc doar pe telefoane</b><span>Fără TV. Pornești jocul și le spui celorlalți codul.</span></button>
+        <button id="goPlayer" class="ghost"><b>Am un cod de joc</b><span>Intră într-un joc pornit de altcineva.</span></button>
       </div>
-      <p class="small" style="margin-top:18px">160 de produse de supermarket și 161 de produse fast-food, cu poză și prețuri reale în lei (decembrie 2026). Joacă pe produse sau pe coșuri.</p>
     </div>
-    <div class="pricetag" aria-hidden="true">
-      <img src="img/jacobs.jpg" alt="" style="width:170px;height:170px;object-fit:contain;background:#fff;border-radius:14px;display:block;margin-bottom:12px"><div class="what">Jacobs Krönung, 250 g</div>
-      <div class="big">?? lei</div>
+    <div class="shelfwrap" aria-hidden="true">
+      <figure class="shelf">
+        <img src="img/jacobs.jpg" alt="">
+        <div class="rail"></div>
+        <div class="label">
+          <div class="lname">Jacobs Krönung, cafea măcinată, 250 g</div>
+          <div class="pr">??<sup>,??</sup><small>lei</small></div>
+        </div>
+      </figure>
     </div>
+  </div>
+  <div class="facts">
+    <ol class="steps">
+      <li><span><b>Pornește jocul</b>Primești un cod de 4 litere pentru ceilalți.</span></li>
+      <li><span><b>Ghiciți prețul</b>Fiecare scrie suma în lei pe telefonul lui.</span></li>
+      <li><span><b>Vedeți prețul real</b>Cine a fost mai aproape ia mai multe puncte.</span></li>
+    </ol>
+    <p class="trust">321 de produse din supermarketuri și fast-food-uri din România, cu prețurile reale din decembrie 2026, luate din magazinele online și din meniurile oficiale. La fiecare preț vezi și de unde vine.</p>
   </div>
 </section>
 
 <style>
 #host{min-height:100vh;display:flex;flex-direction:column}
-.bar{display:flex;align-items:center;gap:16px;padding:14px clamp(16px,3vw,36px);background:var(--bg2);flex-wrap:wrap}
-.bar .logo{font-family:"Archivo Black";font-size:24px}
-.bar .logo span{color:var(--tag)}
-.code{margin-left:auto;display:flex;align-items:center;gap:12px}
-.code b{font-family:"Archivo Black";font-weight:400;font-size:34px;letter-spacing:.12em;background:var(--tag);color:var(--tagink);padding:2px 14px;border-radius:10px}
+/* the top bar is the shelf edge: navy, with the game code as a yellow label */
+.bar{display:flex;align-items:center;gap:16px;padding:12px clamp(16px,3vw,36px);background:var(--ink);color:#fff;flex-wrap:wrap}
+.bar button.ghost{color:#fff;border-color:rgba(255,255,255,.35)}
+.bar button.ghost:hover{border-color:#fff}
+.code{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:17px}
+.code .mut{color:#C5CCDB}
+.code b{font-family:var(--display);font-weight:800;font-size:38px;line-height:1;letter-spacing:.14em;background:var(--tag);color:var(--ink);padding:8px 8px 8px 16px;border-radius:4px}
 .stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:clamp(16px,3vw,36px);padding:clamp(16px,3vw,36px)}
-.side{background:var(--card);border-radius:22px;padding:20px;align-self:start}
-.side h3{font-size:22px;margin-bottom:12px}
-.plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.plist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;background:var(--bg2);border-radius:12px;font-weight:600}
-.plist .st{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap}
-.plist .st.done{color:var(--ok)}
+.side{background:var(--paper);border-radius:20px;padding:20px;align-self:start}
+.side h3{margin-bottom:12px}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.plist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;background:var(--raft);border-radius:10px;font-weight:700}
+.plist .st{font-size:15px;color:var(--mut);font-weight:400;white-space:nowrap}
+.plist .st.done{color:var(--ok);font-weight:700}
 .plist input{width:110px;min-height:40px;padding:6px 10px}
-.main{display:flex;flex-direction:column;gap:20px}
+.main{display:flex;flex-direction:column;gap:22px}
 .setup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .dd{position:relative}
-.dd summary{list-style:none;cursor:pointer;background:var(--bg2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 38px 12px 14px;min-height:48px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.dd summary{list-style:none;cursor:pointer;background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:12px 38px 12px 14px;min-height:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
 .dd summary::-webkit-details-marker{display:none}
 .dd summary::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg)}
-.dd[open] summary{border-color:var(--tag)}
-.ddlist{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);min-width:220px;background:var(--bg2);border:2px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
-.ddi{display:flex;align-items:center;gap:12px;margin:0;padding:12px;border-radius:8px;color:var(--ink);font-weight:600;cursor:pointer}
-.ddi:hover{background:rgba(255,255,255,.06)}
-.ddi input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--tag);flex:none}
-.howto{background:var(--card);border-radius:22px;padding:24px;font-size:19px}
-.howto ol{margin:8px 0 0;padding-left:22px}
-.howto li{margin:6px 0}
-.prod{background:#fff;color:#16261f;border-radius:28px;padding:clamp(20px,3vw,40px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;min-height:42vh}
+.dd[open] summary{border-color:var(--ink)}
+.ddlist{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);min-width:220px;background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:6px;box-shadow:0 14px 30px rgba(20,33,61,.18)}
+.ddi{display:flex;align-items:center;gap:12px;margin:0;padding:12px;border-radius:6px;color:var(--ink);font-weight:400;cursor:pointer}
+.ddi:hover{background:var(--raft)}
+.ddi input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--ink);flex:none}
+.howto{background:var(--paper);border-radius:20px;padding:clamp(20px,3vw,32px);font-size:20px}
+.howto h2{font-size:clamp(32px,4vw,52px);margin-bottom:12px}
+.howto ol{margin:8px 0 0;padding-left:24px;max-width:40em}
+.howto li{margin:8px 0}
+.howto li::marker{font-family:var(--display);font-weight:800}
+.prod{background:var(--paper);border-radius:24px;padding:clamp(20px,3vw,44px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:center;min-height:42vh}
 .prod .ph{width:clamp(200px,30vw,400px);aspect-ratio:1;object-fit:contain;display:block;margin:auto}
-.store{display:inline-block;font-weight:800;font-size:15px;padding:4px 12px;border-radius:99px;background:#16261f;color:var(--ink)}
-.prod h2{font-size:clamp(32px,4.6vw,64px);margin:12px 0 8px}
-.prod .sz{font-size:clamp(20px,2.4vw,30px);font-weight:600;color:#4b5f55}
-.rnd{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.rnd .lbl{font-family:"Archivo Black";font-size:26px}
-.timer{font-family:"Archivo Black";font-size:44px;color:var(--tag);min-width:2.5em;text-align:right}
-.timer.low{color:var(--acc)}
+.store{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:99px;background:var(--ink);color:#fff}
+.prod h2{font-size:clamp(34px,4.8vw,68px);margin:14px 0 10px;max-width:14em}
+.prod .sz{font-size:clamp(20px,2.4vw,30px);color:var(--mut)}
+.rnd{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.rnd .lbl{font-family:var(--display);font-weight:700;font-size:24px}
+.timer{font-family:var(--display);font-weight:800;font-stretch:75%;font-size:56px;line-height:1;min-width:2em;text-align:right;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red)}
 .actions{display:flex;gap:12px;flex-wrap:wrap}
-.actions button{font-size:19px;padding:14px 26px}
-.reveal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
-.reveal .pricetag{transform:rotate(-3deg)}
-.reveal .pricetag .big{font-size:clamp(52px,7vw,96px)}
+.actions button{font-size:20px;padding:14px 28px;min-height:58px}
+.reveal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,4vw,56px);align-items:end}
+/* the real price, always as a shelf label; it is the one animated moment */
+.pricetag{background:var(--tag);color:var(--ink);border-radius:4px;padding:16px 22px 18px;box-shadow:0 10px 24px rgba(20,33,61,.2);transform-origin:50% 0;animation:hang .7s cubic-bezier(.3,1.2,.5,1) both}
+.pricetag .tagimg{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:4px;display:block;margin-bottom:12px}
+.pricetag .what{font-weight:700;font-size:16px;border-bottom:1.5px solid var(--ink);padding-bottom:6px;margin-bottom:10px;max-width:16em}
+.pricetag .pr{font-size:clamp(76px,9vw,132px)}
 .scale{position:relative;height:150px;margin:54px 12px 0}
-.scale .axis{position:absolute;left:0;right:0;top:92px;height:6px;border-radius:3px;background:var(--line)}
-.mk{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-weight:800;font-size:14px;white-space:nowrap}
-.mk i{display:block;width:4px;height:40px;margin:4px auto 0;background:var(--mut);border-radius:2px}
-.mk.real{top:auto;bottom:0;color:var(--tag);font-size:18px}
-.mk.real i{background:var(--tag);height:46px;width:6px;margin:0 auto 4px}
-.res{display:grid;gap:8px}
-.res .row{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--card);padding:12px 16px;border-radius:14px;font-size:19px}
-.res .row b{font-family:"Archivo Black";font-weight:400}
-.res .pts{color:var(--tag);font-weight:800}
-.badge.fast{background:var(--tag);color:var(--tagink)}
-.badge{font-size:13px;font-weight:800;background:var(--acc);color:#fff;border-radius:99px;padding:2px 8px;margin-left:8px}
-.team{background:var(--tag);color:var(--tagink);border-radius:18px;padding:16px 20px;font-weight:800;font-size:19px}
-.src{font-size:13px;color:var(--mut)}
-.basket{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-.bitem{background:#fff;color:#16261f;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.scale .axis{position:absolute;left:0;right:0;top:92px;height:4px;border-radius:2px;background:var(--ink)}
+.mk{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-weight:700;font-size:15px;white-space:nowrap}
+.mk i{display:block;width:2px;height:40px;margin:4px auto 0;background:var(--mut)}
+.mk.real{top:auto;bottom:0;font-family:var(--display);font-weight:800;font-size:18px;background:var(--tag);padding:2px 8px;border-radius:3px}
+.mk.real i{display:none}
+.res{display:grid;gap:6px}
+.res .row{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:16px;align-items:center;background:var(--paper);padding:12px 18px;border-radius:12px;font-size:20px}
+.res .row b{font-family:var(--display);font-weight:800;color:var(--mut)}
+.res .row:first-child b{color:var(--ink)}
+.res .pts{color:var(--ok);font-weight:700;font-variant-numeric:tabular-nums}
+.badge{font-size:14px;font-weight:700;background:var(--red);color:#fff;border-radius:99px;padding:2px 10px;margin-left:10px;vertical-align:2px}
+.badge.fast{background:var(--ink);color:#fff}
+.team{border-left:4px solid var(--ink);padding:4px 0 4px 16px;font-size:19px}
+.src{font-size:15px;color:var(--mut)}
+.basket{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.bitem{background:var(--paper);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .bitem img{width:100%;aspect-ratio:1;object-fit:contain}
-.bitem b{font-size:clamp(15px,1.5vw,20px);line-height:1.2}
-.bitem .sz{font-weight:600;color:#4b5f55}
+.bitem b{font-size:clamp(16px,1.5vw,21px);line-height:1.2}
+.bitem .sz{color:var(--mut)}
 .bprices{display:grid;gap:6px}
-.bprices div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:6px 14px 6px 6px}
-.bprices img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px}
-.bprices b{color:var(--tag)}
-.podium{display:grid;gap:10px}
-@media(max-width:900px){.stage{grid-template-columns:1fr}.setup{grid-template-columns:1fr}.reveal{grid-template-columns:1fr}.prod{grid-template-columns:1fr;text-align:center}}
+.bprices div{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--paper);border-radius:12px;padding:6px 16px 6px 6px}
+.bprices img{width:48px;height:48px;object-fit:contain;border-radius:6px}
+.bprices b{font-variant-numeric:tabular-nums}
+.final h2{font-size:clamp(44px,7vw,96px);font-stretch:80%}
+.podium{display:grid;gap:8px}
+.podium .row:first-child{background:var(--tag);font-size:24px}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.setup{grid-template-columns:1fr}.reveal{grid-template-columns:1fr}.reveal .pricetag{justify-self:start}.prod{grid-template-columns:1fr;text-align:center}.prod h2{margin-inline:auto}}
 </style>
 <section id="host" class="hide">
   <div class="bar">
     <button class="ghost back" id="hBack" aria-label="Înapoi la început">← Înapoi</button>
-    <div class="logo">Cât <span>costă?</span></div>
+    <div class="logo">Cât costă?</div>
     <div class="code"><span class="mut">Codul jocului</span><b id="hCode">----</b></div>
     <button class="ghost" id="hFull">Ecran complet</button>
   </div>
@@ -167,28 +220,31 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 
 <style>
 #player{min-height:100vh;padding:20px 18px 40px;max-width:520px;margin:0 auto}
-#player .logo{font-family:"Archivo Black";font-size:24px}
-#player .logo span{color:var(--tag)}
-.pcard{background:var(--card);border-radius:22px;padding:22px}
-.pcard h2{font-size:28px;margin-bottom:6px}
-.pprod{display:flex;gap:14px;align-items:center;margin:8px 0 16px}
-.pprod .ph{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:14px;flex:none}
-.pprod b{display:block;font-size:19px;line-height:1.25}
+.pcard{background:var(--paper);border-radius:20px;padding:22px}
+.pcard h2{font-size:30px;margin-bottom:8px}
+.pcard h3{margin-top:4px}
+.pprod{display:flex;gap:16px;align-items:center;margin:10px 0 18px}
+.pprod .ph{width:112px;height:112px;object-fit:contain;background:#fff;border:2px solid var(--raft);border-radius:12px;flex:none}
+.pprod b{display:block;font-size:20px;line-height:1.25;margin-top:4px}
 .guessbox{display:flex;gap:10px;align-items:center}
-.guessbox input{font-size:30px;font-weight:800;text-align:right;min-height:64px}
-.guessbox span{font-weight:800;font-size:22px}
-.sent{margin-top:14px;background:var(--bg2);border-radius:14px;padding:14px;font-weight:600}
-.sent b{color:var(--tag);font-size:24px}
-.ptimer{font-family:"Archivo Black";color:var(--tag);font-size:22px;float:right}
-.pbasket{display:grid;gap:8px;margin:8px 0 16px}
-.pbasket div{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center}
-.pbasket img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:10px}
-.pbasket b{display:block;font-size:15px;line-height:1.25}
-.pbasket em{font-style:normal;font-weight:800;color:var(--tag)}
-.bigpts{font-family:"Archivo Black";font-size:56px;color:var(--tag);line-height:1}
+.guessbox input{font-family:var(--display);font-stretch:80%;font-size:40px;font-weight:800;text-align:right;min-height:72px;font-variant-numeric:tabular-nums}
+.guessbox span{font-weight:700;font-size:22px}
+.sent{margin-top:14px;background:var(--raft);border-radius:12px;padding:14px}
+.sent b{font-family:var(--display);font-size:26px}
+.ptimer{font-family:var(--display);font-weight:800;font-size:26px;float:right;font-variant-numeric:tabular-nums}
+.pbasket{display:grid;gap:8px;margin:10px 0 18px}
+.pbasket div{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center}
+.pbasket img{width:56px;height:56px;object-fit:contain;background:#fff;border:2px solid var(--raft);border-radius:10px}
+.pbasket b{display:block;font-size:16px;line-height:1.25}
+.pbasket em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.preal{display:inline-block;margin:0 0 16px}
+.preal .what{font-size:15px}
+.preal .pr{font-size:72px}
+.bigpts{font-family:var(--display);font-weight:800;font-stretch:80%;font-size:64px;color:var(--ok);line-height:1}
+.fastnote{margin:6px 0 0;font-weight:700}
 </style>
 <section id="player" class="hide">
-  <div class="ptop"><button class="ghost back" id="pHome" aria-label="Înapoi la început">← Înapoi</button><div class="logo">Cât <span>costă?</span></div></div>
+  <div class="ptop"><button class="ghost back" id="pHome" aria-label="Înapoi la început">← Înapoi</button><div class="logo">Cât costă?</div></div>
   <div id="pBody"></div>
   <div id="pCtl"></div>
   <p class="small netInfo" style="margin-top:14px"></p>
@@ -543,6 +599,8 @@ const LAB = x => x && x.ff ? `<span class="store">${esc(x.st)}</span>` : "";
 const CHAINS = [...new Set((typeof FAST !== "undefined" ? FAST : []).map(p => p.st))];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// price as a shelf label: big lei, raised bani, small "lei"
+const tagP = v => { const [a, b] = (Math.round(v*100)/100).toFixed(2).split("."); return `<span class="pr">${Number(a).toLocaleString("ro-RO")}<sup>,${b}</sup><small>lei</small></span>`; };
 const lei = v => (Math.round(v*100)/100).toLocaleString("ro-RO",{minimumFractionDigits:2,maximumFractionDigits:2}) + " lei";
 const parseLei = t => { const v = parseFloat(String(t).replace(/\s|lei/gi,"").replace(",", ".")); return isFinite(v) && v > 0 && v < 100000 ? Math.round(v*100)/100 : null; };
 const rid = n => Array.from({length:n}, () => "ABCDEFGHJKLMNPRSTUVWXYZ"[Math.floor(Math.random()*23)]).join("");
@@ -848,10 +906,10 @@ function renderHost(){
   if (G.ph === "lobby"){
     m.innerHTML = `
       <div class="howto">
-        <h2 style="font-size:clamp(30px,4vw,48px);margin-bottom:10px">Intrați în joc</h2>
+        <h2>Intrați în joc</h2>
         <ol>
           <li>Deschideți același link pe telefon și alegeți <b>Sunt jucător</b>.</li>
-          <li>Introduceți codul <b style="color:var(--tag)">${esc(G.code)}</b> și numele vostru.</li>
+          <li>Introduceți codul <b>${esc(G.code)}</b> și numele vostru.</li>
           <li>${G.mode === "basket" ? "La fiecare coș, scrieți <b>totalul</b> în lei pentru toate produsele din el." : "La fiecare produs, scrieți prețul în lei."} Cine e mai aproape ia mai multe puncte.</li>
         </ol>
       </div>
@@ -867,7 +925,7 @@ ${setupHTML()}
       ? `<div class="basket">${c.items.map(x => `<div class="bitem"><img src="${esc(PIC(x.i))}" alt="${esc(x.n)}">${LAB(x)}<b>${esc(x.n)}</b><span class="sz">${esc(x.s)}</span></div>`).join("")}</div>`
       : `<div class="prod"><img class="ph" src="${esc(PIC(x0.i))}" alt="${esc(x0.n)}"><div>${LAB(x0)}<h2>${esc(x0.n)}</h2><div class="sz">${esc(x0.s)}</div></div></div>`;
     m.innerHTML = `
-      <div class="rnd"><span class="lbl">${unit()} ${G.r} din ${G.n}${c.basket ? ` · ${c.items.length} produse · ghiciți totalul` : ""}</span><span class="timer" id="hTimer">${G.timer ? G.timer : ""}</span></div>
+      <div class="rnd"><span class="lbl">${unit()} ${G.r} din ${G.n}${c.basket ? `, ${c.items.length} produse. Ghiciți totalul.` : ""}</span><span class="timer" id="hTimer">${G.timer ? G.timer : ""}</span></div>
       ${body}
       <div class="actions"><button id="hReveal" class="red">${c.basket ? "Dezvăluie totalul" : "Dezvăluie prețul"}</button></div>`;
     $("hReveal").onclick = reveal;
@@ -887,16 +945,16 @@ ${setupHTML()}
       return `<div class="mk" style="left:${x}%;top:${-lift*22}px">${esc(m.names.join(", "))}<i style="height:${40 + lift*22}px"></i></div>`;
     }).join("");
     m.innerHTML = `
-      <div class="rnd"><span class="lbl">${unit()} ${G.r} din ${G.n}${c.basket ? " · totalul coșului" : ` · ${esc(c.items[0].n)}, ${esc(c.items[0].s)}`}</span></div>
+      <div class="rnd"><span class="lbl">${unit()} ${G.r} din ${G.n}${c.basket ? ": totalul coșului" : `: ${esc(c.items[0].n)}, ${esc(c.items[0].s)}`}</span></div>
       <div class="reveal">
         <div>
           <div class="scale" aria-hidden="true"><div class="axis"></div>${marks}<div class="mk real" style="left:${pos(c.p)}%"><i></i>${lei(c.p)}</div></div>
         </div>
-        <div class="pricetag">${c.basket ? `<div class="what">Total coș · ${c.items.length} produse</div>` : `<img src="${esc(PIC(c.items[0].i))}" alt="" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:12px;display:block;margin-bottom:10px"><div class="what">${c.items[0].ff ? esc(c.items[0].st) + " · " : ""}${esc(c.items[0].s)}</div>`}<div class="big">${lei(c.p)}</div></div>
+        <div class="pricetag">${c.basket ? `<div class="what">Totalul celor ${c.items.length} produse</div>` : `<img class="tagimg" src="${esc(PIC(c.items[0].i))}" alt=""><div class="what">${esc(c.items[0].n)}, ${esc(c.items[0].s)}${c.items[0].ff ? `, ${esc(c.items[0].st)}` : ""}</div>`}${tagP(c.p)}</div>
       </div>
       <div class="res">${R.rows.length ? R.rows.map((r,i) => `<div class="row"><b>${i+1}</b><span>${esc(r.name)}${r.exact?'<span class="badge">Fix!</span>':''}${r.fast?`<span class="badge fast">Rapid +${r.fast}</span>`:''}</span><span>${lei(r.g)}</span><span class="pts">+${r.pts}</span></div>`).join("") : `<p class="mut">Nimeni n-a trimis un preț în runda asta.</p>`}</div>
-      ${R.team ? `<div class="team">Ghicitul echipei (media): ${lei(R.team.avg)} · ${R.team.pts} puncte de precizie</div>` : ""}
-      ${c.basket ? `<div class="bprices">${c.items.map(x => `<div><img src="${esc(PIC(x.i))}" alt=""><span>${x.ff ? esc(x.st) + " · " : ""}${esc(x.n)}, ${esc(x.s)}</span><b>${lei(x.p)}</b></div>`).join("")}</div>` : ""}
+      ${R.team ? `<div class="team">Media tuturor: <b>${lei(R.team.avg)}</b>, adică ${R.team.pts} puncte de precizie pentru echipă.</div>` : ""}
+      ${c.basket ? `<div class="bprices">${c.items.map(x => `<div><img src="${esc(PIC(x.i))}" alt=""><span>${esc(x.n)}, ${esc(x.s)}${x.ff ? `, ${esc(x.st)}` : ""}</span><b>${lei(x.p)}</b></div>`).join("")}</div>` : ""}
       <div class="src">Sursa ${c.basket ? "prețurilor" : "prețului"}: ${[...new Set(c.items.map(x => SRC[x.src]))].map(esc).join("; ")}</div>
       <div class="actions"><button id="hNext">${G.r >= G.n ? "Vezi clasamentul" : (c.basket ? "Următorul coș" : "Următorul produs")}</button></div>`;
     $("hNext").onclick = nextRound;
@@ -904,7 +962,7 @@ ${setupHTML()}
   else if (G.ph === "final"){
     const rk = ranking(), tp = G.teamN ? Math.round(G.team / G.teamN) : 0;
     m.innerHTML = `
-      <h2 style="font-size:clamp(40px,6vw,80px)">${rk.length ? `A câștigat <span style="color:var(--tag)">${esc(rk[0].name)}</span>` : "Gata jocul!"}</h2>
+      <div class="final"><h2>${rk.length ? `${esc(rk[0].name)} a câștigat!` : "Gata jocul!"}</h2></div>
       <div class="podium res">${rk.map((r,i) => `<div class="row"><b>${i+1}</b><span>${esc(r.name)}</span><span></span><span class="pts">${r.score} p</span></div>`).join("")}</div>
       <div class="team">Echipa a avut o precizie medie de ${tp}% (media ghicirilor față de prețul real).</div>
       <div class="actions"><button id="hAgain">Joc nou, aceiași jucători</button><button class="ghost" id="hLobby">Înapoi la start</button></div>`;
@@ -1155,7 +1213,7 @@ function renderPlayer(){
     $("pBody").innerHTML = `
       <div class="pcard">
         <span class="ptimer" id="pT">${s.left >= 0 ? s.left + " s" : ""}</span>
-        <div class="small">${pUnit(s)} ${s.r} din ${s.n}${pIsBasket(s) ? " · scrie totalul" : " · " + esc(s.b[0][3])}</div>
+        <div class="small">${pUnit(s)} ${s.r} din ${s.n}${pIsBasket(s) ? ". Scrie totalul." : ""}</div>
         ${pItems(s)}
         <form id="pGF">
           <div class="guessbox"><input id="pG" data-k="${esc(key)}" inputmode="decimal" placeholder="0,00" aria-label="${pIsBasket(s) ? "Totalul tău în lei" : "Prețul tău în lei"}" value="${mine ? String(mine).replace(".", ",") : ""}"><span>lei</span></div>
@@ -1181,8 +1239,8 @@ function renderPlayer(){
       <div class="pcard">
         <div class="small">${pUnit(s)} ${s.r} din ${s.n}</div>
         ${pItems(s, s.bp)}
-        <p style="margin:0">${pIsBasket(s) ? "Totalul real" : "Prețul real"}: <b style="color:var(--tag);font-size:24px">${lei(s.price)}</b></p>
-        ${r ? `<p style="margin:6px 0 14px">Tu ai zis ${lei(r[2])}</p><div class="bigpts">+${r[3]}</div>${r[4] ? `<p style="margin:6px 0 0;font-weight:800;color:var(--tag)">Ai fost rapid: +${r[4]} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte · total ${myScore()}</p>` : `<p class="mut">N-ai trimis un preț în runda asta.</p><p>Total: <b>${myScore()}</b> puncte</p>`}
+        <div class="pricetag preal"><div class="what">${pIsBasket(s) ? "Totalul real" : "Prețul real"}</div>${tagP(s.price)}</div>
+        ${r ? `<p style="margin:6px 0 14px">Tu ai zis ${lei(r[2])}</p><div class="bigpts">+${r[3]}</div>${r[4] ? `<p class="fastnote">Ai fost rapid: +${r[4]} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte în runda asta. Total: ${myScore()}</p>` : `<p class="mut">N-ai trimis un preț în runda asta.</p><p>Total: <b>${myScore()}</b> puncte</p>`}
       </div>${s.nt ? pTables(s) : ""}`;
     return;
   }
