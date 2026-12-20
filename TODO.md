@@ -16,7 +16,7 @@ Target: about 50 of the most popular products per chain, single items and menus 
 
 ## Smaller notes
 
-- **McDonald's** is in the game with prices from an unofficial list (April 2025, see README). Replace them with official prices (for example from the McDonald's app) when possible. Left out because no matching official photo was found or the product differs: Nacho Triplu burgers and menus, Fresh Deluxe burger alone, the 5-piece wings menu (the photo shows 9), Cheesy Sticks, Home menus, Happy Meals, decaf coffees, most sauces and duplicate drink sizes.
+- **McDonald's** is in the game with prices taken from a PriceListo PDF file ([`mcdonalds-ro-menu-prices.pdf`](mcdonalds-ro-menu-prices.pdf), in the repository as the source for these prices). Replace them with official prices (for example from the McDonald's app) when possible. Left out because no matching official photo was found or the product differs: Nacho Triplu burgers and menus, Fresh Deluxe burger alone, the 5-piece wings menu (the photo shows 9), Cheesy Sticks, Home menus, Happy Meals, decaf coffees, most sauces and duplicate drink sizes.
 
 - **Mesopotamia** (42 products) and **Noodle Pack** (24 products) have fewer than 50 items because their menus are smaller.
 - **KFC** has 45 products. Some category pages on kfc.ro list products under the wrong category, so each price was taken from the product's own page.

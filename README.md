@@ -26,7 +26,7 @@ Live: https://cristimanolescu.github.io/cat-costa/
 
 - Supermarket prices: lidl.ro (20 Dec 2026), carrefour.ro (Dec 2026), and the Wolt catalogs of Kaufland Sfântu Gheorghe and Auchan Brașov Coresi (Dec 2026).
 - Fast-food prices: official sites only (kfc.ro, taco-bell.ro, mesopotamia.ro, noodlepack.ro, Dec 2026). Never delivery apps.
-- **Exception: McDonald's.** mcdonalds.ro shows no prices, so its 70 prices come from an unofficial PriceListo list (pricelisto.com) that says it was updated in April 2025 and may come from a delivery-app listing ("virtual venue, Cluj-Napoca"). The game shows this as the source. The PDF is kept locally and ignored by git. Photos are linked from mcdonalds.ro.
+- **Exception: McDonald's.** mcdonalds.ro shows no prices, so its 70 prices come from a PriceListo PDF file (pricelisto.com). The game shows pricelisto.com as the source. The PDF is in the repository (`mcdonalds-ro-menu-prices.pdf`) as the source for these prices. Photos are linked from mcdonalds.ro.
 - Chains and items left out for now: see [TODO.md](TODO.md).
 
 Product photos come from the stores' and chains' websites and are used for a private game.
