@@ -1,0 +1,24 @@
+# Left out for now (December 2026)
+
+## Fast-food chains without official prices
+
+The fast-food mode only uses prices from each chain's **official site** (never Glovo, Wolt, Bolt or other delivery apps). These chains were left out because no official page with prices was found:
+
+| Chain | Official site | Problem | Idea |
+|---|---|---|---|
+| McDonald's | mcdonalds.ro | The menu pages show no prices | Check the official McDonald's app |
+| Burger King | (Romanian site not confirmed) | burgerking.ro shows no prices (it looks like a German/generic page) | Check the official "Burger King România" app |
+| Wendy's | (no Romanian site found) | wendys.ro didn't load; wendys.com has no Romanian menu | Check the official Wendy's app / restaurant menu boards |
+| Popeyes | (unknown) | popeyes.ro is **not** the official site (unrelated project) | Find the official Popeyes Romania site or app |
+| Dristor Kebab | dristorkebap.ro | No menu or prices on the site, only a link to the app | Check the official Dristor Kebap app |
+| Chopstix | chopstix.ro | /meniu lists only categories, no prices | Look for a price list (PDF) or the official app |
+
+Target: about 50 of the most popular products per chain, single items and menus (e.g. burger + fries + drink).
+
+## Smaller notes
+
+- **Mesopotamia** (42 products) and **Noodle Pack** (24 products) have fewer than 50 items because their menus are smaller.
+- **KFC** has 45 products. Some category pages on kfc.ro list products under the wrong category, so each price was taken from the product's own page.
+- **Auchan** prices come from Auchan Brașov Coresi's catalog on Wolt (auchan.ro blocks automated reading of its product lists). They may be slightly higher than in store. Like Kaufland, this is a supermarket, not fast food.
+- **Carrefour** prices are from carrefour.ro; a few products were on promotion when collected.
+- Photos for the new products are linked from the stores' and chains' own sites. Check that they all load at `index.html#verifica`.

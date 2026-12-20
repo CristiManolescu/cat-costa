@@ -1,14 +1,20 @@
 # Cât costă? 🛒
 
-Joc de petrecere: ghiciți prețurile reale (în lei) ale produselor din Lidl și Kaufland România.
+Joc de petrecere: ghiciți prețurile reale (în lei) ale produselor din supermarketurile românești și de la fast-food-uri.
 
 - **Ecranul mare (TV):** deschide site-ul, alege „Ecranul mare (TV)”. Apare un cod de 4 litere.
 - **Telefoane:** deschide același site, alege „Sunt jucător”, scrie numele și codul.
+- Gazda alege **categoria**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan, fără etichete de magazin) sau *Fast-food* (KFC, Taco Bell, Mesopotamia, Noodle Pack, cu numele restaurantului afișat; se poate alege un singur lanț).
 - Gazda alege **modul de joc**: *Produs individual* (ghicești prețul unui produs) sau *Coș* (4–5 produse aleatorii, ghicești totalul).
 - Fiecare trimite prețul de pe telefon; TV-ul dezvăluie prețul real și dă puncte.
 
 Conexiunea TV ↔ telefoane folosește MQTT prin WebSocket securizat (brokeri publici gratuiți shiftr.io pe portul 443, plus HiveMQ și EMQX ca rezervă; fără conturi), deci merge pe orice rețea, inclusiv date mobile.
 Funcționează pe orice hosting static (GitHub Pages, Netlify etc.).
 
-100 de produse cu poză. Prețuri: lidl.ro (20 dec 2026) și catalogul Kaufland Sfântu Gheorghe de pe Wolt (dec 2026).
+160 de produse de supermarket și 161 de produse fast-food, toate cu poză.
+
+Prețuri supermarket: lidl.ro (20 dec 2026), carrefour.ro (dec 2026), catalogul Kaufland Sfântu Gheorghe și Auchan Brașov Coresi de pe Wolt (dec 2026).
+Prețuri fast-food: numai de pe site-urile oficiale: kfc.ro, taco-bell.ro, mesopotamia.ro, noodlepack.ro (dec 2026).
+
+Verificarea pozelor: deschide `index.html#verifica`.
 Pozele produselor sunt de pe site-urile magazinelor, folosite pentru un joc privat.

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
+<meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cât costă? Ghicește prețul</title>
-<meta name="claude:search" content="Joc de petrecere în limba română: ghicește prețul produselor din supermarketurile românești Lidl și Kaufland, în lei. Un ecran mare (TV) arată produsul, iar fiecare jucător își trimite estimarea de pe telefon; apoi se dezvăluie prețul real și se dau puncte. Seamănă cu emisiunea Prețul corect și cu jocurile de tip Kahoot.">
+<meta name="claude:search" content="Joc de petrecere în limba română: ghicește prețul produselor din supermarketurile românești (Lidl, Kaufland, Carrefour, Auchan) și de la fast-food-uri (KFC, Taco Bell, Mesopotamia, Noodle Pack), în lei. Un ecran mare (TV) arată produsul, iar fiecare jucător își trimite estimarea de pe telefon; apoi se dezvăluie prețul real și se dau puncte. Seamănă cu emisiunea Prețul corect și cu jocurile de tip Kahoot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -48,12 +49,12 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
   <div class="hero">
     <div>
       <h1>Cât <span>costă?</span></h1>
-      <p>Ghiciți prețurile reale din Lidl și Kaufland. Televizorul arată produsul, fiecare își trimite estimarea de pe telefon, apoi dezvăluim prețul de pe raft.</p>
+      <p>Ghiciți prețurile reale din supermarket sau de la fast-food. Televizorul arată produsul, fiecare își trimite estimarea de pe telefon, apoi dezvăluim prețul de pe raft.</p>
       <div class="roles">
         <button id="goHost">Ecranul mare (TV) <span>→</span></button>
         <button id="goPlayer" class="ghost">Sunt jucător (telefon) <span>→</span></button>
       </div>
-      <p class="small" style="margin-top:18px">100 de produse cu poză, prețuri reale în lei, de la Lidl și Kaufland România (decembrie 2026). Joacă pe produse sau pe coșuri.</p>
+      <p class="small" style="margin-top:18px">160 de produse de supermarket și 161 de produse fast-food, cu poză și prețuri reale în lei (decembrie 2026). Joacă pe produse sau pe coșuri.</p>
     </div>
     <div class="pricetag" aria-hidden="true">
       <img src="img/jacobs.jpg" alt="" style="width:170px;height:170px;object-fit:contain;background:#fff;border-radius:14px;display:block;margin-bottom:12px"><div class="what">Jacobs Krönung, 250 g</div>
@@ -175,6 +176,12 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 {
 // ---------- Produse (prețuri reale, lei, România) ----------
 const SRC = {
+  C:"carrefour.ro, prețul afișat (decembrie 2026)",
+  A:"Auchan Brașov Coresi, catalogul Wolt (decembrie 2026)",
+  F:"kfc.ro, pagina produsului (decembrie 2026)",
+  T:"taco-bell.ro, meniul oficial (decembrie 2026)",
+  M:"mesopotamia.ro, meniul oficial (decembrie 2026)",
+  N:"noodlepack.ro, lista oficială de prețuri (decembrie 2026)",
   L:"lidl.ro, prețul afișat pe 20 decembrie 2026 (fără Lidl Plus)",
   K:"Kaufland Sfântu Gheorghe, catalogul Wolt (decembrie 2026)"
 };
@@ -280,10 +287,238 @@ const PRODUCTS = [
   {i:"dero",n:"Detergent lichid Dero Pro",s:"0,9 L",st:"Kaufland",p:31.69,src:"K"},
   {i:"pilos-lapte",n:"Lapte de consum Pilos",s:"1,5 L",st:"Lidl",p:7.49,src:"L"},
   {i:"kefir",n:"Kefir din lapte de vacă Artesana",s:"350 ml",st:"Lidl",p:8.49,src:"L"},
-  {i:"milka",n:"Ciocolată Milka cu lapte alpin",s:"100 g",st:"Lidl",p:9.99,src:"L"}
+  {i:"milka",n:"Ciocolată Milka cu lapte alpin",s:"100 g",st:"Lidl",p:9.99,src:"L"},
+  {"i": "cf-cola-doza", "n": "Coca-Cola doză", "s": "250 ml", "st": "Carrefour", "p": 3.99, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/0/5/0512058_10512058.jpg"},
+  {"i": "cf-sprite-doza", "n": "Sprite doză", "s": "250 ml", "st": "Carrefour", "p": 3.99, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/0/5/0512060_10512060.jpg"},
+  {"i": "cf-fanta-doza", "n": "Fanta portocale doză", "s": "250 ml", "st": "Carrefour", "p": 4.45, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/0/5/051206_10512061.jpg"},
+  {"i": "cf-sprite-05", "n": "Sprite lămâie și lime", "s": "0,5 L", "st": "Carrefour", "p": 7.25, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/0/5/0508944_913cc4e9c2cb252a179b83de089b.webp"},
+  {"i": "cf-cola-zero-lamaie", "n": "Coca-Cola Zero cu lămâie", "s": "0,5 L", "st": "Carrefour", "p": 7.25, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/0/5/05113_57b5facaaf52a905f02e60efb85b.webp"},
+  {"i": "cf-nutella", "n": "Cremă de alune Nutella", "s": "400 g", "st": "Carrefour", "p": 19.29, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/0/0/004488_res_a9ccfc7a1c66331915c052ee70a1de19.webp"},
+  {"i": "cf-majola", "n": "Ulei de floarea-soarelui Majola", "s": "1 L", "st": "Carrefour", "p": 7.79, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4536804_14536804.jpg"},
+  {"i": "cf-boniflor", "n": "Ulei de floarea-soarelui Boniflor", "s": "1 L", "st": "Carrefour", "p": 8.29, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4534656_prt_1l_boniflor_290923__1_-removebg-preview.webp"},
+  {"i": "cf-costa-doro", "n": "Ulei de măsline Costa d'Oro Extra Virgin", "s": "750 ml", "st": "Carrefour", "p": 39.49, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4529337_53cc3351925ce8879c9baf870d5f.webp"},
+  {"i": "cf-kikkoman", "n": "Ulei de susan Kikkoman", "s": "125 ml", "st": "Carrefour", "p": 24.49, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4528794_kikkoman-toasted-sesame-oil-125ml_8715035584006_mustakshif.webp"},
+  {"i": "cf-panzani", "n": "Spaghetti Panzani", "s": "400 g", "st": "Carrefour", "p": 5.89, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4536914_14536914.jpg"},
+  {"i": "cf-de-cecco", "n": "Penne Rigate De Cecco, fără gluten", "s": "400 g", "st": "Carrefour", "p": 19.49, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4529010_de-cecco-penne-rigate-400g.webp"},
+  {"i": "cf-baneasa-mac", "n": "Mac & Cheese Băneasa cu jalapeño", "s": "184 g", "st": "Carrefour", "p": 13.99, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4534345_530b81e5492dd40f3d6275f08315.webp"},
+  {"i": "cf-baneasa-carbonara", "n": "Tagliatelle Carbonara Băneasa", "s": "190 g", "st": "Carrefour", "p": 14.99, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/453434_48d5a0b9914d0efa0548aae637dc.webp"},
+  {"i": "cf-couscous", "n": "Cous cous marocan Băneasa", "s": "130 g", "st": "Carrefour", "p": 9.69, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4534330_bd0fd36d7246d73da5c87328327a.webp"},
+  {"i": "cf-diavena-ton", "n": "File de ton în ulei de măsline Diavena, borcan", "s": "200 g", "st": "Carrefour", "p": 26.99, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4536978_14536978.jpg"},
+  {"i": "cf-diavena-sardine", "n": "Sardine în ulei Diavena", "s": "360 g", "st": "Carrefour", "p": 12.05, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4536982_14536982.jpg"},
+  {"i": "cf-mandy-ton", "n": "Ton bucăți în ulei de măsline Mandy", "s": "160 g", "st": "Carrefour", "p": 8.99, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4536746_14536746.jpg"},
+  {"i": "cf-hummus", "n": "Hummus cu tahini Mandy", "s": "100 g", "st": "Carrefour", "p": 4.99, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4536748_14536748.jpg"},
+  {"i": "cf-twinings", "n": "Ceai verde Matcha Twinings", "s": "25 plicuri", "st": "Carrefour", "p": 22.99, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4532827_ebb06bd12819cf1e17bc96c348a3.webp"},
+  {"i": "cf-yogi", "n": "Ceai Yogi Bio ghimbir și lămâie", "s": "17 plicuri", "st": "Carrefour", "p": 17.29, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4520300_17290946428f845229990208279f.webp"},
+  {"i": "cf-devin", "n": "Apă minerală Devin alcalină", "s": "2,5 L", "st": "Carrefour", "p": 4.05, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/0/5/0511763_dd602e4d3ad80513b5224a88f6f1.jpg"},
+  {"i": "cf-san-benedetto", "n": "Apă San Benedetto Easy", "s": "1 L", "st": "Carrefour", "p": 5.25, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/0/0/000347_5a17c422f851cbac2552f6b0c909.webp"},
+  {"i": "cf-hipp-apa", "n": "Apă pentru copii HiPP", "s": "1 L", "st": "Carrefour", "p": 8.59, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/453172_fa294a06a16c4574933670abbf5d.webp"},
+  {"i": "cf-milka-praline", "n": "Praline Milka cu cremă de căpșuni", "s": "114 g", "st": "Carrefour", "p": 14.39, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4537038_14537038.jpg"},
+  {"i": "cf-meinl", "n": "Cafea boabe Julius Meinl Vienna Line Cafe Crema", "s": "1 kg", "st": "Carrefour", "p": 144.69, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/1/4/14534581_-_caf._crema_boabe_1kg_vienna_jm.webp"},
+  {"i": "cf-eduscho", "n": "Cafea boabe Eduscho Cafe Crema Intense", "s": "1 kg", "st": "Carrefour", "p": 83.25, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4530134_46c89976b0e408afadb3d5889de7.jpg"},
+  {"i": "cf-davidoff", "n": "Cafea boabe Davidoff Omni Roast", "s": "1 kg", "st": "Carrefour", "p": 121.85, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4537082_14537082.jpg"},
+  {"i": "cf-sos-cheddar", "n": "Sos Cheddar", "s": "410 g", "st": "Carrefour", "p": 16.49, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4533962_14533962.jpg"},
+  {"i": "cf-sweet-chili", "n": "Sos Sweet Chili", "s": "500 g", "st": "Carrefour", "p": 9.99, "src": "C", "u": "https://cdn-media.carrefour.ro/media/catalog/product/cache/ef0175814c137eb7e4ee6f80e0022f61/19/4/5/4533963_14533963.jpg"},
+  {"i": "au-lindt", "n": "Ciocolată neagră Lindt cu portocale și migdale", "s": "100 g", "st": "Auchan", "p": 26.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/696e85d56d56bba1a43ad5a1?w=480"},
+  {"i": "au-poiana", "n": "Ciocolată Poiana cu alune și stafide", "s": "90 g", "st": "Auchan", "p": 6.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/696e855831c080cd8a6e00d0?w=480"},
+  {"i": "au-ritter", "n": "Ciocolată Ritter Sport cu lapte, stafide, rom și alune", "s": "100 g", "st": "Auchan", "p": 12.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/68084e8a4abc679ef231dfa5?w=480"},
+  {"i": "au-merci", "n": "Ciocolată cu lapte Merci", "s": "100 g", "st": "Auchan", "p": 14.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/696e85e86d56bba1a43ad64a?w=480"},
+  {"i": "au-kandia", "n": "Ciocolată amăruie Kandia 80% cacao", "s": "80 g", "st": "Auchan", "p": 8.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/6808239d9f6db0fafa5bfcd3?w=480"},
+  {"i": "au-milka-biscuiti", "n": "Ciocolată Milka cu frișcă și biscuiți", "s": "100 g", "st": "Auchan", "p": 9.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/69ca59fdc33795f7accf93cf?w=480"},
+  {"i": "au-ferrero", "n": "Ciocolată Ferrero Rocher cu lapte și alune", "s": "90 g", "st": "Auchan", "p": 13.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/6a8c5bedce8f9e033b6c6473?w=480"},
+  {"i": "au-heidi-alune", "n": "Ciocolată Heidi cu lapte și alune caramelizate", "s": "100 g", "st": "Auchan", "p": 11.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/6808239d9f6db0fafa5bfcd6?w=480"},
+  {"i": "au-lays-wavy", "n": "Chipsuri Lay's Wavy cu smântână și mărar", "s": "170 g", "st": "Auchan", "p": 10.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/6b059ae900959e7daa2e7b75?w=480"},
+  {"i": "au-lays-sare", "n": "Chipsuri Lay's cu sare", "s": "170 g", "st": "Auchan", "p": 10.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/6b059ae900959e7daa2e7b79?w=480"},
+  {"i": "au-doritos", "n": "Doritos cu gust de brânză", "s": "160 g", "st": "Auchan", "p": 10.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/696e86e131c080cd8a6e0887?w=480"},
+  {"i": "au-chio", "n": "Chipsuri Chio cu smântână și pătrunjel", "s": "120 g", "st": "Auchan", "p": 8.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/696e88f6a83c417aa7e1c4e7?w=480"},
+  {"i": "au-pringles", "n": "Pringles cu brânză și ceapă", "s": "165 g", "st": "Auchan", "p": 12.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/69ca5908867374336bc36706?w=480"},
+  {"i": "au-chio-paprika", "n": "Chipsuri Chio cu paprika", "s": "170 g", "st": "Auchan", "p": 9.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/693999b0c630f8b0f6f3a3bb?w=480"},
+  {"i": "au-colgate-total", "n": "Pastă de dinți Colgate Total Original", "s": "100 ml", "st": "Auchan", "p": 19.29, "src": "A", "u": "https://imageproxy.wolt.com/assets/69cfece4552531f6f06d793c?w=480"},
+  {"i": "au-parodontax", "n": "Pastă de dinți Parodontax Ultra Clean", "s": "75 ml", "st": "Auchan", "p": 22.29, "src": "A", "u": "https://imageproxy.wolt.com/assets/693997b23bbac3ed7f8426c3?w=480"},
+  {"i": "au-aquafresh", "n": "Pastă de dinți Aquafresh Active Fresh", "s": "125 ml", "st": "Auchan", "p": 9.49, "src": "A", "u": "https://imageproxy.wolt.com/assets/696e847031c080cd8a6dfc73?w=480"},
+  {"i": "au-elmex", "n": "Pastă de dinți Elmex Sensitive Plus", "s": "75 ml", "st": "Auchan", "p": 26.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/69aef320dd30e9dbd31d0417?w=480"},
+  {"i": "au-vittel", "n": "Apă plată Vittel", "s": "750 ml", "st": "Auchan", "p": 7.49, "src": "A", "u": "https://imageproxy.wolt.com/assets/68084ad5cfe25d683d8c6dc2?w=480"},
+  {"i": "au-smartwater", "n": "Smartwater", "s": "1,1 L", "st": "Auchan", "p": 7.49, "src": "A", "u": "https://imageproxy.wolt.com/assets/6afc7de4d4cf7e5cba7b4dd8?w=480"},
+  {"i": "au-borsec", "n": "Apă minerală plată Borsec", "s": "2 L", "st": "Auchan", "p": 4.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/69cfece4552531f6f06d7b17?w=480"},
+  {"i": "au-aqua-carpatica", "n": "Apă plată Aqua Carpatica", "s": "2 L", "st": "Auchan", "p": 5.49, "src": "A", "u": "https://imageproxy.wolt.com/assets/69cfece4552531f6f06d7aed?w=480"},
+  {"i": "au-zizin", "n": "Apă plată Zizin", "s": "0,5 L", "st": "Auchan", "p": 2.89, "src": "A", "u": "https://imageproxy.wolt.com/assets/68084ad5cfe25d683d8c6dcb?w=480"},
+  {"i": "au-muller-500", "n": "Iaurt Müller cu bucăți de căpșuni", "s": "500 g", "st": "Auchan", "p": 10.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/69aef321dd30e9dbd31d0423?w=480"},
+  {"i": "au-actimel", "n": "Actimel cu fructe de pădure", "s": "8 x 100 g", "st": "Auchan", "p": 21.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/69cfd5e81407e461f1a0b1f1?w=480"},
+  {"i": "au-danonino", "n": "Danonino cu piure de căpșuni", "s": "4 x 100 g", "st": "Auchan", "p": 9.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/69cfd5e81407e461f1a0b1f0?w=480"},
+  {"i": "au-muller-smantana", "n": "Smântână Müller 24%", "s": "950 g", "st": "Auchan", "p": 27.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/696e86ce31c080cd8a6e07ea?w=480"},
+  {"i": "au-yopro", "n": "Iaurt proteic YoPro cu căpșuni", "s": "160 g", "st": "Auchan", "p": 7.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/696e8962a83c417aa7e1c848?w=480"},
+  {"i": "au-kolios", "n": "Iaurt grecesc Kolios cu piersici", "s": "150 g", "st": "Auchan", "p": 5.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/696e8a3c31c080cd8a6e1100?w=480"},
+  {"i": "au-mullermilch", "n": "Müllermilch Protein cu banane", "s": "400 g", "st": "Auchan", "p": 10.99, "src": "A", "u": "https://imageproxy.wolt.com/assets/696e846e31c080cd8a6dfc55?w=480"}
+];
+
+const FAST = [
+  {"i": "kfc-zinger", "n": "Zinger Burger", "s": "burger", "st": "KFC", "p": 15.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Burger_Zinger_Burger_1272x1272px_5a4d38538d.png", "ff": 1},
+  {"i": "kfc-fillet", "n": "Fillet Burger", "s": "burger", "st": "KFC", "p": 15.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Burger_Fillet_Burger_1272x1272px_e06e17b32e.png", "ff": 1},
+  {"i": "kfc-doom-burger", "n": "Doom Burger", "s": "burger", "st": "KFC", "p": 22.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_doom_burger_e0258dfa69.png", "ff": 1},
+  {"i": "kfc-dublu-booster", "n": "Dublu Booster", "s": "burger", "st": "KFC", "p": 16.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Burger_Dublu_Booster_1272x1272px_eecfcc3d58.png", "ff": 1},
+  {"i": "kfc-dublu-hot-booster", "n": "Dublu Hot Booster", "s": "burger", "st": "KFC", "p": 16.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Burger_Dublu_Hot_Booster_1272x1272px_a480623206.png", "ff": 1},
+  {"i": "kfc-dublu-crispy", "n": "Dublu Crispy Burger Picant", "s": "burger", "st": "KFC", "p": 16.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Burger_Dublu_Crispy_Burger_1272x1272px_219f7fafa2.png", "ff": 1},
+  {"i": "kfc-real-burger", "n": "Real Burger picant", "s": "burger", "st": "KFC", "p": 22.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Burger_Real_Burger_Picant_1272x1272px_b9627c44fc.png", "ff": 1},
+  {"i": "kfc-twister", "n": "Twister", "s": "wrap", "st": "KFC", "p": 20.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Twister_Nepicant_1272x1272px_3843144bc7.png", "ff": 1},
+  {"i": "kfc-bacon-twister", "n": "Bacon Twister", "s": "wrap", "st": "KFC", "p": 23.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Twister_Bacon_1272x1272px_b390b5be55.png", "ff": 1},
+  {"i": "kfc-twister-veg", "n": "Twister Vegetarian", "s": "wrap", "st": "KFC", "p": 14.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Twister_Veggie_1272x1272px_57fa329eb8.png", "ff": 1},
+  {"i": "kfc-meltz", "n": "Meltz", "s": "tortilla", "st": "KFC", "p": 23.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Meltz_1272x1272px_0dcffee050.png", "ff": 1},
+  {"i": "kfc-hot-bucket", "n": "Hot Bucket", "s": "20 Hot Wings", "st": "KFC", "p": 56.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Bucket_Hot_1272x1272px_7a218c8fce.png", "ff": 1},
+  {"i": "kfc-so-good-bucket", "n": "So Good Bucket", "s": "10 Fillet Bites, 10 Hot Wings, 2 cartofi medii", "st": "KFC", "p": 68.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Bucket_So_Good_1272x1272px_c46b92661a.png", "ff": 1},
+  {"i": "kfc-american-bucket", "n": "American Bucket", "s": "10 Crispy Strips, 10 Hot Wings", "st": "KFC", "p": 74.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Bucket_American_1272x1272px_f7c182ebc1.png", "ff": 1},
+  {"i": "kfc-duo-bucket", "n": "Duo Bucket", "s": "4 Kentucky, 4 Hot Wings, 2 coleslaw, 2 cartofi, 2 băuturi", "st": "KFC", "p": 75.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Bucket_Duo_1272x1272px_0e161f1fa0.png", "ff": 1},
+  {"i": "kfc-variety-bucket", "n": "Variety Bucket", "s": "4 Kentucky, 6 Crispy Strips, 6 Hot Wings", "st": "KFC", "p": 75.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Bucket_Variety_1272x1272px_86736ec08a.png", "ff": 1},
+  {"i": "kfc-non-spicy-bucket", "n": "Non-spicy Bucket", "s": "2 Kentucky, 4 Strips, 2 cartofi, 2 băuturi", "st": "KFC", "p": 58.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Bucket_Non_Spicy_1272x1272px_b8ad0fe2b1.png", "ff": 1},
+  {"i": "kfc-box-for-one", "n": "Box for One", "s": "3 Crispy Strips, 4 Hot Wings, cartofi, băutură", "st": "KFC", "p": 41.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Box_For_One_1272x1272px_5e4f4df4d3.png", "ff": 1},
+  {"i": "kfc-real-burger-box", "n": "Real Burger Box", "s": "Real Burger, 4 Fillet Bites, cartofi, băutură", "st": "KFC", "p": 43.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Box_Real_Burger_1272x1272px_4a6d4a9432.png", "ff": 1},
+  {"i": "kfc-twister-box", "n": "Box cu Twister", "s": "Twister, 5 Hot Wings, cartofi, băutură", "st": "KFC", "p": 45.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Box_Twister_1272x1272px_0c60498886.png", "ff": 1},
+  {"i": "kfc-kentucky-1", "n": "Kentucky", "s": "1 bucată", "st": "KFC", "p": 12.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Kentucky_3_PC_1272x1272px_7dad776f1a.png", "ff": 1},
+  {"i": "kfc-kentucky-3", "n": "Kentucky", "s": "3 bucăți", "st": "KFC", "p": 27.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Kentucky_3_PC_1272x1272px_7dad776f1a.png", "ff": 1},
+  {"i": "kfc-hot-wings-5", "n": "Hot Wings", "s": "5 bucăți", "st": "KFC", "p": 23.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Hot_Wings_8_PC_1272x1272px_f2771e01aa.png", "ff": 1},
+  {"i": "kfc-hot-wings-8", "n": "Hot Wings", "s": "8 bucăți", "st": "KFC", "p": 29.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Hot_Wings_8_PC_1272x1272px_f2771e01aa.png", "ff": 1},
+  {"i": "kfc-crispy-strips-3", "n": "Crispy Strips", "s": "3 bucăți", "st": "KFC", "p": 19.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Crispy_Strips_8_PC_1272x1272px_a89d217e77.png", "ff": 1},
+  {"i": "kfc-crispy-strips-8", "n": "Crispy Strips", "s": "8 bucăți", "st": "KFC", "p": 40.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Crispy_Strips_8_PC_1272x1272px_a89d217e77.png", "ff": 1},
+  {"i": "kfc-fillet-bites-9", "n": "Fillet Bites", "s": "9 bucăți", "st": "KFC", "p": 29.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Fillet_Bites_9_PC_1272x1272px_6853e67101.png", "ff": 1},
+  {"i": "kfc-smart-menu", "n": "Smart Menu", "s": "2 Crispy Strips, 3 Hot Wings, cartofi mici, băutură 0,3 L, sos", "st": "KFC", "p": 28.0, "src": "F", "u": "https://api.kfc.ro/uploads/smart_menu_picant_3cee9c2379.png", "ff": 1},
+  {"i": "kfc-booster", "n": "Booster", "s": "burger", "st": "KFC", "p": 7.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Burger_Booster_1272x1272px_b95313659a.png", "ff": 1},
+  {"i": "kfc-crispy-sandwich", "n": "Crispy Sandwich", "s": "sandwich", "st": "KFC", "p": 8.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Crispy_Sandwich_1272x1272px_cee08d60e0.png", "ff": 1},
+  {"i": "kfc-snack-box-wings", "n": "Snack Box Hot Wings", "s": "3 Hot Wings + cartofi medii", "st": "KFC", "p": 13.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_snack_Box_Hot_Wings_600cd2833b.png", "ff": 1},
+  {"i": "kfc-coleslaw", "n": "Coleslaw", "s": "salată", "st": "KFC", "p": 9.9, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Salad_Coleslaw_1272x1272px_69df3bdc0b.png", "ff": 1},
+  {"i": "kfc-salata-pui", "n": "Salată KFC cu Pui", "s": "salată", "st": "KFC", "p": 25.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Salad_Fillet_Bites_1272x1272px_0a37bf2cd1.png", "ff": 1},
+  {"i": "kfc-meniu-copii", "n": "Meniu pentru copii", "s": "fel principal, garnitură, băutură, jucărie", "st": "KFC", "p": 18.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Meniu_Copii_1272x1272px_dcff6cb5fc.png", "ff": 1},
+  {"i": "kfc-cola-mare", "n": "Pahar Coca-Cola", "s": "0,5 L", "st": "KFC", "p": 11.7, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Drinks_Cup_05_Coke_1272x1272px_e89dedede2.png", "ff": 1},
+  {"i": "kfc-cola-mic", "n": "Pahar Coca-Cola", "s": "0,3 L", "st": "KFC", "p": 7.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Drinks_Cup_05_Coke_1272x1272px_e89dedede2.png", "ff": 1},
+  {"i": "kfc-cappuccino", "n": "Cappuccino", "s": "0,2 L", "st": "KFC", "p": 11.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Seattle_Cappuccino_1272x1272px_fb93f1a5e1.png", "ff": 1},
+  {"i": "kfc-carlsberg", "n": "Bere Carlsberg", "s": "doză 0,5 L", "st": "KFC", "p": 12.0, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Drinks_Doza_Carlsberg_1272x1272px_1a3668b705.png", "ff": 1},
+  {"i": "kfc-cartofi-medii", "n": "Cartofi prăjiți", "s": "porție medie", "st": "KFC", "p": 9.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Fries_Large_Fries_1272x1272px_31cc975c03.png", "ff": 1},
+  {"i": "kfc-cartofi-mari", "n": "Cartofi prăjiți", "s": "porție mare", "st": "KFC", "p": 11.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Cat_Det_Fries_Large_Fries_1272x1272px_31cc975c03.png", "ff": 1},
+  {"i": "kfc-nutella-shake", "n": "Milkshake cu Nutella", "s": "400 ml", "st": "KFC", "p": 13.9, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Nutella_Milkshake_400ml_Site_1272x1272px_631fec189f.png", "ff": 1},
+  {"i": "kfc-nutella-muffin", "n": "Nutella Muffin", "s": "85 g", "st": "KFC", "p": 12.5, "src": "F", "u": "https://api.kfc.ro/uploads/nutella_muffin_2c229ba3b1.png", "ff": 1},
+  {"i": "kfc-doritos-loaded", "n": "Doritos Loaded Picant", "s": "2 Crispy Strips, Doritos, guacamole, sos de brânză", "st": "KFC", "p": 22.9, "src": "F", "u": "https://api.kfc.ro/uploads/medium_doritos_loaded_picant_939c636ef6.png", "ff": 1},
+  {"i": "kfc-marlenka-latte", "n": "Marlenka Latte", "s": "băutură", "st": "KFC", "p": 10.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_marlenka_f636ee0f38.png", "ff": 1},
+  {"i": "kfc-hot-wings-3", "n": "Hot Wings", "s": "3 bucăți", "st": "KFC", "p": 15.5, "src": "F", "u": "https://api.kfc.ro/uploads/medium_Hot_Wings_8_PC_1272x1272px_f2771e01aa.png", "ff": 1},
+  {"i": "tb-crispy-taco-supreme", "n": "Crispy Chicken Taco Supreme", "s": "taco", "st": "Taco Bell", "p": 11.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/Crisypy_Chicken_Taco_1264x720_px_dd5c540e6e.png", "ff": 1},
+  {"i": "tb-soft-taco-supreme", "n": "Soft Taco Supreme", "s": "taco", "st": "Taco Bell", "p": 11.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/Soft_Taco_Supreme_1264x720_px_349901a4b9.png", "ff": 1},
+  {"i": "tb-crunchy-taco-supreme", "n": "Crunchy Taco Supreme", "s": "taco", "st": "Taco Bell", "p": 11.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/Crunchy_Taco_Supreme_1264x720_px_fae4e47181.png", "ff": 1},
+  {"i": "tb-crunchy-taco", "n": "Crunchy Taco", "s": "taco", "st": "Taco Bell", "p": 8.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Crunchy_Taco_1264x720_px_e369429716.png", "ff": 1},
+  {"i": "tb-soft-taco", "n": "Soft Taco", "s": "taco", "st": "Taco Bell", "p": 8.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Soft_Taco_1264x720_px_9e1f2ada28.png", "ff": 1},
+  {"i": "tb-chipotle-burrito", "n": "Chipotle Crispy Chicken Burrito", "s": "burrito", "st": "Taco Bell", "p": 22.0, "src": "T", "u": "https://api.taco-bell.ro/uploads/Crispy_Chicken_Burrito_f58dd3587d.png", "ff": 1},
+  {"i": "tb-bacon-fries-burrito", "n": "Cheesy Bacon Fries Burrito", "s": "burrito", "st": "Taco Bell", "p": 26.0, "src": "T", "u": "https://api.taco-bell.ro/uploads/Taco_Bell_Cheesy_Bacon_Fries_Burrito_1264x720_px_45ea465277.png", "ff": 1},
+  {"i": "tb-fajita-burrito", "n": "Fajita Burrito", "s": "burrito", "st": "Taco Bell", "p": 21.0, "src": "T", "u": "https://api.taco-bell.ro/uploads/Taco_Bell_Cheesy_Fajita_Burrito_1264x720_px_57e6e61ae3.png", "ff": 1},
+  {"i": "tb-jalapeno-burrito", "n": "Burrito Creamy Jalapeño", "s": "burrito", "st": "Taco Bell", "p": 22.0, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_burrito_creamy_jalapeno_mare_1264x720_px_2f0d0f757d.png", "ff": 1},
+  {"i": "tb-crispy-burrito", "n": "Crispy Chicken Burrito", "s": "burrito", "st": "Taco Bell", "p": 23.0, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_crispy_chicken_burrito_9e2d11be1c.png", "ff": 1},
+  {"i": "tb-taco-box", "n": "Chicken Taco Box", "s": "box", "st": "Taco Bell", "p": 35.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Chicken_Taco_Box_24c2ae5ffc.png", "ff": 1},
+  {"i": "tb-burrito-box", "n": "Chicken Burrito Box", "s": "box", "st": "Taco Bell", "p": 39.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/Chicken_Burrito_Box_48f537459e.png", "ff": 1},
+  {"i": "tb-snack-box", "n": "Crispy Chicken Snack Box", "s": "box", "st": "Taco Bell", "p": 17.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_crispy_chicken_box_1264x720_px_cc226d23d5.png", "ff": 1},
+  {"i": "tb-m-crispy-burrito", "n": "Meniu Crispy Chicken Burrito", "s": "meniu cu garnitură și băutură", "st": "Taco Bell", "p": 35.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_Meniu_cripsy_chicken_burrito_1264x720_px_167503c0a8_9ce5607a8b.png", "ff": 1},
+  {"i": "tb-m-taco-supreme", "n": "Meniu Crispy Chicken Taco Supreme", "s": "meniu cu garnitură și băutură", "st": "Taco Bell", "p": 36.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_Meniu_crispy_chcicken_taco_supreme_1264x720_px_ac679a2c87.png", "ff": 1},
+  {"i": "tb-m-bacon-burrito", "n": "Meniu Cheesy Bacon Fries Burrito", "s": "meniu cu garnitură și băutură", "st": "Taco Bell", "p": 38.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_Meniu_TACO_CHEESY_BACON_FRIES_BURRITO_1264x720_px_7b0c8fc113.png", "ff": 1},
+  {"i": "tb-m-quesadilla", "n": "Meniu Quesadilla Creamy Jalapeño", "s": "meniu cu garnitură și băutură", "st": "Taco Bell", "p": 35.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_Meniu_TACO_QUESADILLA_JALAPENO_1264x720_px_4f1ca38b9a.png", "ff": 1},
+  {"i": "tb-m-chalupas", "n": "Meniu 2 Chalupas Supreme", "s": "meniu cu garnitură și băutură", "st": "Taco Bell", "p": 40.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_Meniu_TACO_2_CHALUPAS_1264x720_px_1973497a22.png", "ff": 1},
+  {"i": "tb-m-fajita", "n": "Meniu Fajita Burrito", "s": "meniu cu garnitură și băutură", "st": "Taco Bell", "p": 33.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_Meniu_TACO_FAJITAS_BURRITO_1264x720_px_64eef97c7b.png", "ff": 1},
+  {"i": "tb-m-2tacos", "n": "Meniu 2 Tacos Supreme", "s": "meniu cu garnitură și băutură", "st": "Taco Bell", "p": 36.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_Meniu_TACO_2_TACOS_SUPREME_540x274_1264x720_px_1ad76d455d.png", "ff": 1},
+  {"i": "tb-m-crunchwrap", "n": "Meniu Crunchwrap Supreme", "s": "meniu cu garnitură și băutură", "st": "Taco Bell", "p": 38.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_Meniu_TACO_CRUNCHWRAP_SUPREME_1264x720_px_c3ef9ac3c1.png", "ff": 1},
+  {"i": "tb-big-bell-box", "n": "Big Bell Box", "s": "box", "st": "Taco Bell", "p": 41.0, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_Big_Bell_Box_1264x720_px_afb635cb66.png", "ff": 1},
+  {"i": "tb-duo-box", "n": "Duo Box", "s": "box pentru doi", "st": "Taco Bell", "p": 69.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_Meniu_TACO_DUO_BOX_1264x720_px_3816127640.png", "ff": 1},
+  {"i": "tb-m-bowl", "n": "Meniu Naked Burrito Bowl", "s": "meniu cu garnitură și băutură", "st": "Taco Bell", "p": 37.0, "src": "T", "u": "https://api.taco-bell.ro/uploads/1264x720_burrito_bowl_7ff7e0f4b9.png", "ff": 1},
+  {"i": "tb-refill-500", "n": "Băutură răcoritoare refill", "s": "500 ml", "st": "Taco Bell", "p": 11.0, "src": "T", "u": "https://api.taco-bell.ro/uploads/Bautura_racoritoare_refill_500ml_1264x720_px_a8084eb839.png", "ff": 1},
+  {"i": "tb-cola", "n": "Coca-Cola", "s": "sticlă", "st": "Taco Bell", "p": 11.0, "src": "T", "u": "https://api.taco-bell.ro/uploads/Taco_Bell_Cola_1264x720_px_71b72ced06.png", "ff": 1},
+  {"i": "tb-monster", "n": "Monster Energy", "s": "doză", "st": "Taco Bell", "p": 13.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Monster_1b523158d9.png", "ff": 1},
+  {"i": "tb-heineken", "n": "Bere Heineken", "s": "doză", "st": "Taco Bell", "p": 9.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/Heineken_ba89ef1101.png", "ff": 1},
+  {"i": "tb-cappuccino", "n": "Cappuccino", "s": "cafea", "st": "Taco Bell", "p": 8.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Seattle_Cappuccino_1264x720_px_d79769b489.png", "ff": 1},
+  {"i": "tb-latte", "n": "Latte", "s": "cafea", "st": "Taco Bell", "p": 8.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/Latte_transparent_1264x720_px_fe662a4b4e.png", "ff": 1},
+  {"i": "tb-loaded-xl", "n": "Loaded XL Burrito", "s": "burrito", "st": "Taco Bell", "p": 27.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/loaded_xl_burrito_b3933afe67.png", "ff": 1},
+  {"i": "tb-naked-taco", "n": "Naked Chicken Taco", "s": "taco", "st": "Taco Bell", "p": 12.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/naked_Chicken_Taco_69637d0dc4.png", "ff": 1},
+  {"i": "tb-chicken-mix", "n": "Chicken Mix", "s": "de împărțit", "st": "Taco Bell", "p": 39.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/chicken_mix_b3b8dd60eb.png", "ff": 1},
+  {"i": "tb-quesadilla", "n": "Quesadilla Creamy Jalapeño", "s": "quesadilla", "st": "Taco Bell", "p": 23.0, "src": "T", "u": "https://api.taco-bell.ro/uploads/Taco_Bell_Quesadilla_1264x720_px_2a6902ad2f.png", "ff": 1},
+  {"i": "tb-chalupa", "n": "Chalupa Supreme", "s": "chalupa", "st": "Taco Bell", "p": 13.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/Taco_Bell_Chalupa_Beefy_1264x720_px_82fcf03235.png", "ff": 1},
+  {"i": "tb-crunchwrap", "n": "Crunchwrap Supreme", "s": "crunchwrap", "st": "Taco Bell", "p": 26.0, "src": "T", "u": "https://api.taco-bell.ro/uploads/CRUNCHWRAPSUPREME_1264x720_px_071d204f7e.png", "ff": 1},
+  {"i": "tb-bowl", "n": "Naked Burrito Bowl", "s": "bol", "st": "Taco Bell", "p": 24.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Taco_Bell_Naked_Burrito_1264x720_px_1a35dd82bd.png", "ff": 1},
+  {"i": "tb-cartofi-mari", "n": "Cartofi prăjiți", "s": "porție mare", "st": "Taco Bell", "p": 10.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Cartofi_mare_1264x720_px_add947ceda.png", "ff": 1},
+  {"i": "tb-nachos-mare", "n": "Nachos", "s": "porție mare", "st": "Taco Bell", "p": 10.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Nachos_mare_1264x720_px_0c63228106.png", "ff": 1},
+  {"i": "tb-guacamole", "n": "Guacamole", "s": "sos", "st": "Taco Bell", "p": 4.3, "src": "T", "u": "https://api.taco-bell.ro/uploads/Sos_Guacamole_1264x720_px_6ab30135c0.png", "ff": 1},
+  {"i": "tb-empanada", "n": "Caramel Apple Empanada", "s": "desert", "st": "Taco Bell", "p": 8.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Empanada_d08daa5da9.png", "ff": 1},
+  {"i": "tb-pistachio-shake", "n": "Chocolate Pistachio Milkshake", "s": "desert", "st": "Taco Bell", "p": 15.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/TACO_BELL_Milkshake_Pistachio_1264x720_px_4efb39efe8.png", "ff": 1},
+  {"i": "tb-churros", "n": "Churros cu sos caramel", "s": "desert", "st": "Taco Bell", "p": 10.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Taco_Bell_Churros_1264x720_px_11d0c271e3.png", "ff": 1},
+  {"i": "tb-sundae", "n": "Sundae", "s": "înghețată", "st": "Taco Bell", "p": 9.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Taco_Bell_Inghetata_caramel_1264x720_px_905206fd07.png", "ff": 1},
+  {"i": "tb-nacho-fries", "n": "Nacho Fries", "s": "cartofi cu sos de brânză", "st": "Taco Bell", "p": 18.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/nacho_Cheese_XL_cartofi_4a45e7c5fb.png", "ff": 1},
+  {"i": "tb-m-loaded-xl", "n": "Meniu Loaded XL Burrito", "s": "meniu cu garnitură și băutură", "st": "Taco Bell", "p": 41.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/loaded_xl_burrito_meniu_14954dfbc7.png", "ff": 1},
+  {"i": "tb-chicken-nachos-5", "n": "Chicken Nachos", "s": "5 bucăți", "st": "Taco Bell", "p": 14.9, "src": "T", "u": "https://api.taco-bell.ro/uploads/Chicken_Nachos_1264x720_px_2_58c9b27879.png", "ff": 1},
+  {"i": "tb-bacon-fries", "n": "Bacon Cheesy Fries", "s": "cartofi", "st": "Taco Bell", "p": 14.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Bacon_Cheesy_Fries_1264x720_px_b87e882d88.png", "ff": 1},
+  {"i": "tb-nachos-supreme", "n": "Nachos Supreme", "s": "de împărțit", "st": "Taco Bell", "p": 25.0, "src": "T", "u": "https://api.taco-bell.ro/uploads/Nachos_Supreme_1264x720_px_b0b540cea6.png", "ff": 1},
+  {"i": "tb-yummy-fries", "n": "Yummy Fries", "s": "de împărțit", "st": "Taco Bell", "p": 28.5, "src": "T", "u": "https://api.taco-bell.ro/uploads/Yummy_Fries_1264x720_px_36341d3949.png", "ff": 1},
+  {"i": "ms-piatto-m", "n": "Piatto kebab", "s": "Medium, 430 g", "st": "Mesopotamia", "p": 41.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2024/07/2.-Piato-kebab-min.png", "ff": 1},
+  {"i": "ms-piatto-b", "n": "Piatto kebab", "s": "Big, 540 g", "st": "Mesopotamia", "p": 47.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2024/07/2.-Piato-kebab-min.png", "ff": 1},
+  {"i": "ms-doner-menu-m", "n": "Doner Menu", "s": "Medium, cu cartofi și băutură", "st": "Mesopotamia", "p": 44.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/10/Meniu-Donner-Pui-Cola-Zero-RGB.png", "ff": 1},
+  {"i": "ms-doner-menu-b", "n": "Doner Menu", "s": "Big, cu cartofi și băutură", "st": "Mesopotamia", "p": 49.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/10/Meniu-Donner-Pui-Cola-Zero-RGB.png", "ff": 1},
+  {"i": "ms-twister-menu", "n": "Doner Twister Menu", "s": "Medium, cu cartofi twister și băutură", "st": "Mesopotamia", "p": 44.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/10/Meniu-Donner-Twister-Pui-Cola-Zero-RGB.png", "ff": 1},
+  {"i": "ms-smart", "n": "Smart menu", "s": "meniu, 230 g", "st": "Mesopotamia", "p": 33.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/10/SmartDoner_MenuCurcanSauPui.png", "ff": 1},
+  {"i": "ms-royal", "n": "Royal Cheesy Menu", "s": "meniu, 230 g", "st": "Mesopotamia", "p": 33.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/10/2026-RoyalCheesy_MenuCurcanSauPui.png", "ff": 1},
+  {"i": "ms-box", "n": "Box kebab", "s": "270 g", "st": "Mesopotamia", "p": 38.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2024/07/6.-Box-kebab-min.png", "ff": 1},
+  {"i": "ms-box-menu", "n": "Kebab Box Menu", "s": "box cu băutură", "st": "Mesopotamia", "p": 43.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/10/Box-Dorna-Meniu-RGB.png", "ff": 1},
+  {"i": "ms-doner-m", "n": "Doner kebab", "s": "Medium, 300 g", "st": "Mesopotamia", "p": 35.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2024/07/2.-Doner-kebab-min-1.png", "ff": 1},
+  {"i": "ms-doner-b", "n": "Doner kebab", "s": "Big, 370 g", "st": "Mesopotamia", "p": 40.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2024/07/2.-Doner-kebab-min-1.png", "ff": 1},
+  {"i": "ms-roll-m", "n": "Roll kebab", "s": "Medium, 320 g", "st": "Mesopotamia", "p": 35.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2024/07/4.-Roll-kebabb-min.png", "ff": 1},
+  {"i": "ms-roll-b", "n": "Roll kebab", "s": "Big, 400 g", "st": "Mesopotamia", "p": 40.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2024/07/4.-Roll-kebabb-min.png", "ff": 1},
+  {"i": "ms-sos", "n": "Sos Mesopotamia", "s": "70 g", "st": "Mesopotamia", "p": 4.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2023/10/sosuri-img.png", "ff": 1},
+  {"i": "ms-cheesy-dip", "n": "Cheesy Dip", "s": "porție", "st": "Mesopotamia", "p": 11.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/03/CheesyDip.png", "ff": 1},
+  {"i": "ms-cartofi", "n": "Cartofi prăjiți", "s": "porție medie, 130 g", "st": "Mesopotamia", "p": 9.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2024/12/cartofi-min.png", "ff": 1},
+  {"i": "ms-pizza-kebab-m", "n": "Pizza Kebab", "s": "mică, 300 g", "st": "Mesopotamia", "p": 35.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/07/kebab.png", "ff": 1},
+  {"i": "ms-pizza-meso-med", "n": "Pizza Mesopotamia", "s": "medie, 500 g", "st": "Mesopotamia", "p": 45.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/07/mesopotamia.png", "ff": 1},
+  {"i": "ms-pizza-pepperoni-mare", "n": "Pizza Pepperoni", "s": "mare, 850 g", "st": "Mesopotamia", "p": 70.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/07/pepperoni.png", "ff": 1},
+  {"i": "ms-pizza-4f-med", "n": "Pizza Quattro Formaggi", "s": "medie, 450 g", "st": "Mesopotamia", "p": 45.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/07/4f.png", "ff": 1},
+  {"i": "ms-pizza-margherita", "n": "Pizza Margherita", "s": "mică, 280 g", "st": "Mesopotamia", "p": 35.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/07/margherita.png", "ff": 1},
+  {"i": "ms-pizza-family", "n": "Pizza Family", "s": "mare, 1000 g", "st": "Mesopotamia", "p": 70.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2026/07/family.png", "ff": 1},
+  {"i": "ms-salata-sunca", "n": "Salată cu șuncă", "s": "410 g", "st": "Mesopotamia", "p": 36.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2023/09/salata-sunca-RGB-fara-umbra-min.png-min-1.png", "ff": 1},
+  {"i": "ms-salata-kebab", "n": "Salată kebab", "s": "410 g", "st": "Mesopotamia", "p": 40.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2024/07/7.-salata-kebab-min-1.png", "ff": 1},
+  {"i": "ms-salata-ton", "n": "Salată cu ton", "s": "340 g", "st": "Mesopotamia", "p": 40.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2023/09/ton-min.png", "ff": 1},
+  {"i": "ms-salata-veggie", "n": "Salată Veggie", "s": "270 g", "st": "Mesopotamia", "p": 35.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2021/01/salata-veggie-RGB-fara-umbra-min-min.jpg", "ff": 1},
+  {"i": "ms-clatita-dulceata", "n": "Clătită cu dulceață", "s": "desert", "st": "Mesopotamia", "p": 17.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/11/clatita-dulceata.png", "ff": 1},
+  {"i": "ms-clatita-nutella", "n": "Clătită cu Nutella", "s": "desert", "st": "Mesopotamia", "p": 18.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/11/clatita-nutela.png", "ff": 1},
+  {"i": "ms-clatita-fistic", "n": "Clătită cu ciocolată albă și fistic", "s": "desert", "st": "Mesopotamia", "p": 21.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/12/Ciocolata-alba-si-fistic_Crepes_NoShadow_600px600px.png", "ff": 1},
+  {"i": "ms-espresso", "n": "Espresso", "s": "50 ml", "st": "Mesopotamia", "p": 6.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/11/ristretto-espresso.png", "ff": 1},
+  {"i": "ms-flat-white", "n": "Flat White", "s": "300 ml", "st": "Mesopotamia", "p": 14.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/11/flatwhite.png", "ff": 1},
+  {"i": "ms-cappuccino", "n": "Cappuccino", "s": "150 ml", "st": "Mesopotamia", "p": 9.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/12/Cappuccino_Coffee_NoShadow_600px600px.png", "ff": 1},
+  {"i": "ms-iced-latte", "n": "Iced Latte", "s": "300 ml", "st": "Mesopotamia", "p": 15.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/12/Iced-Latte_Coffee_NoShadow_600px600px.png", "ff": 1},
+  {"i": "ms-fresh", "n": "Fresh de portocale", "s": "300 ml", "st": "Mesopotamia", "p": 15.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/12/Orange_Fresh_NoShadow_600px600px.png", "ff": 1},
+  {"i": "ms-limonada", "n": "Limonadă cu mentă", "s": "270 ml", "st": "Mesopotamia", "p": 12.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/11/limonada-menta.png", "ff": 1},
+  {"i": "ms-limonada-mango", "n": "Limonadă Mango", "s": "270 ml", "st": "Mesopotamia", "p": 15.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/12/Mango_Limonade_NoShadow_600px600px.png", "ff": 1},
+  {"i": "ms-cheesecake", "n": "Cheesecake cu căpșuni", "s": "desert", "st": "Mesopotamia", "p": 14.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/10/cheesecacke-400x400-copy.png", "ff": 1},
+  {"i": "ms-oreo", "n": "Tort Oreo", "s": "desert", "st": "Mesopotamia", "p": 19.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/11/oreo-400x400-copy.png", "ff": 1},
+  {"i": "ms-tiramisu", "n": "Tiramisu", "s": "desert", "st": "Mesopotamia", "p": 14.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/11/torttiramisu-400x400-1.png", "ff": 1},
+  {"i": "ms-brownie", "n": "Brownie", "s": "desert", "st": "Mesopotamia", "p": 9.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/11/brownie-final-400x400-1-copy.png", "ff": 1},
+  {"i": "ms-eclair", "n": "Ecler cu ciocolată", "s": "desert", "st": "Mesopotamia", "p": 9.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/11/chocolateclair400x400-1.png", "ff": 1},
+  {"i": "ms-muffin", "n": "Muffin cu ciocolată", "s": "desert", "st": "Mesopotamia", "p": 9.99, "src": "M", "u": "https://www.mesopotamia.ro/wp-content/uploads/2025/11/chocolatemuffin-400x400-copy.png", "ff": 1},
+  {"i": "np-classic", "n": "Noodle Pack Classic", "s": "standard, 380 g", "st": "Noodle Pack", "p": 31.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2024/06/Noodle-Grau-530x450-2.webp", "ff": 1},
+  {"i": "np-classic-l", "n": "Noodle Pack Classic", "s": "large, 500 g", "st": "Noodle Pack", "p": 35.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2024/06/Noodle-Grau-530x450-2.webp", "ff": 1},
+  {"i": "np-spring", "n": "Noodle Pack Spring Rolls", "s": "standard, 380 g", "st": "Noodle Pack", "p": 31.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2024/06/Spring-Rolls-530x450-1-1.webp", "ff": 1},
+  {"i": "np-crispy", "n": "Noodle Pack Crispy", "s": "standard, 380 g", "st": "Noodle Pack", "p": 33.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2022/01/NP-Crispy-530x450-spicy.jpg", "ff": 1},
+  {"i": "np-crispy-l", "n": "Noodle Pack Crispy", "s": "large, 500 g", "st": "Noodle Pack", "p": 37.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2022/01/NP-Crispy-530x450-spicy.jpg", "ff": 1},
+  {"i": "np-nuggets", "n": "Noodle Pack Nuggets", "s": "standard, 380 g", "st": "Noodle Pack", "p": 33.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2024/04/NP-Nuggets_530x450.jpg", "ff": 1},
+  {"i": "np-grill", "n": "Noodle Pack Pui Grill", "s": "standard, 380 g", "st": "Noodle Pack", "p": 34.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2024/04/NP-Pui-Grill_530x450.jpg", "ff": 1},
+  {"i": "np-orange", "n": "Noodle Pack Orange Chicken", "s": "standard, 380 g", "st": "Noodle Pack", "p": 35.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2022/01/NP-Orange-Chicken-spicy-530x450_.jpg", "ff": 1},
+  {"i": "np-orange-l", "n": "Noodle Pack Orange Chicken", "s": "large, 500 g", "st": "Noodle Pack", "p": 40.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2022/01/NP-Orange-Chicken-spicy-530x450_.jpg", "ff": 1},
+  {"i": "np-creveti", "n": "Noodle Pack Creveți", "s": "standard, 380 g", "st": "Noodle Pack", "p": 35.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2024/04/NP-Creveti_530x450.jpg", "ff": 1},
+  {"i": "np-bbq", "n": "Noodle Pack BBQ Chicken", "s": "standard, 380 g", "st": "Noodle Pack", "p": 35.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2022/01/NP-BBQ-Crispy-spicy-530x450-1.jpg", "ff": 1},
+  {"i": "np-vita", "n": "Noodle Pack Vită", "s": "standard, 380 g", "st": "Noodle Pack", "p": 36.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2024/04/NP-Vita_530x450.jpg", "ff": 1},
+  {"i": "np-vita-l", "n": "Noodle Pack Vită", "s": "large, 500 g", "st": "Noodle Pack", "p": 41.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2024/04/NP-Vita_530x450.jpg", "ff": 1},
+  {"i": "np-rice-classic", "n": "Rice Pack Classic", "s": "400 g", "st": "Noodle Pack", "p": 30.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2025/09/Meniu-Rice-Classic-website-530x450-1.jpg", "ff": 1},
+  {"i": "np-rice-crispy", "n": "Rice Pack Crispy", "s": "400 g", "st": "Noodle Pack", "p": 32.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2022/01/Rice-Pack-Crispy-spicy-530x450-1.jpg", "ff": 1},
+  {"i": "np-rice-orange", "n": "Rice Pack Orange Chicken", "s": "400 g", "st": "Noodle Pack", "p": 35.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2022/01/Rice-Pack-Orange-Chicken-spicy-530x450-1.jpg", "ff": 1},
+  {"i": "np-family", "n": "Family Pack Classic", "s": "1500 g", "st": "Noodle Pack", "p": 61.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2024/04/Family-Pack-Simplu_530x450.jpg", "ff": 1},
+  {"i": "np-family-special", "n": "Family Pack Special", "s": "1300 g", "st": "Noodle Pack", "p": 75.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2022/01/Family-Pack-Special-cu-tip-de-carne-nou-530x450-1.jpg", "ff": 1},
+  {"i": "np-smart-crispy", "n": "Smart Pack Crispy și Cartofi", "s": "200 g", "st": "Noodle Pack", "p": 26.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2022/01/Smart-Pack-Cartofi-Crispy-spicy-530x450-1.jpg", "ff": 1},
+  {"i": "np-smart-nuggets", "n": "Smart Pack Nuggets și Cartofi", "s": "200 g", "st": "Noodle Pack", "p": 26.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2024/10/Smart-Pack-Nuggets_Cartofi-Prajiti_530x450.jpg", "ff": 1},
+  {"i": "np-mozzarella", "n": "Mozzarella Sticks", "s": "120 g", "st": "Noodle Pack", "p": 15.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2022/01/Mozzarella-Stick-530x450-1.jpg", "ff": 1},
+  {"i": "np-philly", "n": "Philly Cheese Bites", "s": "70 g", "st": "Noodle Pack", "p": 10.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2022/01/philadelphia-530x450-1.jpg", "ff": 1},
+  {"i": "np-banana", "n": "Banana Creamy Rice cu Nutella", "s": "195 g", "st": "Noodle Pack", "p": 18.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2026/01/Banana-Creamy-Rice-530x450-1.jpg", "ff": 1},
+  {"i": "np-cinnamon", "n": "Cinnamon Rolls Clasic", "s": "100 g", "st": "Noodle Pack", "p": 13.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2025/10/Cinnamon-Rolls-Clasic-530x450-2.jpg", "ff": 1}
 ];
 
 // ---------- utilitare ----------
+const ALL = PRODUCTS.concat(typeof FAST !== "undefined" ? FAST : []);
+const PIC = k => { const x = PBY[k]; return x && x.u ? x.u : "img/" + k + ".jpg"; };
+const LAB = x => x && x.ff ? `<span class="store">${esc(x.st)}</span>` : "";
+const CHAINS = [...new Set((typeof FAST !== "undefined" ? FAST : []).map(p => p.st))];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const lei = v => (Math.round(v*100)/100).toLocaleString("ro-RO",{minimumFractionDigits:2,maximumFractionDigits:2}) + " lei";
@@ -388,10 +623,10 @@ function show(v){ for (const id of ["home","host","player"]) $(id).classList.tog
 let G = null, hRoom = null, live = {}, lastLeft = -1, tick = null;
 
 function newGame(code){
-  return {v:2, id: rid(6), code: code || rid(4), ph:"lobby", mode:"single", r:0, n:10, timer:30, st:"all", deck:[], end:0,
+  return {v:2, id: rid(6), code: code || rid(4), ph:"lobby", cat:"super", mode:"single", r:0, n:10, timer:30, st:"all", deck:[], end:0,
     scores:{}, manual:[], guesses:{}, gtime:{}, res:null, team:0, teamN:0};
 }
-const PBY = Object.fromEntries(PRODUCTS.map(p => [p.i, p]));
+const PBY = Object.fromEntries(ALL.map(p => [p.i, p]));
 // o rundă = listă de produse; la „Produs individual” are un singur produs, la „Coș” 4–5. Prețul rundei = suma.
 function cur(){
   const items = (G.deck[G.r-1] || []).map(k => PBY[k]).filter(Boolean);
@@ -424,7 +659,7 @@ function publish(){
   store.set("cc-host", G);
   if (!hRoom) return;
   const s = {id:G.id, ph:G.ph, r:G.r, n:G.n};
-  if (G.ph === "guess" || G.ph === "reveal"){ const c = cur(); s.b = c.items.map(x => [x.i, x.n.slice(0,60), x.s, x.st]); }
+  if (G.ph === "guess" || G.ph === "reveal"){ const c = cur(); s.b = c.items.map(x => [x.i, x.n.slice(0,60), x.s, x.ff ? x.st : ""]); }
   if (G.ph === "guess") s.left = G.timer ? Math.max(0, Math.ceil((G.end - Date.now())/1000)) : -1;
   if (G.ph === "reveal"){ s.price = cur().p; s.bp = cur().items.map(x => x.p); s.res = G.res.rows.map(x => [x.pid, x.name.slice(0,16), x.g, x.pts, x.fast || 0]); s.team = G.res.team; }
   if (G.ph === "final" || G.ph === "reveal") s.sc = ranking().slice(0,20).map(x => [x.pid, x.name.slice(0,16), x.score]);
@@ -437,7 +672,8 @@ function ranking(){
 }
 
 function startGame(){
-  const pool = PRODUCTS.filter(p => G.st === "all" || p.st === G.st).map(p => p.i);
+  let fast = FAST.filter(p => G.st === "all" || p.st === G.st); if (!fast.length) fast = FAST;
+  const pool = (G.cat === "fast" ? fast : PRODUCTS).map(p => p.i);
   if (G.mode === "basket"){
     // coșuri de 4–5 produse diferite; produsele nu se repetă până nu s-au folosit toate
     let bag = shuffle(pool); G.deck = [];
@@ -544,21 +780,23 @@ function renderHost(){
         <div><label for="sM">Mod de joc</label><select id="sM">${[["single","Produs individual"],["basket","Coș de 4–5 produse (ghicești totalul)"]].map(([v,t])=>`<option ${v===G.mode?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
         <div><label for="sN">Runde</label><select id="sN">${[5,10,15,20,30].map(v=>`<option ${v===G.n?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
         <div><label for="sT">Timp pe produs</label><select id="sT">${[[20,"20 secunde"],[30,"30 secunde"],[45,"45 secunde"],[60,"60 secunde"],[0,"Fără limită"]].map(([v,t])=>`<option ${v===G.timer?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
-        <div><label for="sS">Magazin</label><select id="sS">${[["all","Lidl și Kaufland"],["Lidl","Doar Lidl"],["Kaufland","Doar Kaufland"]].map(([v,t])=>`<option ${v===G.st?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
+        <div><label for="sC">Categorie</label><select id="sC">${[["super","Supermarket"],["fast","Fast-food"]].map(([v,t])=>`<option ${v===G.cat?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
+        ${G.cat === "fast" ? `<div><label for="sS">Restaurant</label><select id="sS">${[["all","Toate lanțurile"]].concat(CHAINS.map(c=>[c,c])).map(([v,t])=>`<option ${v===G.st?"selected":""} value="${esc(v)}">${esc(t)}</option>`).join("")}</select></div>` : ""}
       </div>
       <div class="actions"><button id="hStart">Începe jocul</button></div>
       <p class="small">Punctaj: până la 100 de puncte după cât de aproape ești, +25 pentru cel mai apropiat, +50 dacă nimerești la 2% de prețul real. Dacă mai mulți dau același preț, cel mai rapid ia +20 și al doilea +10. Media tuturor e ghicitul echipei.</p>`;
     $("sM").onchange = e => { G.mode = e.target.value; if (G.mode === "basket" && G.timer && G.timer < 45) G.timer = 45; store.set("cc-host", G); renderHost(); };
     $("sN").onchange = e => { G.n = +e.target.value; store.set("cc-host", G); };
     $("sT").onchange = e => { G.timer = +e.target.value; store.set("cc-host", G); };
-    $("sS").onchange = e => { G.st = e.target.value; store.set("cc-host", G); };
+    $("sC").onchange = e => { G.cat = e.target.value; G.st = "all"; store.set("cc-host", G); renderHost(); };
+    if ($("sS")) $("sS").onchange = e => { G.st = e.target.value; store.set("cc-host", G); };
     $("hStart").onclick = () => { if (!players().length && !window.confirmNoPlayers){ window.confirmNoPlayers = true; $("hStart").textContent = "Nu e niciun jucător. Începe oricum"; return; } startGame(); };
   }
   else if (G.ph === "guess"){
     const c = cur(), x0 = c.items[0];
     const body = c.basket
-      ? `<div class="basket">${c.items.map(x => `<div class="bitem"><img src="img/${esc(x.i)}.jpg" alt="${esc(x.n)}"><span class="store">${esc(x.st)}</span><b>${esc(x.n)}</b><span class="sz">${esc(x.s)}</span></div>`).join("")}</div>`
-      : `<div class="prod"><img class="ph" src="img/${esc(x0.i)}.jpg" alt="${esc(x0.n)}"><div><span class="store">${esc(x0.st)}</span><h2>${esc(x0.n)}</h2><div class="sz">${esc(x0.s)}</div></div></div>`;
+      ? `<div class="basket">${c.items.map(x => `<div class="bitem"><img src="${esc(PIC(x.i))}" alt="${esc(x.n)}">${LAB(x)}<b>${esc(x.n)}</b><span class="sz">${esc(x.s)}</span></div>`).join("")}</div>`
+      : `<div class="prod"><img class="ph" src="${esc(PIC(x0.i))}" alt="${esc(x0.n)}"><div>${LAB(x0)}<h2>${esc(x0.n)}</h2><div class="sz">${esc(x0.s)}</div></div></div>`;
     m.innerHTML = `
       <div class="rnd"><span class="lbl">${unit()} ${G.r} din ${G.n}${c.basket ? ` · ${c.items.length} produse · ghiciți totalul` : ""}</span><span class="timer" id="hTimer">${G.timer ? G.timer : ""}</span></div>
       ${body}
@@ -585,11 +823,11 @@ function renderHost(){
         <div>
           <div class="scale" aria-hidden="true"><div class="axis"></div>${marks}<div class="mk real" style="left:${pos(c.p)}%"><i></i>${lei(c.p)}</div></div>
         </div>
-        <div class="pricetag">${c.basket ? `<div class="what">Total coș · ${c.items.length} produse</div>` : `<img src="img/${esc(c.items[0].i)}.jpg" alt="" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:12px;display:block;margin-bottom:10px"><div class="what">${esc(c.items[0].st)} · ${esc(c.items[0].s)}</div>`}<div class="big">${lei(c.p)}</div></div>
+        <div class="pricetag">${c.basket ? `<div class="what">Total coș · ${c.items.length} produse</div>` : `<img src="${esc(PIC(c.items[0].i))}" alt="" style="width:120px;height:120px;object-fit:contain;background:#fff;border-radius:12px;display:block;margin-bottom:10px"><div class="what">${c.items[0].ff ? esc(c.items[0].st) + " · " : ""}${esc(c.items[0].s)}</div>`}<div class="big">${lei(c.p)}</div></div>
       </div>
       <div class="res">${R.rows.length ? R.rows.map((r,i) => `<div class="row"><b>${i+1}</b><span>${esc(r.name)}${r.exact?'<span class="badge">Fix!</span>':''}${r.fast?`<span class="badge fast">Rapid +${r.fast}</span>`:''}</span><span>${lei(r.g)}</span><span class="pts">+${r.pts}</span></div>`).join("") : `<p class="mut">Nimeni n-a trimis un preț în runda asta.</p>`}</div>
       ${R.team ? `<div class="team">Ghicitul echipei (media): ${lei(R.team.avg)} · ${R.team.pts} puncte de precizie</div>` : ""}
-      ${c.basket ? `<div class="bprices">${c.items.map(x => `<div><img src="img/${esc(x.i)}.jpg" alt=""><span>${esc(x.n)}, ${esc(x.s)}</span><b>${lei(x.p)}</b></div>`).join("")}</div>` : ""}
+      ${c.basket ? `<div class="bprices">${c.items.map(x => `<div><img src="${esc(PIC(x.i))}" alt=""><span>${x.ff ? esc(x.st) + " · " : ""}${esc(x.n)}, ${esc(x.s)}</span><b>${lei(x.p)}</b></div>`).join("")}</div>` : ""}
       <div class="src">Sursa ${c.basket ? "prețurilor" : "prețului"}: ${[...new Set(c.items.map(x => SRC[x.src]))].map(esc).join("; ")}</div>
       <div class="actions"><button id="hNext">${G.r >= G.n ? "Vezi clasamentul" : (c.basket ? "Următorul coș" : "Următorul produs")}</button></div>`;
     $("hNext").onclick = nextRound;
@@ -735,9 +973,9 @@ function pItems(s, prices){
   const b = Array.isArray(s.b) ? s.b : [];
   if (b.length === 1){
     const x = b[0];
-    return `<div class="pprod"><img class="ph" src="img/${esc(x[0])}.jpg" alt=""><span><b>${esc(x[1])}</b><span class="mut">${esc(x[2])}</span></span></div>`;
+    return `<div class="pprod"><img class="ph" src="${esc(PIC(x[0]))}" alt=""><span>${x[3] ? `<span class="store">${esc(x[3])}</span><br>` : ""}<b>${esc(x[1])}</b><span class="mut">${esc(x[2])}</span></span></div>`;
   }
-  return `<div class="pbasket">${b.map((x, j) => `<div><img src="img/${esc(x[0])}.jpg" alt=""><span><b>${esc(x[1])}</b><span class="mut">${esc(x[2])}</span></span>${prices ? `<em>${lei(prices[j])}</em>` : ""}</div>`).join("")}</div>`;
+  return `<div class="pbasket">${b.map((x, j) => `<div><img src="${esc(PIC(x[0]))}" alt=""><span>${x[3] ? `<small class="mut">${esc(x[3])}</small><br>` : ""}<b>${esc(x[1])}</b><span class="mut">${esc(x[2])}</span></span>${prices ? `<em>${lei(prices[j])}</em>` : ""}</div>`).join("")}</div>`;
 }
 function myRes(){ return (H.res || []).find(x => x[0] === P.pid); }
 function myScore(){ const x = (H.sc || []).find(x => x[0] === P.pid); return x ? x[2] : 0; }
@@ -812,7 +1050,23 @@ function startPlayer(){
 // ================= pornire =================
 $("goHost").onclick = () => { location.hash = "tv"; startHost(); };
 $("goPlayer").onclick = () => { location.hash = "jucator"; startPlayer(); };
-if (location.hash === "#tv") startHost();
+// dacă o poză externă nu se încarcă, nu afișăm textul alternativ
+document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && !location.hash.includes("verifica")) { t.alt = ""; t.style.opacity = "0"; } }, true);
+// pagină de verificare a pozelor: index.html#verifica
+function showCheck(){
+  document.body.innerHTML = `<div style="padding:16px;font-family:sans-serif;background:#fff;color:#111"><h2 id="ckSum">Se verifică ${ALL.length} poze…</h2><div id="ckBad" style="color:#b00;white-space:pre-wrap"></div><div id="ckGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>`;
+  let ok = 0, bad = [], done = 0;
+  const fin = () => { $("ckSum").textContent = `OK ${ok} / ${ALL.length} · lipsă ${bad.length}`; $("ckBad").textContent = bad.join("\n"); };
+  for (const x of ALL){
+    const im = new Image(); im.width = 64; im.height = 64; im.style.objectFit = "contain"; im.title = x.i;
+    im.onload = () => { ok++; done++; if (done === ALL.length) fin(); };
+    im.onerror = () => { bad.push(x.i + "  " + PIC(x.i)); done++; if (done === ALL.length) fin(); };
+    im.src = PIC(x.i); $("ckGrid").appendChild(im);
+  }
+  setTimeout(fin, 20000);
+}
+if (location.hash === "#verifica") showCheck();
+else if (location.hash === "#tv") startHost();
 else if (location.hash === "#jucator") startPlayer();
 }
 </script>
