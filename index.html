@@ -196,7 +196,7 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 
 <script>
 {
-// ---------- Produse (prețuri reale, lei, România) ----------
+// ---------- Products (real prices, RON, Romania) ----------
 const SRC = {
   C:"carrefour.ro, prețul afișat (decembrie 2026)",
   A:"Auchan Brașov Coresi, catalogul Wolt (decembrie 2026)",
@@ -207,7 +207,7 @@ const SRC = {
   L:"lidl.ro, prețul afișat pe 20 decembrie 2026 (fără Lidl Plus)",
   K:"Kaufland Sfântu Gheorghe, catalogul Wolt (decembrie 2026)"
 };
-// i = poza produsului (img/<i>.jpg)
+// i = product photo (img/<i>.jpg), or u = external photo URL
 const PRODUCTS = [
   {i:"orez",n:"Orez bob lung",s:"1 kg",st:"Lidl",p:4.69,src:"L"},
   {i:"tagliatelle",n:"Deluxe Tagliatelle",s:"500 g",st:"Lidl",p:9.49,src:"L"},
@@ -243,7 +243,7 @@ const PRODUCTS = [
   {i:"elseve",n:"Șampon Elseve Ulei Extraordinar",s:"400 ml",st:"Kaufland",p:27.99,src:"K"},
   {i:"persil",n:"Detergent pudră Persil Active Clean",s:"1,5 kg",st:"Kaufland",p:40.66,src:"K"},
   {i:"selection",n:"Detergent pudră Selection Universal",s:"8 kg",st:"Kaufland",p:50.83,src:"K"},
-  // --- adăugate în decembrie 2026: Kaufland (catalog Wolt) și Lidl (lidl.ro) ---
+  // --- added December 2026: Kaufland (Wolt catalog) and Lidl (lidl.ro) ---
   {i:"milka-cookies",n:"Biscuiți Milka Choco Cookies",s:"135 g",st:"Kaufland",p:6.99,src:"K"},
   {i:"oreo",n:"Biscuiți Oreo Original",s:"154 g",st:"Kaufland",p:7.19,src:"K"},
   {i:"milka-moo",n:"Biscuiți Milka Choco Moo",s:"120 g",st:"Kaufland",p:5.89,src:"K"},
@@ -536,7 +536,7 @@ const FAST = [
   {"i": "np-cinnamon", "n": "Cinnamon Rolls Clasic", "s": "100 g", "st": "Noodle Pack", "p": 13.99, "src": "N", "u": "https://noodlepack.ro/wp-content/uploads/2025/10/Cinnamon-Rolls-Clasic-530x450-2.jpg", "ff": 1}
 ];
 
-// ---------- utilitare ----------
+// ---------- utilities ----------
 const ALL = PRODUCTS.concat(typeof FAST !== "undefined" ? FAST : []);
 const PIC = k => { const x = PBY[k]; return x && x.u ? x.u : "img/" + k + ".jpg"; };
 const LAB = x => x && x.ff ? `<span class="store">${esc(x.st)}</span>` : "";
@@ -550,12 +550,12 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const basePts = (g,p) => Math.max(0, Math.round(100*(1 - Math.abs(g-p)/p)));
 
-// ---------- conexiunea live TV <-> telefoane ----------
-// Pe claude.ai: capabilitatea "room". Pe orice alt site (GitHub Pages etc.): MQTT prin WebSocket securizat
-// (brokeri publici gratuiți, fără cont). Merge pe orice rețea, inclusiv date mobile, Android și iPhone.
+// ---------- live connection host <-> phones ----------
+// On claude.ai: the "room" capability. On any other site (GitHub Pages etc.): MQTT over secure WebSocket
+// (free public brokers, no account). Works on any network, including mobile data, Android and iPhone.
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === "function");
 const roomP = IN_CLAUDE ? window.claude.use("room").catch(() => null) : Promise.resolve(null);
-// stare conexiune afișată mic pe ecran (ajută la depanare la petrecere)
+// small on-screen connection status (helps debugging at a party)
 const NET = {clients:[], rx:0};
 function netShow(){
   const ok = NET.clients.filter(c => c.connected).length;
@@ -563,7 +563,7 @@ function netShow(){
   document.querySelectorAll(".netInfo").forEach(el => { el.textContent = t; });
 }
 setInterval(netShow, 2000);
-// Primul merge pe portul 443 (ca orice site), deci trece prin orice rețea; ceilalți sunt rezervă.
+// The first one uses port 443 (like any website), so it passes any network; the others are fallbacks.
 const BROKERS = [
   {url:"wss://public.cloud.shiftr.io", opts:{username:"public", password:"public"}},
   {url:"wss://broker.hivemq.com:8884/mqtt", opts:{}},
@@ -578,8 +578,8 @@ function loadMQTT(){
     document.head.appendChild(sc);
   });
 }
-// Imită interfața folosită de joc: presence(patch) + onPeers(cb) + leave()
-// Ne conectăm la doi brokeri deodată; ce vine de la oricare e bun (starea e trimisă mereu întreagă).
+// Mimics the interface the game uses: presence(patch) + onPeers(cb) + leave()
+// Connects to all brokers at once; messages from any of them are fine (the full state is always sent).
 function mqttRoom(code, asHost){
   return new Promise(resolve => {
     const base = "catcosta-ro-v2/" + code.toUpperCase();
@@ -616,7 +616,7 @@ function mqttRoom(code, asHost){
       return c;
     });
     NET.clients = clients;
-    // bătăi de inimă: fiecare își retrimite starea; gazda scoate jucătorii tăcuți de 25 s
+    // heartbeat: everyone resends their state; the host drops players silent for 25 s
     const iv = setInterval(() => {
       clients.forEach(send);
       if (asHost){
@@ -625,7 +625,7 @@ function mqttRoom(code, asHost){
         if (ch) emit();
       }
     }, 5000);
-    // nu renunțăm niciodată: clientul MQTT reîncearcă singur la fiecare 3 s
+    // never give up: the MQTT client retries by itself every 3 s
     resolve(api);
   });
 }
@@ -641,9 +641,9 @@ async function joinRoom(code, asHost){
 
 function show(v){ for (const id of ["home","host","player"]) $(id).classList.toggle("hide", id !== v); }
 
-// ================= GAZDA (TV) =================
+// ================= HOST (TV) =================
 let G = null, hRoom = null, live = {}, lastLeft = -1, tick = null;
-// PHONE = jocul fără TV: telefonul care creează jocul ține și jocul, și joacă
+// PHONE = no-TV game: the phone that creates the game runs it and also plays
 let PHONE = false, SELF = {g:null, r:null, v:null};
 const saveG = () => store.set(PHONE ? "cc-phost" : "cc-host", G);
 
@@ -652,7 +652,7 @@ function newGame(code){
     scores:{}, manual:[], guesses:{}, gtime:{}, res:null, team:0, teamN:0};
 }
 const PBY = Object.fromEntries(ALL.map(p => [p.i, p]));
-// o rundă = listă de produse; la „Produs individual” are un singur produs, la „Coș” 4–5. Prețul rundei = suma.
+// a round = list of products; single mode has one product, basket mode 4-5. Round price = the sum.
 function cur(){
   const items = (G.deck[G.r-1] || []).map(k => PBY[k]).filter(Boolean);
   const p = Math.round(items.reduce((t, x) => t + x.p, 0) * 100) / 100;
@@ -674,7 +674,7 @@ function collect(){
     if (p.g === G.id && p.r === G.r && typeof p.v === "number" && isFinite(p.v) && p.v > 0){
       const v = Math.round(p.v*100)/100;
       if (!G.gtime) G.gtime = {};
-      if (G.guesses[pid] !== v) G.gtime[pid] = Date.now();   // momentul ultimei schimbări de preț
+      if (G.guesses[pid] !== v) G.gtime[pid] = Date.now();   // time of the last price change
       G.guesses[pid] = v;
     }
   }
@@ -688,7 +688,7 @@ function hostState(){
   if (G.ph === "final" || G.ph === "reveal") s.sc = ranking().slice(0,20).map(x => [x.pid, x.name.slice(0,16), x.score]);
   if (G.ph === "final") s.tp = G.teamN ? Math.round(G.team / G.teamN) : 0;
   if (PHONE){
-    s.nt = 1;   // fără TV: telefoanele arată tot
+    s.nt = 1;   // no TV: phones show everything
     s.pl = players().map(p => p.name.slice(0,16)).slice(0,30);
     if (G.ph === "guess") s.gc = [Object.keys(G.guesses).length, players().length];
   }
@@ -711,7 +711,7 @@ function startGame(){
   let fast = FAST.filter(p => !ch.length || ch.includes(p.st)); if (!fast.length) fast = FAST;
   const pool = (G.cat === "fast" ? fast : PRODUCTS).map(p => p.i);
   if (G.mode === "basket"){
-    // coșuri de 4–5 produse diferite; produsele nu se repetă până nu s-au folosit toate
+    // baskets of 4-5 different products; products don't repeat until all were used
     let bag = shuffle(pool); G.deck = [];
     for (let r = 0; r < G.n; r++){
       const size = 4 + Math.floor(Math.random()*2), b = [];
@@ -740,7 +740,7 @@ function nextRound(){
 function reveal(){
   if (G.ph !== "guess") return;
   collect();
-  // ghicituri introduse de gazdă pentru jucătorii fără telefon
+  // guesses typed by the host for players without a phone
   for (const m of G.manual){ const el = $("mg-"+m.pid); const v = el ? parseLei(el.value) : null; if (v) G.guesses[m.pid] = v; }
   const price = cur().p, names = Object.fromEntries(players().map(p => [p.pid, p.name]));
   let rows = Object.entries(G.guesses).map(([pid,g]) => ({pid, name: names[pid] || (G.scores[pid]||{}).name || "Jucător", g, err: Math.abs(g-price)}));
@@ -753,8 +753,8 @@ function reveal(){
     if (r.best) r.pts += 25;
     r.fast = 0;
   }
-  // Bonus de viteză: la același preț, cel mai rapid ia +20, al doilea +10.
-  // Doar pentru ghicirile trimise de pe telefon (cele tastate pe TV nu au oră).
+  // Speed bonus: for the same price, the fastest gets +20, the second +10.
+  // Only for guesses sent from phones (guesses typed on the TV have no timestamp).
   const tm = pid => (G.gtime && G.gtime[pid]) || Infinity;
   const groups = {};
   for (const r of rows) (groups[r.g.toFixed(2)] = groups[r.g.toFixed(2)] || []).push(r);
@@ -784,7 +784,7 @@ function reveal(){
 function renderPlayersSide(){
   if (PHONE) return phoneRender();
   const pts = p => (G.scores[p.pid] ? G.scores[p.pid].score : 0);
-  // ordonați după puncte (cel mai mare primul); la egalitate, alfabetic
+  // sort by points (highest first); ties alphabetically
   const list = players().slice().sort((x, y) => pts(y) - pts(x) || x.name.localeCompare(y.name, "ro"));
   const out = list.map(p => {
     let st = p.live ? "pe telefon" : "fără telefon";
@@ -796,17 +796,17 @@ function renderPlayersSide(){
     } else if (G.scores[p.pid]) st = G.scores[p.pid].score + " p";
     return `<li><span>${esc(p.name)}</span><span class="st${cls}">${st}</span></li>`;
   });
-  // păstrează valorile tastate de gazdă la re-randare
+  // keep values typed by the host across re-renders
   const kept = {}; for (const m of G.manual){ const el = $("mg-"+m.pid); if (el) kept[m.pid] = el.value; }
   $("hPlayers").innerHTML = out.join("") || `<li class="mut" style="font-weight:400">Încă nu a intrat nimeni.</li>`;
   for (const pid in kept){ const el = $("mg-"+pid); if (el) el.value = kept[pid]; }
   $("hSideTitle").textContent = `Jucători (${list.length})`;
 }
 
-// lanțurile alese la Fast-food: [] = toate (G.st e "all" sau o listă; jocurile vechi pot avea un singur nume)
+// chains selected for Fast food: [] = all (G.st is "all" or a list; older saved games may hold a single name)
 function chainsSel(){ const s = G.st; if (Array.isArray(s)) return s.filter(c => CHAINS.includes(c)); return (s && s !== "all" && CHAINS.includes(s)) ? [s] : []; }
 const chainsTxt = () => { const s = chainsSel(); return s.length ? s.join(", ") : "Toate lanțurile"; };
-// închide lista de restaurante la atingere în afara ei
+// close the restaurant dropdown when tapping outside it
 document.addEventListener("click", e => { const d = $("dd"); if (d && d.open && !d.contains(e.target)) d.open = false; });
 function setupHTML(){
   return `
@@ -836,7 +836,7 @@ function bindSetup(){
       if (v === "all") sel = [];
       else if (cb.checked){ if (!sel.includes(v)) sel.push(v); }
       else sel = sel.filter(x => x !== v);
-      if (sel.length === CHAINS.length) sel = [];   // toate bifate = toate lanțurile
+      if (sel.length === CHAINS.length) sel = [];   // all ticked = all chains
       G.st = sel.length ? sel : "all"; saveG(); ddSync();
     });
 }
@@ -877,7 +877,7 @@ ${setupHTML()}
     const vals = R.rows.map(r => r.g).concat([c.p]);
     const max = Math.max(c.p*2, ...vals) * 1.08;
     const pos = v => Math.min(100, v/max*100);
-    // același preț = un singur marcaj cu toate numele; marcajele apropiate se urcă pe rânduri diferite
+    // same price = one marker with all names; nearby markers are lifted onto different rows
     const byVal = {};
     for (const r of R.rows) (byVal[r.g.toFixed(2)] = byVal[r.g.toFixed(2)] || {g:r.g, names:[]}).names.push(r.name);
     let lastPos = -100, lift = 0;
@@ -946,7 +946,7 @@ async function startEngine(){
 
   hRoom = await joinRoom(G.code, true);
   for (let tries = 0; hRoom === "taken" && tries < 5; tries++){
-    // codul e deja folosit de alt joc: alegem altul
+    // code already used by another game: pick another
     G.code = rid(4); renderHost(); hRoom = await joinRoom(G.code, true);
   }
   if (hRoom === "taken") hRoom = null;
@@ -973,7 +973,7 @@ function liveUpdated(next){
     live = next;
     const before = Object.keys(G.guesses).length;
     collect();
-    // toți jucătorii cu telefon au răspuns și nu e nimeni manual: dezvăluie singur
+    // every phone player answered and nobody is manual: reveal automatically
     if (G.ph === "guess" && !G.manual.length){
       const ids = Object.keys(live);
       if (ids.length && ids.every(id => id in G.guesses)) { setTimeout(reveal, 900); }
@@ -982,7 +982,7 @@ function liveUpdated(next){
     if (Object.keys(G.guesses).length !== before){ if (PHONE) publish(); else saveG(); }
 }
 
-// ================= JOC DOAR PE TELEFOANE (fără TV) =================
+// ================= PHONES-ONLY GAME (no TV) =================
 let ctlKey = "";
 function phoneRender(s, force){
   if (!PHONE || !G) return;
@@ -1053,7 +1053,7 @@ function startPhoneHost(){
   };
 }
 
-// ================= JUCĂTOR (telefon) =================
+// ================= PLAYER (phone) =================
 let P = {pid:null, name:"", code:"", sent:{}}, pRoom = null, H = null, hostSeen = false;
 
 function pSet(extra){ if (PHONE){ SELF = Object.assign({g:null, r:null, v:null}, extra || {}); liveUpdated(Object.fromEntries(Object.entries(live).filter(([k]) => k !== P.pid))); return; } if (pRoom) pRoom.presence(Object.assign({role:"player", pid:P.pid, name:P.name}, extra || {})).catch(()=>{}); }
@@ -1101,7 +1101,7 @@ function renderWaitHost(slow){
 }
 
 function renderOffline(){
-  // fără conexiune: telefonul devine un bilețel pe care îl arăți / îl spui gazdei
+  // no connection: the phone becomes a ticket you show / read to the host
   $("pBody").innerHTML = `
     <div class="pcard">
       <h2>Mod bilețel</h2>
@@ -1126,7 +1126,7 @@ function pItems(s, prices){
   }
   return `<div class="pbasket">${b.map((x, j) => `<div><img src="${esc(PIC(x[0]))}" alt=""><span>${x[3] ? `<small class="mut">${esc(x[3])}</small><br>` : ""}<b>${esc(x[1])}</b><span class="mut">${esc(x[2])}</span></span>${prices ? `<em>${lei(prices[j])}</em>` : ""}</div>`).join("")}</div>`;
 }
-// fără TV: fiecare telefon arată runda și clasamentul
+// no TV: every phone shows the round results and standings
 function pTables(s){
   const me = id => id === P.pid ? ' class="me"' : "";
   const round = s.ph === "reveal" ? `<h3>Runda asta</h3>${(s.res || []).length ? `<ol class="ptab">${s.res.map(r => `<li${me(r[0])}><span>${esc(r[1])}</span><span>${lei(r[2])}</span><b>+${r[3]}</b></li>`).join("")}</ol>` : `<p class="mut">Nimeni n-a trimis un preț.</p>`}${s.team ? `<p class="small">Media echipei: ${lei(s.team.avg)}</p>` : ""}` : "";
@@ -1146,7 +1146,7 @@ function renderPlayer(){
   if (s.ph === "guess"){
     const key = s.id + ":" + s.r, mine = P.sent[key];
     const existing = $("pG");
-    // dacă suntem deja pe ecranul de ghicit pentru aceeași rundă, actualizează doar cronometrul
+    // if already on the guess screen for the same round, only update the timer
     if (existing && existing.dataset.k === key){
       const t = $("pT"); if (t) t.textContent = s.left >= 0 ? s.left + " s" : "";
       const gc = $("pGC"); if (gc) gc.textContent = s.gc ? `Au trimis ${s.gc[0]} din ${s.gc[1]}` : "";
@@ -1206,8 +1206,8 @@ function startPlayer(){
   renderJoin();
 }
 
-// ================= pornire =================
-// navigare: butonul „Înapoi” din aplicație și butonul Înapoi al telefonului/browserului
+// ================= startup =================
+// navigation: the in-app back button and the phone/browser back button
 let VIEW = "";
 $("goHost").onclick = () => { VIEW = "#tv"; location.hash = "tv"; startHost(); };
 $("goPlayer").onclick = () => { VIEW = "#jucator"; location.hash = "jucator"; startPlayer(); };
@@ -1220,9 +1220,9 @@ function goHome(){
 $("hBack").onclick = goHome;
 $("pHome").onclick = goHome;
 window.addEventListener("hashchange", () => { if (location.hash !== VIEW) location.reload(); });
-// dacă o poză externă nu se încarcă, nu afișăm textul alternativ
+// if an external photo fails to load, hide the alt text
 document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && !location.hash.includes("verifica")) { t.alt = ""; t.style.opacity = "0"; } }, true);
-// pagină de verificare a pozelor: index.html#verifica
+// photo check page: index.html#verifica
 function showCheck(){
   document.body.innerHTML = `<div style="padding:16px;font-family:sans-serif;background:#fff;color:#111"><h2 id="ckSum">Se verifică ${ALL.length} poze…</h2><div id="ckBad" style="color:#b00;white-space:pre-wrap"></div><div id="ckGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>`;
   let ok = 0, bad = [], done = 0;

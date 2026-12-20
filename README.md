@@ -1,21 +1,35 @@
 # Cât costă? 🛒
 
-Joc de petrecere: ghiciți prețurile reale (în lei) ale produselor din supermarketurile românești și de la fast-food-uri.
+A party game in Romanian: guess the real prices (in RON) of products from Romanian supermarkets and fast-food chains.
 
-- **Gazda (TV):** deschide site-ul, alege „Gazdă (TV)”. Apare un cod de 4 litere.
-- **Joc doar pe telefoane (fără TV):** cineva alege „Joc doar pe telefoane”, își scrie numele și primește un cod. Ceilalți intră cu „Sunt jucător” și codul. Toată lumea vede produsele, prețul real, punctele, runda și clasamentul pe telefon; cel care a creat jocul joacă și el și trece la produsul următor.
-- **Telefoane:** deschide același site, alege „Sunt jucător”, scrie numele și codul.
-- Gazda alege **categoria**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan, fără etichete de magazin) sau *Fast-food* (KFC, Taco Bell, Mesopotamia, Noodle Pack, cu numele restaurantului afișat; se poate alege un singur lanț).
-- La *Supermarket*, gazda alege **modul de joc** (la *Fast-food* se joacă doar pe produse individuale): *Produs individual* (ghicești prețul unui produs) sau *Coș* (4–5 produse aleatorii, ghicești totalul).
-- Fiecare trimite prețul de pe telefon; TV-ul dezvăluie prețul real și dă puncte.
+Live: https://cristimanolescu.github.io/cat-costa/
 
-Conexiunea TV ↔ telefoane folosește MQTT prin WebSocket securizat (brokeri publici gratuiți shiftr.io pe portul 443, plus HiveMQ și EMQX ca rezervă; fără conturi), deci merge pe orice rețea, inclusiv date mobile.
-Funcționează pe orice hosting static (GitHub Pages, Netlify etc.).
+## How it works
 
-160 de produse de supermarket și 161 de produse fast-food, toate cu poză.
+- **Host on a TV ("Gazdă (TV)"):** open the site on the TV and pick "Gazdă (TV)". A 4-letter code appears.
+- **Phones-only game ("Joc doar pe telefoane"):** one person picks this option, types their name and gets a code. Everyone sees the products, the real price, their points, the round results and the standings on their own phone. The creator plays too and moves the game to the next product.
+- **Players ("Sunt jucător"):** open the same site on a phone, pick "Sunt jucător", type a name and the code.
+- The host picks the **category**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan; no store labels) or *Fast-food* (KFC, Taco Bell, Mesopotamia, Noodle Pack; the restaurant name is shown; one or more chains can be selected).
+- For *Supermarket* the host also picks the **mode**: single product (guess one price) or basket (4-5 random products, guess the total). *Fast-food* is single products only.
+- Everyone sends a price from their phone; the host reveals the real price and awards points.
 
-Prețuri supermarket: lidl.ro (20 dec 2026), carrefour.ro (dec 2026), catalogul Kaufland Sfântu Gheorghe și Auchan Brașov Coresi de pe Wolt (dec 2026).
-Prețuri fast-food: numai de pe site-urile oficiale: kfc.ro, taco-bell.ro, mesopotamia.ro, noodlepack.ro (dec 2026).
+## Tech
 
-Verificarea pozelor: deschide `index.html#verifica`.
-Pozele produselor sunt de pe site-urile magazinelor, folosite pentru un joc privat.
+- Single self-contained `index.html` plus product photos in `img/` (newer products link to photos on the stores' and chains' own sites).
+- Host ↔ phones connection: MQTT over secure WebSocket via free public brokers (shiftr.io on port 443, with HiveMQ and EMQX as fallbacks; no accounts), so it works on any network, including mobile data. On claude.ai the artifact uses the built-in "room" capability instead.
+- Works on any static host (GitHub Pages, Netlify, etc.).
+- Photo check page: open `index.html#verifica`.
+
+## Data
+
+160 supermarket products and 161 fast-food products, all with photos.
+
+- Supermarket prices: lidl.ro (20 Dec 2026), carrefour.ro (Dec 2026), and the Wolt catalogs of Kaufland Sfântu Gheorghe and Auchan Brașov Coresi (Dec 2026).
+- Fast-food prices: official sites only (kfc.ro, taco-bell.ro, mesopotamia.ro, noodlepack.ro, Dec 2026). Never delivery apps.
+- Chains and items left out for now: see [TODO.md](TODO.md).
+
+Product photos come from the stores' and chains' websites and are used for a private game.
+
+## Conventions
+
+The app's UI text is in Romanian. Code, comments, commit messages and docs are in English.
