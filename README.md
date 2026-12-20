@@ -5,7 +5,7 @@ Joc de petrecere: ghiciți prețurile reale (în lei) ale produselor din superma
 - **Ecranul mare (TV):** deschide site-ul, alege „Ecranul mare (TV)”. Apare un cod de 4 litere.
 - **Telefoane:** deschide același site, alege „Sunt jucător”, scrie numele și codul.
 - Gazda alege **categoria**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan, fără etichete de magazin) sau *Fast-food* (KFC, Taco Bell, Mesopotamia, Noodle Pack, cu numele restaurantului afișat; se poate alege un singur lanț).
-- Gazda alege **modul de joc**: *Produs individual* (ghicești prețul unui produs) sau *Coș* (4–5 produse aleatorii, ghicești totalul).
+- La *Supermarket*, gazda alege **modul de joc** (la *Fast-food* se joacă doar pe produse individuale): *Produs individual* (ghicești prețul unui produs) sau *Coș* (4–5 produse aleatorii, ghicești totalul).
 - Fiecare trimite prețul de pe telefon; TV-ul dezvăluie prețul real și dă puncte.
 
 Conexiunea TV ↔ telefoane folosește MQTT prin WebSocket securizat (brokeri publici gratuiți shiftr.io pe portul 443, plus HiveMQ și EMQX ca rezervă; fără conturi), deci merge pe orice rețea, inclusiv date mobile.

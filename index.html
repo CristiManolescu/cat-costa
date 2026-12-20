@@ -672,6 +672,7 @@ function ranking(){
 }
 
 function startGame(){
+  if (G.cat === "fast") G.mode = "single";
   let fast = FAST.filter(p => G.st === "all" || p.st === G.st); if (!fast.length) fast = FAST;
   const pool = (G.cat === "fast" ? fast : PRODUCTS).map(p => p.i);
   if (G.mode === "basket"){
@@ -777,18 +778,18 @@ function renderHost(){
         </ol>
       </div>
       <div class="setup">
-        <div><label for="sM">Mod de joc</label><select id="sM">${[["single","Produs individual"],["basket","Coș de 4–5 produse (ghicești totalul)"]].map(([v,t])=>`<option ${v===G.mode?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
-        <div><label for="sN">Runde</label><select id="sN">${[5,10,15,20,30].map(v=>`<option ${v===G.n?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
-        <div><label for="sT">Timp pe produs</label><select id="sT">${[[20,"20 secunde"],[30,"30 secunde"],[45,"45 secunde"],[60,"60 secunde"],[0,"Fără limită"]].map(([v,t])=>`<option ${v===G.timer?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
         <div><label for="sC">Categorie</label><select id="sC">${[["super","Supermarket"],["fast","Fast-food"]].map(([v,t])=>`<option ${v===G.cat?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
         ${G.cat === "fast" ? `<div><label for="sS">Restaurant</label><select id="sS">${[["all","Toate lanțurile"]].concat(CHAINS.map(c=>[c,c])).map(([v,t])=>`<option ${v===G.st?"selected":""} value="${esc(v)}">${esc(t)}</option>`).join("")}</select></div>` : ""}
+        ${G.cat === "fast" ? "" : `<div><label for="sM">Mod de joc</label><select id="sM">${[["single","Produs individual"],["basket","Coș de 4–5 produse (ghicești totalul)"]].map(([v,t])=>`<option ${v===G.mode?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>`}
+        <div><label for="sN">Runde</label><select id="sN">${[5,10,15,20,30].map(v=>`<option ${v===G.n?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
+        <div><label for="sT">Timp pe produs</label><select id="sT">${[[20,"20 secunde"],[30,"30 secunde"],[45,"45 secunde"],[60,"60 secunde"],[0,"Fără limită"]].map(([v,t])=>`<option ${v===G.timer?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
       </div>
       <div class="actions"><button id="hStart">Începe jocul</button></div>
       <p class="small">Punctaj: până la 100 de puncte după cât de aproape ești, +25 pentru cel mai apropiat, +50 dacă nimerești la 2% de prețul real. Dacă mai mulți dau același preț, cel mai rapid ia +20 și al doilea +10. Media tuturor e ghicitul echipei.</p>`;
-    $("sM").onchange = e => { G.mode = e.target.value; if (G.mode === "basket" && G.timer && G.timer < 45) G.timer = 45; store.set("cc-host", G); renderHost(); };
+    if ($("sM")) $("sM").onchange = e => { G.mode = e.target.value; if (G.mode === "basket" && G.timer && G.timer < 45) G.timer = 45; store.set("cc-host", G); renderHost(); };
     $("sN").onchange = e => { G.n = +e.target.value; store.set("cc-host", G); };
     $("sT").onchange = e => { G.timer = +e.target.value; store.set("cc-host", G); };
-    $("sC").onchange = e => { G.cat = e.target.value; G.st = "all"; store.set("cc-host", G); renderHost(); };
+    $("sC").onchange = e => { G.cat = e.target.value; G.st = "all"; if (G.cat === "fast") G.mode = "single"; store.set("cc-host", G); renderHost(); };
     if ($("sS")) $("sS").onchange = e => { G.st = e.target.value; store.set("cc-host", G); };
     $("hStart").onclick = () => { if (!players().length && !window.confirmNoPlayers){ window.confirmNoPlayers = true; $("hStart").textContent = "Nu e niciun jucător. Începe oricum"; return; } startGame(); };
   }
