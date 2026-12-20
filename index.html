@@ -617,7 +617,7 @@ const roomP = IN_CLAUDE ? window.claude.use("room").catch(() => null) : Promise.
 const NET = {clients:[], rx:0};
 function netShow(){
   const ok = NET.clients.filter(c => c.connected).length;
-  const t = NET.clients.length ? `Server: ${ok}/${NET.clients.length} conectate · mesaje primite: ${NET.rx}` + (ok ? "" : (NET.err ? " · " + NET.err : "")) : "";
+  const t = !NET.clients.length ? "" : ok ? `Conectat la ${ok} din ${NET.clients.length} servere.` : `Nu ne putem conecta la niciun server. Verificați internetul.${NET.err ? " (" + NET.err + ")" : ""}`;
   document.querySelectorAll(".netInfo").forEach(el => { el.textContent = t; });
 }
 setInterval(netShow, 2000);
@@ -850,7 +850,7 @@ function renderPlayersSide(){
     if (G.ph === "guess"){
       if (!p.live) return `<li>${esc(p.name)}${G.scores[p.pid] ? ` <small class="mut">${pts(p)} p</small>` : ""} <input id="mg-${esc(p.pid)}" inputmode="decimal" placeholder="lei" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
       if (p.pid in G.guesses){ st = "a ghicit ✓"; cls = " done"; } else st = "se gândește…";
-      if (G.scores[p.pid]) st = pts(p) + " p · " + st;
+      if (G.scores[p.pid]) st = pts(p) + " p, " + st;
     } else if (G.scores[p.pid]) st = G.scores[p.pid].score + " p";
     return `<li><span>${esc(p.name)}</span><span class="st${cls}">${st}</span></li>`;
   });
