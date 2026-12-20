@@ -4,7 +4,7 @@ function show(v){ for (const id of ["home","host","player"]) $(id).classList.tog
 // ================= HOST (TV) =================
 let G = null, hRoom = null, live = {}, lastLeft = -1, tick = null;
 // after a reveal, go to the next product on our own if the host doesn't press the button
-const AUTO_NEXT = 7000;
+const AUTO_NEXT = 15000;
 const nextLabel = () => G.r >= G.n ? "Vezi clasamentul" : (G.mode === "basket" ? "Următorul coș" : "Următorul produs");
 const nextLeft = () => Math.max(0, Math.ceil(((G.nextAt || 0) - Date.now())/1000));
 // PHONE = no-TV game: the phone that creates the game runs it and also plays
@@ -180,7 +180,7 @@ function renderPlayersSide(){
     let cls = "";
     if (G.ph === "guess"){
       if (!p.live) return `<li>${esc(p.name)} <input id="mg-${esc(p.pid)}" inputmode="decimal" placeholder="lei" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
-      if (p.pid in G.guesses){ st = "a ghicit"; cls = " done"; } else st = "se gândește…";
+      if (p.pid in G.guesses){ st = "a introdus răspunsul"; cls = " done"; } else st = "se gândește…";
     }
     return `<li><span>${esc(p.name)}</span><span class="st${cls}">${st}</span></li>`;
   });
@@ -349,10 +349,10 @@ async function startEngine(){
   }
   KEYS = await SEC.host(G.keys);
   G.keys = KEYS.jwk; saveG();
-  hRoom = await joinRoom(G.code, true);
+  hRoom = await joinRoom(G.code, true, KEYS.spk);
   for (let tries = 0; hRoom === "taken" && tries < 5; tries++){
     // code already used by another game: pick another
-    G.code = rid(4); renderHost(); hRoom = await joinRoom(G.code, true);
+    G.code = rid(4); renderHost(); hRoom = await joinRoom(G.code, true, KEYS.spk);
   }
   if (hRoom === "taken") hRoom = null;
   if (PHONE) liveUpdated({});
