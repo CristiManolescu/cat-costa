@@ -6,7 +6,6 @@ The fast-food mode only uses prices from each chain's **official site** (never G
 
 | Chain | Official site | Problem | Idea |
 |---|---|---|---|
-| McDonald's | mcdonalds.ro | The menu pages show no prices | Check the official McDonald's app |
 | Burger King | (Romanian site not confirmed) | burgerking.ro shows no prices (it looks like a German/generic page) | Check the official "Burger King România" app |
 | Wendy's | (no Romanian site found) | wendys.ro didn't load; wendys.com has no Romanian menu | Check the official Wendy's app / restaurant menu boards |
 | Popeyes | (unknown) | popeyes.ro is **not** the official site (unrelated project) | Find the official Popeyes Romania site or app |
@@ -16,6 +15,8 @@ The fast-food mode only uses prices from each chain's **official site** (never G
 Target: about 50 of the most popular products per chain, single items and menus (e.g. burger + fries + drink).
 
 ## Smaller notes
+
+- **McDonald's** is in the game with prices from an unofficial list (April 2025, see README). Replace them with official prices (for example from the McDonald's app) when possible. Left out because no matching official photo was found or the product differs: Nacho Triplu burgers and menus, Fresh Deluxe burger alone, the 5-piece wings menu (the photo shows 9), Cheesy Sticks, Home menus, Happy Meals, decaf coffees, most sauces and duplicate drink sizes.
 
 - **Mesopotamia** (42 products) and **Noodle Pack** (24 products) have fewer than 50 items because their menus are smaller.
 - **KFC** has 45 products. Some category pages on kfc.ro list products under the wrong category, so each price was taken from the product's own page.
