@@ -3,6 +3,10 @@ function show(v){ for (const id of ["home","host","player"]) $(id).classList.tog
 
 // ================= HOST (TV) =================
 let G = null, hRoom = null, live = {}, lastLeft = -1, tick = null;
+// after a reveal, go to the next product on our own if the host doesn't press the button
+const AUTO_NEXT = 7000;
+const nextLabel = () => G.r >= G.n ? "Vezi clasamentul" : (G.mode === "basket" ? "Următorul coș" : "Următorul produs");
+const nextLeft = () => Math.max(0, Math.ceil(((G.nextAt || 0) - Date.now())/1000));
 // PHONE = no-TV game: the phone that creates the game runs it and also plays
 let PHONE = false, SELF = {g:null, r:null, v:null};
 const saveG = () => store.set(PHONE ? "cc-phost" : "cc-host", G);
@@ -118,7 +122,7 @@ function startGame(){
 }
 function nextRound(){
   if (G.r >= G.n){ G.ph = "final"; renderHost(); publish(); return; }
-  G.r++; G.ph = "guess"; G.guesses = {}; G.gtime = {}; G.res = null;
+  G.r++; G.ph = "guess"; G.guesses = {}; G.gtime = {}; G.res = null; G.nextAt = 0;
   G.end = G.timer ? Date.now() + G.timer*1000 : 0;
   lastLeft = -1;
   renderHost(); publish();
@@ -163,7 +167,7 @@ function reveal(){
     G.team += team.pts; G.teamN++;
   }
   G.res = {rows, team};
-  G.ph = "reveal";
+  G.ph = "reveal"; G.nextAt = Date.now() + AUTO_NEXT;
   renderHost(); publish();
 }
 
@@ -284,7 +288,7 @@ ${setupHTML()}
       ${R.team ? `<div class="team">Media tuturor: <b>${lei(R.team.avg)}</b>, adică ${R.team.pts} puncte de precizie pentru echipă.</div>` : ""}
       ${c.basket ? `<div class="bprices">${c.items.map(x => `<div><img src="${esc(PIC(x.i))}" alt=""><span>${esc(x.n)}, ${esc(x.s)}${x.ff ? `, ${esc(x.st)}` : ""}</span><b>${lei(x.p)}</b></div>`).join("")}</div>` : ""}
       <div class="src">Sursa ${c.basket ? "prețurilor" : "prețului"}: ${[...new Set(c.items.map(x => SRC[x.src]))].map(esc).join("; ")}</div>
-      <div class="actions"><button id="hNext">${G.r >= G.n ? "Vezi clasamentul" : (c.basket ? "Următorul coș" : "Următorul produs")}</button></div>`;
+      <div class="actions"><button id="hNext">${nextLabel()} (${nextLeft()})</button></div>`;
     $("hNext").onclick = nextRound;
   }
   else if (G.ph === "final"){
@@ -306,6 +310,7 @@ async function startHost(){
   G = (saved && saved.v === 2 && saved.code && saved.deck) ? saved : newGame();
   if (!G.mode) G.mode = "single";
   if (!G.manual) G.manual = [];
+  if (G.ph === "reveal") G.nextAt = Date.now() + AUTO_NEXT;
   renderHost();
   startEngine();
 }
@@ -320,6 +325,11 @@ async function startEngine(){
   $("hManName").onkeydown = e => { if (e.key === "Enter") $("hManAdd").click(); };
   $("hFull").onclick = () => { try { document.documentElement.requestFullscreen().catch(()=>{}); } catch(e){} };
   tick = setInterval(() => {
+    if (G.ph === "reveal" && G.nextAt){
+      const b = $(PHONE ? "cNext" : "hNext"); if (b) b.textContent = `${nextLabel()} (${nextLeft()})`;
+      if (Date.now() >= G.nextAt) nextRound();
+      return;
+    }
     if (G.ph !== "guess") return;
     collect();
     if (G.timer){
@@ -409,7 +419,7 @@ function renderCtl(force){
       el.innerHTML = `<button id="cReveal" class="red" style="width:100%;margin-top:12px">${G.mode === "basket" ? "Dezvăluie totalul acum" : "Dezvăluie prețul acum"}</button>`;
       $("cReveal").onclick = reveal;
     } else if (G.ph === "reveal"){
-      el.innerHTML = `<button id="cNext" style="width:100%;margin-top:12px">${G.r >= G.n ? "Vezi clasamentul" : (G.mode === "basket" ? "Următorul coș" : "Următorul produs")}</button>`;
+      el.innerHTML = `<button id="cNext" style="width:100%;margin-top:12px">${nextLabel()} (${nextLeft()})</button>`;
       $("cNext").onclick = nextRound;
     } else if (G.ph === "final"){
       el.innerHTML = `<button id="cAgain" style="width:100%;margin-top:12px">Joc nou, aceiași jucători</button><button id="cLobby" class="ghost" style="width:100%;margin-top:10px">Schimbă setările</button>`;
@@ -442,6 +452,7 @@ function startPhoneHost(){
     G = (sv && sv.v === 2 && sv.code && sv.deck) ? sv : newGame();
     if (!G.mode) G.mode = "single";
     G.manual = [];
+    if (G.ph === "reveal") G.nextAt = Date.now() + AUTO_NEXT;
     liveUpdated({});
     publish();
     startEngine();
