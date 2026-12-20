@@ -751,13 +751,16 @@ function reveal(){
 }
 
 function renderPlayersSide(){
-  const list = players();
+  const pts = p => (G.scores[p.pid] ? G.scores[p.pid].score : 0);
+  // ordonați după puncte (cel mai mare primul); la egalitate, alfabetic
+  const list = players().slice().sort((x, y) => pts(y) - pts(x) || x.name.localeCompare(y.name, "ro"));
   const out = list.map(p => {
     let st = p.live ? "pe telefon" : "fără telefon";
     let cls = "";
     if (G.ph === "guess"){
-      if (!p.live) return `<li>${esc(p.name)} <input id="mg-${esc(p.pid)}" inputmode="decimal" placeholder="lei" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
+      if (!p.live) return `<li>${esc(p.name)}${G.scores[p.pid] ? ` <small class="mut">${pts(p)} p</small>` : ""} <input id="mg-${esc(p.pid)}" inputmode="decimal" placeholder="lei" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
       if (p.pid in G.guesses){ st = "a ghicit ✓"; cls = " done"; } else st = "se gândește…";
+      if (G.scores[p.pid]) st = pts(p) + " p · " + st;
     } else if (G.scores[p.pid]) st = G.scores[p.pid].score + " p";
     return `<li><span>${esc(p.name)}</span><span class="st${cls}">${st}</span></li>`;
   });
