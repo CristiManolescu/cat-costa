@@ -2,7 +2,7 @@
 
 Joc de petrecere: ghiciți prețurile reale (în lei) ale produselor din supermarketurile românești și de la fast-food-uri.
 
-- **Ecranul mare (TV):** deschide site-ul, alege „Ecranul mare (TV)”. Apare un cod de 4 litere.
+- **Gazda (TV):** deschide site-ul, alege „Gazdă (TV)”. Apare un cod de 4 litere.
 - **Telefoane:** deschide același site, alege „Sunt jucător”, scrie numele și codul.
 - Gazda alege **categoria**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan, fără etichete de magazin) sau *Fast-food* (KFC, Taco Bell, Mesopotamia, Noodle Pack, cu numele restaurantului afișat; se poate alege un singur lanț).
 - La *Supermarket*, gazda alege **modul de joc** (la *Fast-food* se joacă doar pe produse individuale): *Produs individual* (ghicești prețul unui produs) sau *Coș* (4–5 produse aleatorii, ghicești totalul).

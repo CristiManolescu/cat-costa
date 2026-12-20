@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cât costă? Ghicește prețul</title>
-<meta name="claude:search" content="Joc de petrecere în limba română: ghicește prețul produselor din supermarketurile românești (Lidl, Kaufland, Carrefour, Auchan) și de la fast-food-uri (KFC, Taco Bell, Mesopotamia, Noodle Pack), în lei. Un ecran mare (TV) arată produsul, iar fiecare jucător își trimite estimarea de pe telefon; apoi se dezvăluie prețul real și se dau puncte. Seamănă cu emisiunea Prețul corect și cu jocurile de tip Kahoot.">
+<meta name="claude:search" content="Joc de petrecere în limba română: ghicește prețul produselor din supermarketurile românești (Lidl, Kaufland, Carrefour, Auchan) și de la fast-food-uri (KFC, Taco Bell, Mesopotamia, Noodle Pack), în lei. Gazda (un TV) arată produsul, iar fiecare jucător își trimite estimarea de pe telefon; apoi se dezvăluie prețul real și se dau puncte. Seamănă cu emisiunea Prețul corect și cu jocurile de tip Kahoot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -44,6 +44,9 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 .pricetag .big{font-size:clamp(56px,9vw,110px)}
 .pricetag .what{font-weight:800;font-size:18px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.pricetag{order:-1;max-width:340px}}
+.back{padding:8px 14px;font-size:15px;white-space:nowrap}
+.ptop{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+#player .ptop .logo{margin:0}
 </style>
 <section id="home">
   <div class="hero">
@@ -51,7 +54,7 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
       <h1>Cât <span>costă?</span></h1>
       <p>Ghiciți prețurile reale din supermarket sau de la fast-food. Televizorul arată produsul, fiecare își trimite estimarea de pe telefon, apoi dezvăluim prețul de pe raft.</p>
       <div class="roles">
-        <button id="goHost">Ecranul mare (TV) <span>→</span></button>
+        <button id="goHost">Gazdă (TV) <span>→</span></button>
         <button id="goPlayer" class="ghost">Sunt jucător (telefon) <span>→</span></button>
       </div>
       <p class="small" style="margin-top:18px">160 de produse de supermarket și 161 de produse fast-food, cu poză și prețuri reale în lei (decembrie 2026). Joacă pe produse sau pe coșuri.</p>
@@ -125,6 +128,7 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 </style>
 <section id="host" class="hide">
   <div class="bar">
+    <button class="ghost back" id="hBack" aria-label="Înapoi la început">← Înapoi</button>
     <div class="logo">Cât <span>costă?</span></div>
     <div class="code"><span class="mut">Codul jocului</span><b id="hCode">----</b></div>
     <button class="ghost" id="hFull">Ecran complet</button>
@@ -146,7 +150,7 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 
 <style>
 #player{min-height:100vh;padding:20px 18px 40px;max-width:520px;margin:0 auto}
-#player .logo{font-family:"Archivo Black";font-size:24px;margin-bottom:18px}
+#player .logo{font-family:"Archivo Black";font-size:24px}
 #player .logo span{color:var(--tag)}
 .pcard{background:var(--card);border-radius:22px;padding:22px}
 .pcard h2{font-size:28px;margin-bottom:6px}
@@ -167,7 +171,7 @@ label{display:block;font-weight:600;color:var(--mut);margin:14px 0 6px;font-size
 .bigpts{font-family:"Archivo Black";font-size:56px;color:var(--tag);line-height:1}
 </style>
 <section id="player" class="hide">
-  <div class="logo">Cât <span>costă?</span></div>
+  <div class="ptop"><button class="ghost back" id="pHome" aria-label="Înapoi la început">← Înapoi</button><div class="logo">Cât <span>costă?</span></div></div>
   <div id="pBody"></div>
   <p class="small netInfo" style="margin-top:14px"></p>
 </section>
@@ -914,7 +918,7 @@ function renderJoin(msg){
   $("pBody").innerHTML = `
     <div class="pcard">
       <h2>Intră în joc</h2>
-      <p class="mut">Codul e afișat sus, pe ecranul mare.</p>
+      <p class="mut">Codul e afișat sus, pe ecranul gazdei.</p>
       <form id="pForm">
         <label for="pName">Numele tău</label><input id="pName" maxlength="16" autocomplete="nickname" value="${esc(P.name)}">
         <label for="pCode">Codul jocului</label><input id="pCode" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800" value="${esc(P.code)}">
@@ -948,7 +952,7 @@ async function connectPlayer(){
 }
 
 function renderWaitHost(slow){
-  $("pBody").innerHTML = `<div class="pcard"><h2>Salut, ${esc(P.name)}!</h2><p class="mut">Aștept ecranul mare cu codul <b>${esc(P.code)}</b>…</p>${slow ? `<p class="small">Verifică codul de pe TV. Dacă e greșit:</p><button class="ghost" id="pBack">Schimbă codul</button>` : ""}</div>`;
+  $("pBody").innerHTML = `<div class="pcard"><h2>Salut, ${esc(P.name)}!</h2><p class="mut">Aștept gazda cu codul <b>${esc(P.code)}</b>…</p>${slow ? `<p class="small">Verifică codul de pe TV. Dacă e greșit:</p><button class="ghost" id="pBack">Schimbă codul</button>` : ""}</div>`;
   const b = $("pBack"); if (b) b.onclick = () => { if (pRoom && pRoom.leave) pRoom.leave().catch(()=>{}); pRoom = null; renderJoin(); };
 }
 
@@ -957,7 +961,7 @@ function renderOffline(){
   $("pBody").innerHTML = `
     <div class="pcard">
       <h2>Mod bilețel</h2>
-      <p class="mut">Telefonul nu se poate conecta la ecranul mare. Scrie prețul aici, apasă Blochează și spune-l gazdei când se dezvăluie.</p>
+      <p class="mut">Telefonul nu se poate conecta la gazdă. Scrie prețul aici, apasă Blochează și spune-l gazdei când se dezvăluie.</p>
       <div class="guessbox"><input id="oG" inputmode="decimal" placeholder="0,00" aria-label="Prețul tău în lei"><span>lei</span></div>
       <button id="oLock" style="width:100%;margin-top:12px">Blochează</button>
       <div id="oShow"></div>
@@ -984,7 +988,7 @@ function myScore(){ const x = (H.sc || []).find(x => x[0] === P.pid); return x ?
 function renderPlayer(){
   const s = H;
   if (s.ph === "lobby"){
-    $("pBody").innerHTML = `<div class="pcard"><h2>Ești în joc, ${esc(P.name)}!</h2><p class="mut">Uită-te la ecranul mare. Jocul începe imediat.</p></div>`;
+    $("pBody").innerHTML = `<div class="pcard"><h2>Ești în joc, ${esc(P.name)}!</h2><p class="mut">Uită-te la ecranul gazdei. Jocul începe imediat.</p></div>`;
     return;
   }
   if (s.ph === "guess"){
@@ -1049,8 +1053,18 @@ function startPlayer(){
 }
 
 // ================= pornire =================
-$("goHost").onclick = () => { location.hash = "tv"; startHost(); };
-$("goPlayer").onclick = () => { location.hash = "jucator"; startPlayer(); };
+// navigare: butonul „Înapoi” din aplicație și butonul Înapoi al telefonului/browserului
+let VIEW = "";
+$("goHost").onclick = () => { VIEW = "#tv"; location.hash = "tv"; startHost(); };
+$("goPlayer").onclick = () => { VIEW = "#jucator"; location.hash = "jucator"; startPlayer(); };
+function goHome(){
+  try { if (hRoom && hRoom.leave) hRoom.leave().catch(()=>{}); } catch(e){}
+  try { if (typeof pRoom !== "undefined" && pRoom && pRoom.leave) pRoom.leave().catch(()=>{}); } catch(e){}
+  if (location.hash) location.hash = ""; else location.reload();
+}
+$("hBack").onclick = goHome;
+$("pHome").onclick = goHome;
+window.addEventListener("hashchange", () => { if (location.hash !== VIEW) location.reload(); });
 // dacă o poză externă nu se încarcă, nu afișăm textul alternativ
 document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && !location.hash.includes("verifica")) { t.alt = ""; t.style.opacity = "0"; } }, true);
 // pagină de verificare a pozelor: index.html#verifica
@@ -1067,8 +1081,8 @@ function showCheck(){
   setTimeout(fin, 20000);
 }
 if (location.hash === "#verifica") showCheck();
-else if (location.hash === "#tv") startHost();
-else if (location.hash === "#jucator") startPlayer();
+else if (location.hash === "#tv") { VIEW = "#tv"; startHost(); }
+else if (location.hash === "#jucator") { VIEW = "#jucator"; startPlayer(); }
 }
 </script>
 </body>
