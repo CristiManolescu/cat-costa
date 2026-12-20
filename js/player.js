@@ -1,0 +1,179 @@
+// Player: a phone that joins with a code.
+// ================= PLAYER (phone) =================
+let P = {pid:null, name:"", code:"", tok:"", pin:"", q:0, sent:{}, last:{g:null, r:null, v:null}}, pRoom = null, H = null, hostSeen = false, BOX = null;
+
+// Send this player's name and guess, encrypted so only the host can read them.
+function pSet(extra){
+  if (PHONE){ SELF = Object.assign({g:null, r:null, v:null}, extra || {}); liveUpdated(Object.fromEntries(Object.entries(live).filter(([k]) => k !== P.pid))); return; }
+  P.last = Object.assign({g:null, r:null, v:null}, extra || {});
+  pSend();
+}
+async function pSend(){
+  if (!pRoom || !BOX || !H || !H.k) return;   // waits for the host's key
+  try {
+    const box = await BOX.seal(H.k, Object.assign({pid:P.pid, t:P.tok, name:P.name, n:Date.now()}, P.last));
+    await pRoom.presence({role:"player", pid:P.pid, pk:BOX.pk, iv:box.iv, ct:box.ct});
+  } catch(e){}
+}
+const savePlayer = () => store.set("cc-player", {pid:P.pid, name:P.name, code:P.code, tok:P.tok, pin:P.pin, pinCode:P.pinCode});
+
+function renderJoin(msg){
+  $("pBody").innerHTML = `
+    <div class="pcard">
+      <h2>Intră în joc</h2>
+      <p class="mut">Codul e afișat sus, pe ecranul gazdei.</p>
+      <form id="pForm">
+        <label for="pName">Numele tău</label><input id="pName" maxlength="16" autocomplete="nickname" value="${esc(P.name)}">
+        <label for="pCode">Codul jocului</label><input id="pCode" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800" value="${esc(P.code)}">
+        <p class="small" id="pMsg">${esc(msg || "")}</p>
+        <button style="width:100%;margin-top:6px">Intră</button>
+      </form>
+    </div>`;
+  $("pForm").onsubmit = e => {
+    e.preventDefault();
+    const n = $("pName").value.trim().slice(0,16), c = $("pCode").value.replace(/[^a-z]/gi,"").toUpperCase();
+    if (!n){ $("pMsg").textContent = "Scrie-ți numele."; return; }
+    if (!/^[A-Z]{4}$/.test(c)){ $("pMsg").textContent = "Codul are 4 litere."; return; }
+    if (c !== P.pinCode){ P.pin = ""; P.pinCode = c; }   // a new game: trust the first host that answers
+    P.name = n; P.code = c; savePlayer();
+    connectPlayer();
+  };
+}
+
+async function connectPlayer(){
+  $("pBody").innerHTML = `<div class="pcard"><h2>Te conectăm…</h2><p class="mut">Cod ${esc(P.code)}</p></div>`;
+  if (!SEC.ok){ renderOffline(); return; }
+  BOX = await SEC.player();
+  pRoom = await joinRoom(P.code, false);
+  if (!pRoom){ renderOffline(); return; }
+  pSet({g:null, r:null, v:null});
+  pRoom.onPeers(async ch => {
+    const hosts = ch.peers.map(p => p.presence || {}).filter(pr => pr.role === "host" && typeof pr.sj === "string" && typeof pr.sig === "string" && typeof pr.spk === "string");
+    for (const pr of hosts){
+      // only the host this phone saw first; anyone else posing as the host is ignored
+      if (P.pin && pr.spk !== P.pin) continue;
+      if (!(await SEC.verify(pr.spk, pr.sig, pr.sj))) continue;
+      let s; try { s = cleanState(JSON.parse(pr.sj)); } catch(e){ s = null; }
+      if (!s || s.q <= P.q) continue;                    // an older message arriving late
+      if (!P.pin){ P.pin = pr.spk; savePlayer(); }
+      const newKey = !H || H.k !== s.k;
+      P.q = s.q; H = s; hostSeen = true;
+      renderPlayer();
+      if (newKey) pSend();
+    }
+    if (!hostSeen) renderWaitHost();
+  }, () => renderOffline());
+  setTimeout(() => { if (!hostSeen) renderWaitHost(true); }, 6000);
+}
+
+function renderWaitHost(slow){
+  $("pBody").innerHTML = `<div class="pcard"><h2>Salut, ${esc(P.name)}!</h2><p class="mut">Aștept gazda cu codul <b>${esc(P.code)}</b>…</p>${slow ? `<p class="small">Verifică codul primit de la gazdă. Dacă e greșit:</p><button class="ghost" id="pBack">Schimbă codul</button>` : ""}</div>`;
+  const b = $("pBack"); if (b) b.onclick = () => { if (pRoom && pRoom.leave) pRoom.leave().catch(()=>{}); pRoom = null; renderJoin(); };
+}
+
+function renderOffline(){
+  // no connection: the phone becomes a ticket you show / read to the host
+  $("pBody").innerHTML = `
+    <div class="pcard">
+      <h2>Mod bilețel</h2>
+      <p class="mut">Telefonul nu se poate conecta la gazdă. Scrie prețul aici, apasă Blochează și spune-l gazdei când se dezvăluie.</p>
+      <div class="guessbox"><input id="oG" inputmode="decimal" placeholder="0,00" aria-label="Prețul tău în lei"><span>lei</span></div>
+      <button id="oLock" style="width:100%;margin-top:12px">Blochează</button>
+      <div id="oShow"></div>
+    </div>`;
+  $("oLock").onclick = () => {
+    const v = parseLei($("oG").value);
+    $("oShow").innerHTML = v ? `<div class="sent">Ghicitul tău blocat:<br><b>${lei(v)}</b><br><span class="small">${new Date().toLocaleTimeString("ro-RO")}</span></div>` : `<p class="small">Scrie un preț, de exemplu 12,50.</p>`;
+  };
+}
+
+const pIsBasket = s => Array.isArray(s.b) && s.b.length > 1;
+const pUnit = s => pIsBasket(s) ? "Coșul" : "Produsul";
+function pItems(s, prices){
+  const b = Array.isArray(s.b) ? s.b : [];
+  if (b.length === 1){
+    const x = b[0];
+    return `<div class="pprod"><img class="ph" src="${esc(x[4])}" alt=""><span>${x[3] ? `<span class="store">${esc(x[3])}</span><br>` : ""}<b>${esc(x[1])}</b><span class="mut">${esc(x[2])}</span></span></div>`;
+  }
+  return `<div class="pbasket">${b.map((x, j) => `<div><img src="${esc(x[4])}" alt=""><span>${x[3] ? `<small class="mut">${esc(x[3])}</small><br>` : ""}<b>${esc(x[1])}</b><span class="mut">${esc(x[2])}</span></span>${prices ? `<em>${lei(prices[j])}</em>` : ""}</div>`).join("")}</div>`;
+}
+// no TV: every phone shows the round results and standings
+function pTables(s){
+  const me = id => id === P.pid ? ' class="me"' : "";
+  const round = s.ph === "reveal" ? `<h3>Runda asta</h3>${(s.res || []).length ? `<ol class="ptab">${s.res.map(r => `<li${me(r[0])}><span>${esc(r[1])}</span><span>${lei(r[2])}</span><b>+${r[3]}</b></li>`).join("")}</ol>` : `<p class="mut">Nimeni n-a trimis un preț.</p>`}${s.team ? `<p class="small">Media echipei: ${lei(s.team.avg)}</p>` : ""}` : "";
+  const sc = s.sc || [];
+  return `<div class="pcard" style="margin-top:12px">${round}<h3>${s.ph === "final" ? "Clasament final" : "Clasament"}</h3><ol class="ptab">${sc.map(r => `<li${me(r[0])}><span>${esc(r[1])}</span><span></span><b>${r[2]} p</b></li>`).join("")}</ol></div>`;
+}
+function myRes(){ return (H.res || []).find(x => x[0] === P.pid); }
+function myScore(){ const x = (H.sc || []).find(x => x[0] === P.pid); return x ? x[2] : 0; }
+
+function renderPlayer(){
+  const s = H;
+  if (s.ph === "lobby"){
+    if (PHONE){ $("pBody").innerHTML = ""; return; }
+    $("pBody").innerHTML = `<div class="pcard"><h2>Ești în joc, ${esc(P.name)}!</h2><p class="mut">${s.nt ? "Așteptăm să pornească jocul." : "Uită-te la ecranul gazdei. Jocul începe imediat."}</p>${s.nt && s.pl ? `<p class="small">În joc (${s.pl.length}): ${s.pl.map(esc).join(", ")}</p>` : ""}</div>`;
+    return;
+  }
+  if (s.ph === "guess"){
+    const key = s.id + ":" + s.r, mine = P.sent[key];
+    const existing = $("pG");
+    // if already on the guess screen for the same round, only update the timer
+    if (existing && existing.dataset.k === key){
+      const t = $("pT"); if (t) t.textContent = s.left >= 0 ? s.left + " s" : "";
+      const gc = $("pGC"); if (gc) gc.textContent = s.gc ? `Au trimis ${s.gc[0]} din ${s.gc[1]}` : "";
+      return;
+    }
+    $("pBody").innerHTML = `
+      <div class="pcard">
+        <span class="ptimer" id="pT">${s.left >= 0 ? s.left + " s" : ""}</span>
+        <div class="small">${pUnit(s)} ${s.r} din ${s.n}${pIsBasket(s) ? ". Scrie totalul." : ""}</div>
+        ${pItems(s)}
+        <form id="pGF">
+          <div class="guessbox"><input id="pG" data-k="${esc(key)}" inputmode="decimal" placeholder="0,00" aria-label="${pIsBasket(s) ? "Totalul tău în lei" : "Prețul tău în lei"}" value="${mine ? String(mine).replace(".", ",") : ""}"><span>lei</span></div>
+          <button style="width:100%;margin-top:12px">${mine ? "Schimbă prețul" : "Trimite"}</button>
+        </form>
+        <p class="small" id="pGC" style="margin:10px 0 0">${s.gc ? `Au trimis ${s.gc[0]} din ${s.gc[1]}` : ""}</p>
+        <div id="pSent">${mine ? `<div class="sent">Ai trimis <b>${lei(mine)}</b><br><span class="small">Poți schimba până se dezvăluie prețul.</span></div>` : ""}</div>
+      </div>`;
+    $("pGF").onsubmit = e => {
+      e.preventDefault();
+      const v = parseLei($("pG").value);
+      if (!v){ $("pSent").innerHTML = `<p class="small">Scrie un preț, de exemplu 12,50.</p>`; return; }
+      P.sent[key] = v;
+      pSet({g:s.id, r:s.r, v});
+      $("pSent").innerHTML = `<div class="sent">Ai trimis <b>${lei(v)}</b><br><span class="small">Poți schimba până se dezvăluie prețul.</span></div>`;
+      $("pG").blur();
+    };
+    return;
+  }
+  if (s.ph === "reveal"){
+    const r = myRes();
+    $("pBody").innerHTML = `
+      <div class="pcard">
+        <div class="small">${pUnit(s)} ${s.r} din ${s.n}</div>
+        ${pItems(s, s.bp)}
+        <div class="pricetag preal"><div class="what">${pIsBasket(s) ? "Totalul real" : "Prețul real"}</div>${tagP(s.price)}</div>
+        ${r ? `<p style="margin:6px 0 14px">Tu ai zis ${lei(r[2])}</p><div class="bigpts">+${r[3]}</div>${r[4] ? `<p class="fastnote">Ai fost rapid: +${r[4]} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte în runda asta. Total: ${myScore()}</p>` : `<p class="mut">N-ai trimis un preț în runda asta.</p><p>Total: <b>${myScore()}</b> puncte</p>`}
+      </div>${s.nt ? pTables(s) : ""}`;
+    return;
+  }
+  if (s.ph === "final"){
+    const sc = s.sc || [], i = sc.findIndex(x => x[0] === P.pid);
+    $("pBody").innerHTML = `
+      <div class="pcard">
+        <h2>${i === 0 ? "Ai câștigat!" : "Gata jocul!"}</h2>
+        ${i >= 0 ? `<div class="bigpts">Locul ${i+1}</div><p class="mut">${sc[i][2]} puncte</p>` : ""}
+        <p>Precizia echipei: <b>${s.tp || 0}%</b></p>
+      </div>${s.nt ? pTables(s) : ""}`;
+  }
+}
+
+function startPlayer(){
+  show("player");
+  const saved = store.get("cc-player") || {};
+  P.pid = saved.pid || ("p" + rid(8));
+  P.name = saved.name || ""; P.code = saved.code || "";
+  P.tok = saved.tok || SEC.token(); P.pin = saved.pin || ""; P.pinCode = saved.pinCode || "";
+  savePlayer();
+  renderJoin();
+}

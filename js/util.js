@@ -1,0 +1,23 @@
+// Small helpers shared by every screen.
+// ---------- utilities ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// price as a shelf label: big lei, raised bani, small "lei"
+const tagP = v => { const [a, b] = (Math.round(v*100)/100).toFixed(2).split("."); return `<span class="pr">${Number(a).toLocaleString("ro-RO")}<sup>,${b}</sup><small>lei</small></span>`; };
+const lei = v => (Math.round(v*100)/100).toLocaleString("ro-RO",{minimumFractionDigits:2,maximumFractionDigits:2}) + " lei";
+const parseLei = t => { const v = parseFloat(String(t).replace(/\s|lei/gi,"").replace(",", ".")); return isFinite(v) && v > 0 && v < 100000 ? Math.round(v*100)/100 : null; };
+const rid = n => Array.from({length:n}, () => "ABCDEFGHJKLMNPRSTUVWXYZ"[Math.floor(Math.random()*23)]).join("");
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const basePts = (g,p) => Math.max(0, Math.round(100*(1 - Math.abs(g-p)/p)));
+// The product catalog (with prices) is loaded only when this device hosts a game.
+let catalogP = null;
+function loadCatalog(){
+  return catalogP || (catalogP = new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "data/products.js";
+    s.onload = res;
+    s.onerror = () => { catalogP = null; s.remove(); rej(new Error("catalog")); };
+    document.head.appendChild(s);
+  }));
+}

@@ -15,9 +15,21 @@ Live: https://cristimanolescu.github.io/cat-costa/
 
 ## Tech
 
-- Single self-contained `index.html` plus product photos in `img/` (newer products link to photos on the stores' and chains' own sites).
+- No build step. Files:
+  - `index.html`: the page markup.
+  - `css/style.css`: all styles.
+  - `data/products.js`: the product catalog with prices. Edit prices here.
+  - `js/util.js`, `js/net.js`, `js/secure.js`, `js/host.js`, `js/player.js`, `js/main.js`: helpers, connection, fair-play protection, the host (TV or no-TV game), the player phone, startup.
+  - `img/`: product photos (newer products link to photos on the stores' and chains' own sites).
 - Host ↔ phones connection: MQTT over secure WebSocket via free public brokers (shiftr.io on port 443, with HiveMQ and EMQX as fallbacks; no accounts), so it works on any network, including mobile data. On claude.ai the artifact uses the built-in "room" capability instead.
 - Works on any static host (GitHub Pages, Netlify, etc.).
+- Fair play (`js/secure.js`):
+  - Players' phones never load the catalog. They get only the current product's name, size and photo; the price arrives at the reveal.
+  - Guesses are encrypted for the host (ECDH P-256 + AES-GCM), so others on the public brokers can't read them.
+  - A secret token per player stops anyone sending guesses or a name in someone else's place; replayed older messages are ignored.
+  - The host signs every message (ECDSA P-256), and phones trust only the first host they see for a code.
+  - Everything from the network is type-checked before it's shown, and a Content Security Policy plus a pinned hash for the MQTT library limit what scripts can run.
+  - Known limit: the device that hosts the game has every price. In a no-TV game, that device belongs to a player.
 - Photo check page: open `index.html#verifica`.
 
 ## Data
