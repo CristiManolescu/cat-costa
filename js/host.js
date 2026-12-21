@@ -96,10 +96,11 @@ function ranking(){
 }
 
 function startGame(){
-  if (G.cat === "fast") G.mode = "single";
+  if (G.cat === "imob" && !IMOB.length) G.cat = "super";
+  if (G.cat !== "super") G.mode = "single";
   const ch = chainsSel();
   let fast = FAST.filter(p => !ch.length || ch.includes(p.st)); if (!fast.length) fast = FAST;
-  const pool = (G.cat === "fast" ? fast : PRODUCTS).map(p => p.i);
+  const pool = (G.cat === "fast" ? fast : G.cat === "imob" ? IMOB : PRODUCTS).map(p => p.i);
   if (G.mode === "basket"){
     // baskets of 4-5 different products; products don't repeat until all were used
     let bag = shuffle(pool); G.deck = [];
@@ -203,9 +204,9 @@ document.addEventListener("click", e => { const d = $("dd"); if (d && d.open && 
 function setupHTML(){
   return `
       <div class="setup">
-        <div><label for="sC">Categorie</label><select id="sC">${[["super","Supermarket"],["fast","Fast-food"]].map(([v,t])=>`<option ${v===G.cat?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
+        <div><label for="sC">Categorie</label><select id="sC">${[["super","Supermarket"],["fast","Fast-food"],["imob", IMOB.length ? "Imobiliare" : "Imobiliare (în curând)"]].map(([v,t])=>`<option ${v===G.cat?"selected":""}${v==="imob"&&!IMOB.length?" disabled":""} value="${v}">${t}</option>`).join("")}</select></div>
         ${G.cat === "fast" ? `<div><label id="ddLbl">Restaurante</label><details class="dd" id="dd"><summary aria-labelledby="ddLbl"><span id="ddTxt">${esc(chainsTxt())}</span></summary><div class="ddlist">${[["all","Toate lanțurile"]].concat(CHAINS.map(c=>[c,c])).map(([v,t]) => `<label class="ddi"><input type="checkbox" data-ch="${esc(v)}">${esc(t)}</label>`).join("")}</div></details></div>` : ""}
-        ${G.cat === "fast" ? "" : `<div><label for="sM">Mod de joc</label><select id="sM">${[["single","Produs individual"],["basket","Coș de 4–5 produse (ghicești totalul)"]].map(([v,t])=>`<option ${v===G.mode?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>`}
+        ${G.cat !== "super" ? "" : `<div><label for="sM">Mod de joc</label><select id="sM">${[["single","Produs individual"],["basket","Coș de 4–5 produse (ghicești totalul)"]].map(([v,t])=>`<option ${v===G.mode?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>`}
         <div><label for="sN">Runde</label><select id="sN">${[5,10,15,20,30].map(v=>`<option ${v===G.n?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
         <div><label for="sT">Timp pe produs</label><select id="sT">${[[20,"20 secunde"],[30,"30 secunde"],[45,"45 secunde"],[60,"60 secunde"],[0,"Fără limită"]].map(([v,t])=>`<option ${v===G.timer?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
       </div>`;
@@ -215,7 +216,7 @@ function bindSetup(){
     if ($("sM")) $("sM").onchange = e => { G.mode = e.target.value; if (G.mode === "basket" && G.timer && G.timer < 45) G.timer = 45; saveG(); rerender(); };
     $("sN").onchange = e => { G.n = +e.target.value; saveG(); };
     $("sT").onchange = e => { G.timer = +e.target.value; saveG(); };
-    $("sC").onchange = e => { G.cat = e.target.value; G.st = "all"; if (G.cat === "fast") G.mode = "single"; saveG(); rerender(); };
+    $("sC").onchange = e => { G.cat = e.target.value; G.st = "all"; if (G.cat !== "super") G.mode = "single"; saveG(); rerender(); };
     const ddSync = () => {
       const sel = chainsSel();
       document.querySelectorAll("input[data-ch]").forEach(x => { x.checked = x.dataset.ch === "all" ? !sel.length : sel.includes(x.dataset.ch); });

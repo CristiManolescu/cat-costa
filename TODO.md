@@ -14,6 +14,15 @@ The fast-food mode only uses prices from each chain's **official site** (never G
 
 Target: about 50 of the most popular products per chain, single items and menus (e.g. burger + fries + drink).
 
+## Imobiliare (real estate): no data yet
+
+The category is in the game but greyed out until `IMOB` in `data/products.js` has entries. What was found when checking imobiliare.ro (21 Dec 2026):
+
+- **Listing pages** (`/vanzare-apartamente/...`, `/oferta/...`) are behind DataDome bot protection: automated requests get a 403 captcha page. No public API (`/api/` is disallowed in robots.txt).
+- **RSS feed** (`/rss-listings.xml`) works and lists the latest ~1,500 listings, but only link, title and date: **no price, size or photo**.
+- **Price index pages** (`/indicele-imobiliare-ro/<city>`) load fine and show average asking prices in €/m² per city and neighbourhood.
+- Open questions before adding data: prices are in **euro**, while the game shows and parses lei (`parseLei` also rejects values over 100,000), so the category needs either euro support or a conversion. Listing photos belong to the people who posted them.
+
 ## Smaller notes
 
 - **McDonald's** is in the game with prices taken from a PriceListo PDF file ([`mcdonalds-ro-menu-prices.pdf`](mcdonalds-ro-menu-prices.pdf), in the repository as the source for these prices). Replace them with official prices (for example from the McDonald's app) when possible. Left out because no matching official photo was found or the product differs: Nacho Triplu burgers and menus, Fresh Deluxe burger alone, the 5-piece wings menu (the photo shows 9), Cheesy Sticks, Home menus, Happy Meals, decaf coffees, most sauces and duplicate drink sizes.

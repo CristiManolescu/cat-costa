@@ -411,8 +411,13 @@ const FAST = [
   {"i": "mc-mcpops-caise", "n": "McPops cu caise", "s": "gogoșică McCafé, 22 g", "st": "McDonald's", "p": 5.5, "src": "D", "u": "https://www.mcdonalds.ro/sites/default/files/styles/500x500/public/field_product_image/2026-12/500x500_McCafe_mcpops%20caise.png", "ff": 1}
 ];
 
+// Real estate ("Imobiliare"). Empty for now: the category shows as "coming soon" until it has entries.
+// Same fields as above; "st" is the city or neighbourhood, shown like a restaurant name ("ff": 1).
+const IMOB = [
+];
+
 // ---------- catalog helpers ----------
-const ALL = PRODUCTS.concat(FAST);
+const ALL = PRODUCTS.concat(FAST, IMOB);
 const PBY = Object.fromEntries(ALL.map(p => [p.i, p]));
 const PIC = k => { const x = PBY[k]; return x && x.u ? x.u : "img/" + k + ".jpg"; };
 const LAB = x => x && x.ff ? `<span class="store">${esc(x.st)}</span>` : "";

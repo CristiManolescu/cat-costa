@@ -9,7 +9,7 @@ Live: https://cristimanolescu.github.io/cat-costa/
 - **Host on a TV ("Gazdă (TV)"):** open the site on the TV and pick "Gazdă (TV)". A 4-letter code appears.
 - **Phones-only game ("Joc doar pe telefoane"):** one person picks this option, types their name and gets a code. Everyone sees the products, the real price, their points, the round results and the standings on their own phone. The creator plays too and moves the game to the next product.
 - **Players ("Sunt jucător"):** open the same site on a phone, pick "Sunt jucător", type a name and the code.
-- The host picks the **category**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan; no store labels) or *Fast-food* (KFC, McDonald's, Taco Bell, Mesopotamia, Noodle Pack; the restaurant name is shown; one or more chains can be selected).
+- The host picks the **category**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan; no store labels) or *Fast-food* (KFC, McDonald's, Taco Bell, Mesopotamia, Noodle Pack; the restaurant name is shown; one or more chains can be selected). A third category, *Imobiliare* (real estate), is in the list but greyed out ("în curând") until it has data; see [TODO.md](TODO.md).
 - For *Supermarket* the host also picks the **mode**: single product (guess one price) or basket (4-5 random products, guess the total). *Fast-food* is single products only.
 - Everyone sends a price from their phone; the host reveals the real price and awards points.
 
