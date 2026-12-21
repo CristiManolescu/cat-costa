@@ -147,9 +147,14 @@ function renderPlayer(){
     return;
   }
   if (s.ph === "reveal"){
+    // countdown to the next product: when only the seconds changed, update just that line
+    const key = s.id + ":" + s.r, nxTxt = s.nx >= 0 ? `${s.r >= s.n ? "Clasamentul" : (pIsBasket(s) ? "Următorul coș" : "Următorul produs")} în ${s.nx} s` : "";
+    const nxEl = $("pNx");
+    if (nxEl && nxEl.dataset.k === key){ nxEl.textContent = nxTxt; return; }
     const r = myRes();
     $("pBody").innerHTML = `
       <div class="pcard">
+        <div class="pnx" id="pNx" data-k="${esc(key)}">${nxTxt}</div>
         <div class="small">${pUnit(s)} ${s.r} din ${s.n}</div>
         ${pItems(s, s.bp)}
         <div class="pricetag preal"><div class="what">${pIsBasket(s) ? "Totalul real" : "Prețul real"}</div>${tagP(s.price)}</div>

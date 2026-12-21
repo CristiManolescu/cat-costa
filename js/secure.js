@@ -82,6 +82,7 @@ function cleanState(s){
     nt: s.nt ? 1 : 0, left: numOr(s.left, -1), tp: numOr(s.tp, 0)};
   o.b = listOf(s.b, 8).map(x => Array.isArray(x) ? [strOf(x[0], 60), strOf(x[1], 60), strOf(x[2], 80), strOf(x[3], 30), safePic(x[4])] : ["", "", "", "", ""]);
   if (s.ph === "reveal"){
+    o.nx = numOr(s.nx, -1);
     o.price = numOr(s.price, 0);
     o.bp = listOf(s.bp, 8).map(x => numOr(x, 0));
     o.res = listOf(s.res, 60).map(r => Array.isArray(r) ? [strOf(r[0], 20), strOf(r[1], 16), numOr(r[2], 0), numOr(r[3], 0), numOr(r[4], 0)] : ["", "", 0, 0, 0]);

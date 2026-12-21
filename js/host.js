@@ -2,7 +2,7 @@
 function show(v){ for (const id of ["home","host","player"]) $(id).classList.toggle("hide", id !== v); }
 
 // ================= HOST (TV) =================
-let G = null, hRoom = null, live = {}, lastLeft = -1, tick = null;
+let G = null, hRoom = null, live = {}, lastLeft = -1, lastNx = -1, tick = null;
 // after a reveal, go to the next product on our own if the host doesn't press the button
 const AUTO_NEXT = 15000;
 const nextLabel = () => G.r >= G.n ? "Vezi clasamentul" : (G.mode === "basket" ? "Următorul coș" : "Următorul produs");
@@ -47,7 +47,7 @@ function hostState(){
   const s = {id:G.id, ph:G.ph, r:G.r, n:G.n};
   if (G.ph === "guess" || G.ph === "reveal"){ const c = cur(); s.b = c.items.map(x => [x.i, x.n.slice(0,60), x.s, x.ff ? x.st : "", PIC(x.i)]); }
   if (G.ph === "guess") s.left = G.timer ? Math.max(0, Math.ceil((G.end - Date.now())/1000)) : -1;
-  if (G.ph === "reveal"){ s.price = cur().p; s.bp = cur().items.map(x => x.p); s.res = G.res.rows.map(x => [x.pid, x.name.slice(0,16), x.g, x.pts, x.fast || 0]); s.team = G.res.team; }
+  if (G.ph === "reveal"){ s.nx = G.nextAt ? nextLeft() : -1; s.price = cur().p; s.bp = cur().items.map(x => x.p); s.res = G.res.rows.map(x => [x.pid, x.name.slice(0,16), x.g, x.pts, x.fast || 0]); s.team = G.res.team; }
   if (G.ph === "final" || G.ph === "reveal") s.sc = ranking().slice(0,20).map(x => [x.pid, x.name.slice(0,16), x.score]);
   if (G.ph === "final") s.tp = G.teamN ? Math.round(G.team / G.teamN) : 0;
   if (PHONE){
@@ -328,7 +328,9 @@ async function startEngine(){
   $("hFull").onclick = () => { try { document.documentElement.requestFullscreen().catch(()=>{}); } catch(e){} };
   tick = setInterval(() => {
     if (G.ph === "reveal" && G.nextAt){
-      const b = $(PHONE ? "cNext" : "hNext"); if (b) b.textContent = `${nextLabel()} (${nextLeft()})`;
+      const nx = nextLeft();
+      const b = $(PHONE ? "cNext" : "hNext"); if (b) b.textContent = `${nextLabel()} (${nx})`;
+      if (nx !== lastNx){ lastNx = nx; publish(); }   // phones show the same countdown
       if (Date.now() >= G.nextAt) nextRound();
       return;
     }

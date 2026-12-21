@@ -170,3 +170,5 @@ label{display:block;font-weight:700;color:var(--ink);margin:16px 0 6px;font-size
 .preal .pr{font-size:72px}
 .bigpts{font-family:var(--display);font-weight:800;font-stretch:80%;font-size:64px;color:var(--ok);line-height:1}
 .fastnote{margin:6px 0 0;font-weight:700}
+.pnx{margin:-4px 0 12px;padding:8px 12px;border-radius:10px;background:var(--raft);text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.pnx:empty{display:none}
