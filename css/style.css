@@ -91,7 +91,8 @@ label{display:block;font-weight:700;color:var(--ink);margin:16px 0 6px;font-size
 .dd{position:relative}
 .dd summary{list-style:none;cursor:pointer;background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:12px 38px 12px 14px;min-height:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
 .dd summary::-webkit-details-marker{display:none}
-.dd summary::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg)}
+/* one arrow for every dropdown, as far from the right edge as the text is from the left */
+select,.dd summary{appearance:none;-webkit-appearance:none;padding-right:40px;text-overflow:ellipsis;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%2314213D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center/12px 8px}
 .dd[open] summary{border-color:var(--ink)}
 .ddlist{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);min-width:220px;background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:6px;box-shadow:0 14px 30px rgba(20,33,61,.18)}
 .ddi{display:flex;align-items:center;gap:12px;margin:0;padding:12px;border-radius:6px;color:var(--ink);font-weight:400;cursor:pointer}
