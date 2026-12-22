@@ -223,6 +223,30 @@ const chainsTxt = () => { const s = chainsSel(); return s.length ? s.join(", ") 
 // close the restaurant dropdown when tapping outside it
 document.addEventListener("click", e => { const d = $("dd"); if (d && d.open && !d.contains(e.target)) d.open = false; });
 const siteTxt = () => IN_CLAUDE || !location.host ? "același link" : `<b>${esc(location.host + location.pathname.replace(/\/(index\.html)?$/, ""))}</b>`;
+// ---------- invite: a link (and QR code) that opens the game with the code filled in ----------
+let codeOk = false;   // the code is final only after the check that no other game uses it
+const joinUrl = () => location.origin + location.pathname.replace(/index\.html$/, "") + "#joc=" + G.code;
+async function shareLink(){
+  const url = joinUrl(), msg = $("shMsg");
+  if (navigator.share){
+    try { await navigator.share({title:"Cât costă?", text:`Hai să jucăm „Cât costă?”! Codul jocului: ${G.code}`, url}); return; }
+    catch(e){ if (e.name === "AbortError") return; }   // closed by the user
+  }
+  try { await navigator.clipboard.writeText(url); msg.textContent = "Link copiat. Trimite-l jucătorilor."; }
+  catch(e){ msg.textContent = url; }   // can't copy here: show it
+}
+function qrSVG(text){
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+  return `<svg viewBox="-4 -4 ${n+8} ${n+8}" role="img" aria-label="Cod QR pentru intrarea în joc" shape-rendering="crispEdges"><path fill="#000" d="${d}"/></svg>`;
+}
+function renderShare(){
+  const el = $("share"); if (!el || !codeOk || IN_CLAUDE) return;
+  el.innerHTML = `<div id="shQr"></div><button type="button" class="ghost" id="shBtn">Trimite linkul</button><p class="small" id="shMsg" role="status"></p>`;
+  $("shBtn").onclick = shareLink;
+  loadScript("js/qrcode.js").then(() => { const b = $("shQr"); if (b) b.innerHTML = qrSVG(joinUrl()) + `<p class="small">Scanează ca să intri direct</p>`; }, () => {});
+}
 function setupHTML(){
   return `
       <div class="setup">
@@ -263,17 +287,18 @@ function renderHost(){
   if (G.ph === "lobby"){
     m.innerHTML = `
       <div class="howto">
+        <div class="share" id="share"></div>
         <h2>Intrați în joc</h2>
         <ol>
-          <li>Deschideți ${siteTxt()} pe telefon și alegeți <b>Am un cod de joc</b>.</li>
-          <li>Introduceți codul <b>${esc(G.code)}</b> și numele vostru.</li>
+          <li>${IN_CLAUDE ? "" : "Scanați codul QR sau deschideți linkul primit. Altfel, "}${IN_CLAUDE ? "Deschideți" : "deschideți"} ${siteTxt()} pe telefon și alegeți <b>Am un cod de joc</b>.</li>
+          <li>Scrieți-vă numele${IN_CLAUDE ? " și codul" : " și, dacă nu e deja completat, codul"} <b>${esc(G.code)}</b>.</li>
           <li>${G.mode === "basket" ? "La fiecare coș, scrieți <b>totalul</b> în lei pentru toate produsele din el." : "La fiecare produs, scrieți prețul în lei."} Cine e mai aproape ia mai multe puncte.</li>
         </ol>
       </div>
 ${setupHTML()}
       <div class="actions"><button id="hStart">Începe jocul</button></div>
       <p class="small">Punctaj: până la 100 de puncte după cât de aproape ești, +25 pentru cel mai apropiat, +50 dacă nimerești la 2% de prețul real. Dacă mai mulți dau același preț, cel mai rapid ia +20 și al doilea +10. Media tuturor e ghicitul echipei.</p>`;
-    bindSetup();
+    bindSetup(); renderShare();
     $("hStart").onclick = () => { if (!players().length && !window.confirmNoPlayers){ window.confirmNoPlayers = true; $("hStart").textContent = "Nu e niciun jucător. Începe oricum"; return; } startGame(); };
   }
   else if (G.ph === "guess"){
@@ -377,6 +402,7 @@ async function startEngine(){
     G.code = rid(4); renderHost(); hRoom = await joinRoom(G.code, true, KEYS.spk);
   }
   if (hRoom === "taken") hRoom = null;
+  codeOk = !!hRoom; renderShare();
   if (PHONE) liveUpdated({});
   if (!hRoom){
     if (PHONE){ phoneRender(); return; }
@@ -430,14 +456,15 @@ function renderCtl(force){
       el.innerHTML = `
         <div class="pcard">
           <h2>Joc doar pe telefoane</h2>
-          <p class="mut">Spune-le celorlalți codul. Ei deschid ${siteTxt()}, aleg <b>Am un cod de joc</b> și scriu codul.</p>
+          <p class="mut">${IN_CLAUDE ? "Spune-le celorlalți codul." : "Trimite-le celorlalți linkul sau spune-le codul."} Cu codul, ei deschid ${siteTxt()}, aleg <b>Am un cod de joc</b> și scriu codul.</p>
           <div class="pcode">${esc(G.code)}</div>
+          <div class="share" id="share"></div>
           <p class="small" id="ctlPl"></p>
           ${setupHTML()}
           <button id="cStart" style="width:100%">Începe jocul</button>
           <p class="small" style="margin-top:10px">Joci și tu de pe telefonul ăsta. Tu treci la produsul următor după fiecare dezvăluire.</p>
         </div>`;
-      bindSetup();
+      bindSetup(); renderShare();
       $("cStart").onclick = startGame;
     }
     const pl = players();

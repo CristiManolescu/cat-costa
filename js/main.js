@@ -9,6 +9,7 @@ function asHost(start){
   });
 }
 $("goHost").onclick = () => { VIEW = "#tv"; location.hash = "tv"; asHost(startHost); };
+const linkCode = () => (location.hash.match(/^#joc=([a-z]{4})$/i) || [])[1];   // invite link: #joc=ABCD
 $("goPlayer").onclick = () => { VIEW = "#jucator"; location.hash = "jucator"; startPlayer(); };
 $("goPhone").onclick = () => { VIEW = "#telefon"; location.hash = "telefon"; asHost(startPhoneHost); };
 function goHome(){
@@ -34,7 +35,8 @@ function showCheck(){
   }
   setTimeout(fin, 20000);
 }
-if (location.hash === "#verifica") asHost(showCheck);
+if (linkCode()) { VIEW = location.hash; startPlayer(linkCode().toUpperCase()); }
+else if (location.hash === "#verifica") asHost(showCheck);
 else if (location.hash === "#tv") { VIEW = "#tv"; asHost(startHost); }
 else if (location.hash === "#jucator") { VIEW = "#jucator"; startPlayer(); }
 else if (location.hash === "#telefon") { VIEW = "#telefon"; asHost(startPhoneHost); }

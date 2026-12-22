@@ -12,13 +12,14 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catc
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const basePts = (g,p) => Math.max(0, Math.round(100*(1 - Math.abs(g-p)/p)));
 // The product catalog (with prices) is loaded only when this device hosts a game.
-let catalogP = null;
-function loadCatalog(){
-  return catalogP || (catalogP = new Promise((res, rej) => {
+const scripts = {};
+function loadScript(src){
+  return scripts[src] || (scripts[src] = new Promise((res, rej) => {
     const s = document.createElement("script");
-    s.src = "data/products.js";
+    s.src = src;
     s.onload = res;
-    s.onerror = () => { catalogP = null; s.remove(); rej(new Error("catalog")); };
+    s.onerror = () => { delete scripts[src]; s.remove(); rej(new Error(src)); };
     document.head.appendChild(s);
   }));
 }
+const loadCatalog = () => loadScript("data/products.js");

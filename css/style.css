@@ -172,3 +172,12 @@ label{display:block;font-weight:700;color:var(--ink);margin:16px 0 6px;font-size
 .fastnote{margin:6px 0 0;font-weight:700}
 .pnx{margin:-4px 0 12px;padding:8px 12px;border-radius:10px;background:var(--raft);text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .pnx:empty{display:none}
+/* invite link and QR code in the lobby */
+.share:empty,.share p:empty{display:none}
+.share{text-align:center}
+.share svg{display:block;width:100%;background:#fff;border-radius:12px}
+.share p{margin:4px 0 10px;overflow-wrap:anywhere}
+.share button{width:100%}
+.howto .share{float:right;width:clamp(180px,20vw,260px);margin:0 0 12px 24px}
+#pCtl .share svg{width:200px;margin:0 auto}
+@media(max-width:900px){.howto .share{float:none;margin:0 auto 16px}}

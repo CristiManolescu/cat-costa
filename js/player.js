@@ -17,14 +17,15 @@ async function pSend(){
 }
 const savePlayer = () => store.set("cc-player", {pid:P.pid, name:P.name, code:P.code, tok:P.tok, pin:P.pin, pinCode:P.pinCode});
 
-function renderJoin(msg){
+// fromLink: opened from an invite link, so the code is already known and only the name is needed
+function renderJoin(msg, fromLink){
   $("pBody").innerHTML = `
     <div class="pcard">
       <h2>Intră în joc</h2>
-      <p class="mut">Codul e afișat sus, pe ecranul gazdei.</p>
+      <p class="mut">${fromLink ? `Ai fost invitat în jocul <b>${esc(P.code)}</b>. Scrie-ți numele și intră.` : "Codul e afișat pe ecranul gazdei."}</p>
       <form id="pForm">
         <label for="pName">Numele tău</label><input id="pName" maxlength="16" autocomplete="nickname" value="${esc(P.name)}">
-        <label for="pCode">Codul jocului</label><input id="pCode" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800" value="${esc(P.code)}">
+        <div${fromLink ? ' class="hide"' : ""}><label for="pCode">Codul jocului</label><input id="pCode" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800" value="${esc(P.code)}"></div>
         <p class="small" id="pMsg">${esc(msg || "")}</p>
         <button style="width:100%;margin-top:6px">Intră</button>
       </form>
@@ -68,7 +69,7 @@ async function connectPlayer(){
 
 function renderWaitHost(slow){
   $("pBody").innerHTML = `<div class="pcard"><h2>Salut, ${esc(P.name)}!</h2><p class="mut">Aștept gazda cu codul <b>${esc(P.code)}</b>…</p>${slow ? `<p class="small">Verifică codul primit de la gazdă. Dacă e greșit:</p><button class="ghost" id="pBack">Schimbă codul</button>` : ""}</div>`;
-  const b = $("pBack"); if (b) b.onclick = () => { if (pRoom && pRoom.leave) pRoom.leave().catch(()=>{}); pRoom = null; renderJoin(); };
+  const b = $("pBack"); if (b) b.onclick = () => { if (pRoom && pRoom.leave) pRoom.leave().catch(()=>{}); pRoom = null; VIEW = "#jucator"; history.replaceState(null, "", VIEW); renderJoin(); };
 }
 
 function renderOffline(){
@@ -173,12 +174,12 @@ function renderPlayer(){
   }
 }
 
-function startPlayer(){
+function startPlayer(code){
   show("player");
   const saved = store.get("cc-player") || {};
   P.pid = saved.pid || ("p" + rid(8));
-  P.name = saved.name || ""; P.code = saved.code || "";
+  P.name = saved.name || ""; P.code = code || saved.code || "";
   P.tok = saved.tok || SEC.token(); P.pin = saved.pin || ""; P.pinCode = saved.pinCode || "";
   savePlayer();
-  renderJoin();
+  renderJoin("", !!code);
 }
