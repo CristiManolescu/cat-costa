@@ -2,7 +2,7 @@
 
 A party game in Romanian: guess the real prices (in RON) of products from Romanian supermarkets and fast-food chains.
 
-Live: https://cristimanolescu.github.io/cat-costa/
+Live: https://catcostapretul.ro/
 
 ## How it works
 
