@@ -24,7 +24,7 @@ window.addEventListener("hashchange", () => { if (location.hash !== VIEW) locati
 document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && !location.hash.includes("verifica")) { t.alt = ""; t.style.opacity = "0"; } }, true);
 // photo check page: index.html#verifica
 function showCheck(){
-  document.body.innerHTML = `<div style="padding:16px;font-family:sans-serif;background:#fff;color:#111"><h2 id="ckSum">Se verifică ${ALL.length} poze…</h2><div id="ckBad" style="color:#b00;white-space:pre-wrap"></div><div id="ckGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>`;
+  document.body.innerHTML = `<div style="padding:16px;background:#fff;color:#111"><h2 id="ckSum">Se verifică ${ALL.length} poze…</h2><div id="ckBad" style="color:#b00;white-space:pre-wrap"></div><div id="ckGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>`;
   let ok = 0, bad = [], done = 0;
   const fin = () => { $("ckSum").textContent = `OK ${ok} / ${ALL.length} · lipsă ${bad.length}`; $("ckBad").textContent = bad.join("\n"); };
   for (const x of ALL){

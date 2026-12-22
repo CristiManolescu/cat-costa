@@ -25,7 +25,7 @@ function renderJoin(msg, fromLink){
       <p class="mut">${fromLink ? `Ai fost invitat în jocul <b>${esc(P.code)}</b>. Scrie-ți numele și intră.` : "Codul e afișat pe ecranul gazdei."}</p>
       <form id="pForm">
         <label for="pName">Numele tău</label><input id="pName" maxlength="16" autocomplete="nickname" value="${esc(P.name)}">
-        <div${fromLink ? ' class="hide"' : ""}><label for="pCode">Codul jocului</label><input id="pCode" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800" value="${esc(P.code)}"></div>
+        <div${fromLink ? ' class="hide"' : ""}><label for="pCode">Codul jocului</label><input id="pCode" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700" value="${esc(P.code)}"></div>
         <p class="small" id="pMsg">${esc(msg || "")}</p>
         <button style="width:100%;margin-top:6px">Intră</button>
       </form>
