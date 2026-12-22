@@ -229,7 +229,7 @@ const joinUrl = () => location.origin + location.pathname.replace(/index\.html$/
 async function shareLink(){
   const url = joinUrl(), msg = $("shMsg");
   if (navigator.share){
-    try { await navigator.share({title:"Cât costă?", text:`Hai să jucăm „Cât costă?”! Codul jocului: ${G.code}`, url}); return; }
+    try { await navigator.share({url}); return; }   // only the link, so "Copy" gives a clean link
     catch(e){ if (e.name === "AbortError") return; }   // closed by the user
   }
   try { await navigator.clipboard.writeText(url); msg.textContent = "Link copiat. Trimite-l jucătorilor."; }
