@@ -6,9 +6,9 @@ Live: https://catcostapretul.ro/
 
 ## How it works
 
-- **Host on a TV ("Gazdă (TV)"):** open the site on the TV and pick "Gazdă (TV)". A 4-letter code appears.
+- **Host on a TV ("Joc cu televizorul"):** open the site on the TV and pick "Joc cu televizorul". A 4-letter code appears.
 - **Phones-only game ("Joc doar pe telefoane"):** one person picks this option, types their name and gets a code. Everyone sees the products, the real price, their points, the round results and the standings on their own phone. The creator plays too and moves the game to the next product.
-- **Players ("Sunt jucător"):** open the same site on a phone, pick "Sunt jucător", type a name and the code.
+- **Players ("Am un cod de joc"):** open the same site on a phone, pick "Am un cod de joc", type a name and the code.
 - The host picks the **category**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan; no store labels) or *Fast-food* (KFC, McDonald's, Taco Bell, Mesopotamia, Noodle Pack; the restaurant name is shown; one or more chains can be selected). A third category, *Imobiliare* (real estate), is in the list but greyed out ("în curând") until it has data; see [TODO.md](TODO.md).
 - For *Supermarket* the host also picks the **mode**: single product (guess one price) or basket (4-5 random products, guess the total). *Fast-food* is single products only.
 - Everyone sends a price from their phone; the host reveals the real price and awards points.
@@ -22,7 +22,7 @@ Live: https://catcostapretul.ro/
   - `js/util.js`, `js/net.js`, `js/secure.js`, `js/host.js`, `js/player.js`, `js/main.js`: helpers, connection, fair-play protection, the host (TV or no-TV game), the player phone, startup.
   - `img/`: product photos (newer products link to photos on the stores' and chains' own sites).
 - Host ↔ phones connection: MQTT over secure WebSocket via free public brokers (shiftr.io on port 443, with HiveMQ and EMQX as fallbacks; no accounts), so it works on any network, including mobile data. On claude.ai the artifact uses the built-in "room" capability instead.
-- Works on any static host (GitHub Pages, Netlify, etc.).
+- Works on any static host. The live site is on Cloudflare, which publishes every push to `main`; `.assetsignore` lists the files it leaves out.
 - Fair play (`js/secure.js`):
   - Players' phones never load the catalog. They get only the current product's name, size and photo; the price arrives at the reveal.
   - Guesses are encrypted for the host (ECDH P-256 + AES-GCM), so others on the public brokers can't read them.

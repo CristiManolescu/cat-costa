@@ -9,10 +9,28 @@ const nextLabel = () => G.r >= G.n ? "Vezi clasamentul" : (G.mode === "basket" ?
 const nextLeft = () => Math.max(0, Math.ceil(((G.nextAt || 0) - Date.now())/1000));
 // PHONE = no-TV game: the phone that creates the game runs it and also plays
 let PHONE = false, SELF = {g:null, r:null, v:null};
-const saveG = () => store.set(PHONE ? "cc-phost" : "cc-host", G);
+const saveG = () => { G.at = Date.now(); store.set(PHONE ? "cc-phost" : "cc-host", G); };
+// Continue the saved game after a reload, unless it is old or uses products no longer in the catalog.
+const SAVED_MAX = 6*3600*1000;
+function loadG(){
+  const s = store.get(PHONE ? "cc-phost" : "cc-host");
+  const ok = s && s.v === 2 && s.code && Array.isArray(s.deck) && s.deck.every(b => b.every(k => PBY[k])) && !(Date.now() - s.at > SAVED_MAX);
+  const g = ok ? s : newGame();
+  if (!g.mode) g.mode = "single";
+  if (!g.manual || PHONE) g.manual = [];
+  if (g.ph === "reveal") g.nextAt = Date.now() + AUTO_NEXT;
+  return g;
+}
+// Keep the screen on while hosting: if the device sleeps, the game stops for everyone.
+let wake = null;
+async function keepAwake(){
+  if (!G || wake || document.visibilityState !== "visible" || !navigator.wakeLock) return;
+  try { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } catch(e){}
+}
+document.addEventListener("visibilitychange", keepAwake);
 
 function newGame(code){
-  return {v:2, id: rid(6), code: code || rid(4), ph:"lobby", cat:"super", mode:"single", r:0, n:10, timer:30, st:"all", deck:[], end:0,
+  return {v:2, id: rid(6), code: code || rid(4), ph:"lobby", cat:"super", mode:"single", r:0, n:10, want:10, timer:30, st:"all", deck:[], end:0,
     scores:{}, manual:[], guesses:{}, gtime:{}, res:null, team:0, teamN:0};
 }
 // a round = list of products; single mode has one product, basket mode 4-5. Round price = the sum.
@@ -96,6 +114,7 @@ function ranking(){
 }
 
 function startGame(){
+  G.n = G.want || G.n;   // rounds chosen in the settings; a small category may have fewer products
   if (G.cat === "imob" && !IMOB.length) G.cat = "super";
   if (G.cat !== "super") G.mode = "single";
   const ch = chainsSel();
@@ -191,8 +210,10 @@ function renderPlayersSide(){
   $("hScore").innerHTML = rk.map((r, i) => `<li><span><span class="rk">${i+1}.</span>${esc(r.name)}</span><span class="pts">${r.score} p</span></li>`).join("");
   // keep values typed by the host across re-renders
   const kept = {}; for (const m of G.manual){ const el = $("mg-"+m.pid); if (el) kept[m.pid] = el.value; }
+  const act = document.activeElement, foc = act && act.id.startsWith("mg-") ? [act.id, act.selectionStart, act.selectionEnd] : null;
   $("hPlayers").innerHTML = out.join("") || `<li class="mut" style="font-weight:400">Încă nu a intrat nimeni.</li>`;
   for (const pid in kept){ const el = $("mg-"+pid); if (el) el.value = kept[pid]; }
+  if (foc && $(foc[0])){ $(foc[0]).focus(); $(foc[0]).setSelectionRange(foc[1], foc[2]); }
   $("hSideTitle").textContent = `Jucători (${list.length})`;
 }
 
@@ -201,20 +222,21 @@ function chainsSel(){ const s = G.st; if (Array.isArray(s)) return s.filter(c =>
 const chainsTxt = () => { const s = chainsSel(); return s.length ? s.join(", ") : "Toate lanțurile"; };
 // close the restaurant dropdown when tapping outside it
 document.addEventListener("click", e => { const d = $("dd"); if (d && d.open && !d.contains(e.target)) d.open = false; });
+const siteTxt = () => IN_CLAUDE || !location.host ? "același link" : `<b>${esc(location.host + location.pathname.replace(/\/(index\.html)?$/, ""))}</b>`;
 function setupHTML(){
   return `
       <div class="setup">
         <div><label for="sC">Categorie</label><select id="sC">${[["super","Supermarket"],["fast","Fast-food"],["imob", IMOB.length ? "Imobiliare" : "Imobiliare (în curând)"]].map(([v,t])=>`<option ${v===G.cat?"selected":""}${v==="imob"&&!IMOB.length?" disabled":""} value="${v}">${t}</option>`).join("")}</select></div>
         ${G.cat === "fast" ? `<div><label id="ddLbl">Restaurante</label><details class="dd" id="dd"><summary aria-labelledby="ddLbl"><span id="ddTxt">${esc(chainsTxt())}</span></summary><div class="ddlist">${[["all","Toate lanțurile"]].concat(CHAINS.map(c=>[c,c])).map(([v,t]) => `<label class="ddi"><input type="checkbox" data-ch="${esc(v)}">${esc(t)}</label>`).join("")}</div></details></div>` : ""}
         ${G.cat !== "super" ? "" : `<div><label for="sM">Mod de joc</label><select id="sM">${[["single","Produs individual"],["basket","Coș de 4–5 produse (ghicești totalul)"]].map(([v,t])=>`<option ${v===G.mode?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>`}
-        <div><label for="sN">Runde</label><select id="sN">${[5,10,15,20,30].map(v=>`<option ${v===G.n?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
+        <div><label for="sN">Runde</label><select id="sN">${[5,10,15,20,30].map(v=>`<option ${v===(G.want||G.n)?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
         <div><label for="sT">Timp pe produs</label><select id="sT">${[[20,"20 secunde"],[30,"30 secunde"],[45,"45 secunde"],[60,"60 secunde"],[0,"Fără limită"]].map(([v,t])=>`<option ${v===G.timer?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
       </div>`;
 }
 function bindSetup(){
   const rerender = () => PHONE ? phoneRender(null, true) : renderHost();
     if ($("sM")) $("sM").onchange = e => { G.mode = e.target.value; if (G.mode === "basket" && G.timer && G.timer < 45) G.timer = 45; saveG(); rerender(); };
-    $("sN").onchange = e => { G.n = +e.target.value; saveG(); };
+    $("sN").onchange = e => { G.want = +e.target.value; saveG(); };
     $("sT").onchange = e => { G.timer = +e.target.value; saveG(); };
     $("sC").onchange = e => { G.cat = e.target.value; G.st = "all"; if (G.cat !== "super") G.mode = "single"; saveG(); rerender(); };
     const ddSync = () => {
@@ -243,7 +265,7 @@ function renderHost(){
       <div class="howto">
         <h2>Intrați în joc</h2>
         <ol>
-          <li>Deschideți același link pe telefon și alegeți <b>Sunt jucător</b>.</li>
+          <li>Deschideți ${siteTxt()} pe telefon și alegeți <b>Am un cod de joc</b>.</li>
           <li>Introduceți codul <b>${esc(G.code)}</b> și numele vostru.</li>
           <li>${G.mode === "basket" ? "La fiecare coș, scrieți <b>totalul</b> în lei pentru toate produsele din el." : "La fiecare produs, scrieți prețul în lei."} Cine e mai aproape ia mai multe puncte.</li>
         </ol>
@@ -309,15 +331,12 @@ ${setupHTML()}
 
 async function startHost(){
   show("host");
-  const saved = store.get("cc-host");
-  G = (saved && saved.v === 2 && saved.code && saved.deck) ? saved : newGame();
-  if (!G.mode) G.mode = "single";
-  if (!G.manual) G.manual = [];
-  if (G.ph === "reveal") G.nextAt = Date.now() + AUTO_NEXT;
+  G = loadG();
   renderHost();
   startEngine();
 }
 async function startEngine(){
+  keepAwake();
   $("hManAdd").onclick = () => {
     const n = $("hManName").value.trim().slice(0,16); if (!n) return;
     const pid = "m" + rid(5);
@@ -380,16 +399,20 @@ async function startEngine(){
 }
 function liveUpdated(next){
     if (PHONE) next[P.pid] = Object.assign({name: P.name}, SELF);
+    const names = l => Object.keys(l).sort().map(k => k + l[k].name).join("|");
+    const joined = names(live) !== names(next);
     live = next;
     const before = Object.keys(G.guesses).length;
     collect();
     // every phone player answered and nobody is manual: reveal automatically
     if (G.ph === "guess" && !G.manual.length){
       const ids = Object.keys(live);
-      if (ids.length && ids.every(id => id in G.guesses)) { setTimeout(reveal, 900); }
+      if (ids.length && ids.every(id => id in G.guesses)) { const id = G.id, r = G.r; setTimeout(() => { if (G.id === id && G.r === r) reveal(); }, 900); }
     }
     renderPlayersSide();
-    if (Object.keys(G.guesses).length !== before){ if (PHONE) publish(); else saveG(); }
+    const sent = Object.keys(G.guesses).length !== before;
+    // without a TV, the phones also show who is in and how many have answered
+    if (PHONE && (sent || joined)) publish(); else if (sent) saveG();
 }
 
 // ================= PHONES-ONLY GAME (no TV) =================
@@ -401,13 +424,13 @@ function phoneRender(s, force){
   renderCtl(force);
 }
 function renderCtl(force){
-  const el = $("pCtl"), key = [G.ph, G.id, G.r, G.cat, G.mode].join(":");
+  const el = $("pCtl"), key = [G.ph, G.id, G.r, G.cat, G.mode, G.code].join(":");
   if (G.ph === "lobby"){
     if (key !== ctlKey || force){
       el.innerHTML = `
         <div class="pcard">
           <h2>Joc doar pe telefoane</h2>
-          <p class="mut">Spune-le celorlalți codul. Ei deschid același link, aleg <b>Sunt jucător</b> și scriu codul.</p>
+          <p class="mut">Spune-le celorlalți codul. Ei deschid ${siteTxt()}, aleg <b>Am un cod de joc</b> și scriu codul.</p>
           <div class="pcode">${esc(G.code)}</div>
           <p class="small" id="ctlPl"></p>
           ${setupHTML()}
@@ -453,11 +476,7 @@ function startPhoneHost(){
     const n = $("cName").value.trim().slice(0,16);
     if (!n){ $("cMsg").textContent = "Scrie-ți numele."; return; }
     P.name = n; store.set("cc-player", Object.assign({}, saved, {pid:P.pid, name:n}));
-    const sv = store.get("cc-phost");
-    G = (sv && sv.v === 2 && sv.code && sv.deck) ? sv : newGame();
-    if (!G.mode) G.mode = "single";
-    G.manual = [];
-    if (G.ph === "reveal") G.nextAt = Date.now() + AUTO_NEXT;
+    G = loadG();
     liveUpdated({});
     publish();
     startEngine();
