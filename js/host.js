@@ -5,17 +5,22 @@ function show(v){ for (const id of ["home","host","player"]) $(id).classList.tog
 let G = null, hRoom = null, live = {}, lastLeft = -1, lastNx = -1, tick = null;
 // after a reveal, go to the next product on our own if the host doesn't press the button
 const AUTO_NEXT = 15000;
-const nextLabel = () => G.r >= G.n ? "Vezi clasamentul" : G.cat === "home" ? "Următoarea proprietate" : (G.mode === "basket" ? "Următorul coș" : "Următorul produs");
+const nextLabel = () => G.r >= G.n ? (SOLO ? "Vezi rezultatul" : "Vezi clasamentul") : G.cat === "home" ? "Următoarea proprietate" : (G.mode === "basket" ? "Următorul coș" : "Următorul produs");
 const nextLeft = () => Math.max(0, Math.ceil(((G.nextAt || 0) - Date.now())/1000));
 // PHONE = no-TV game: the phone that creates the game runs it and also plays
 let PHONE = false, SELF = {g:null, r:null, v:null};
-const saveG = () => { G.at = Date.now(); store.set(PHONE ? "cc-phost" : "cc-host", G); };
+// SOLO = one player alone (js/solo.js): PHONE without the connection and the other players
+let SOLO = false;
+// alone, you go on when you want; with others, the game goes on by itself
+const autoNext = () => SOLO ? 0 : Date.now() + AUTO_NEXT;
+const nextBtn = () => nextLabel() + (G.nextAt ? ` (${nextLeft()})` : "");
+const saveG = () => { G.at = Date.now(); store.set(SOLO ? "cc-solo" : PHONE ? "cc-phost" : "cc-host", G); };
 // Continue the saved game after a reload, unless it is old or uses products no longer in the catalog.
 const SAVED_MAX = 6*3600*1000;
+const canResume = s => !!(s && s.v === 2 && s.code && Array.isArray(s.deck) && s.deck.every(b => b.every(k => PBY[k])) && !(Date.now() - s.at > SAVED_MAX));
 function loadG(){
   const s = store.get(PHONE ? "cc-phost" : "cc-host");
-  const ok = s && s.v === 2 && s.code && Array.isArray(s.deck) && s.deck.every(b => b.every(k => PBY[k])) && !(Date.now() - s.at > SAVED_MAX);
-  const g = ok ? s : newGame();
+  const g = canResume(s) ? s : newGame();
   if (!g.mode) g.mode = "single";
   if (!g.manual || PHONE) g.manual = [];
   if (g.ph === "reveal") g.nextAt = Date.now() + AUTO_NEXT;
@@ -72,7 +77,7 @@ function hostState(){
   if (G.ph === "reveal"){ s.nx = G.nextAt ? nextLeft() : -1; s.price = cur().p; s.bp = cur().items.map(x => x.p); s.res = G.res.rows.map(x => [x.pid, x.name.slice(0,16), x.g, x.pts, x.fast || 0]); s.team = G.res.team; }
   if (G.ph === "final" || G.ph === "reveal") s.sc = ranking().slice(0,20).map(x => [x.pid, x.name.slice(0,16), x.score]);
   if (G.ph === "final") s.tp = G.teamN ? Math.round(G.team / G.teamN) : 0;
-  if (PHONE){
+  if (PHONE && !SOLO){
     s.nt = 1;   // no TV: phones show everything
     s.pl = players().map(p => p.name.slice(0,16)).slice(0,30);
     if (G.ph === "guess") s.gc = [Object.keys(G.guesses).length, players().length];
@@ -184,14 +189,14 @@ function startGame(){
   G.n = G.deck.length;
   G.scores = {}; G.team = 0; G.teamN = 0;
   for (const p of players()) G.scores[p.pid] = {name:p.name, score:0};
-  G.counted = players().length > 0;   // a game started without players is a try-out
+  G.counted = !SOLO && players().length > 0;   // a game started without players is a try-out; solo games aren't counted
   if (G.counted) countGame("start", players().length);
-  G.r = 0;
+  G.r = 0; G.hist = [];
   nextRound();
 }
 function nextRound(){
   if (G.r >= G.n){
-    G.ph = "final";
+    G.ph = "final"; if (SOLO) soloFinish();
     if (G.counted){ G.counted = false; countGame("end"); }
     renderHost(); publish(); return;
   }
@@ -214,7 +219,7 @@ function reveal(){
     r.exact = r.err/price <= 0.02;
     if (r.exact) r.pts += 50;
     r.best = r.err === best;
-    if (r.best) r.pts += 25;
+    if (r.best && !SOLO) r.pts += 25;
     r.fast = 0;
   }
   // Speed bonus: for the same price, the fastest gets +20, the second +10.
@@ -241,7 +246,8 @@ function reveal(){
     G.team += team.pts; G.teamN++;
   }
   G.res = {rows, team};
-  G.ph = "reveal"; G.nextAt = Date.now() + AUTO_NEXT;
+  G.ph = "reveal"; G.nextAt = autoNext();
+  if (SOLO) G.hist.push({k: G.deck[G.r-1], p: price, g: rows.length ? rows[0].g : 0, pts: rows.length ? rows[0].pts : 0});
   renderHost(); publish();
 }
 
@@ -307,7 +313,7 @@ function setupHTML(){
         <div><label for="sC">Categorie</label><select id="sC">${[["super","Supermarket"],["fast","Fast-food"],["home","Imobiliare"]].map(([v,t])=>`<option ${v===G.cat?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
         ${G.cat === "fast" ? `<div><label id="ddLbl">Restaurante</label><details class="dd" id="dd"><summary aria-labelledby="ddLbl"><span id="ddTxt">${esc(chainsTxt())}</span></summary><div class="ddlist">${[["all","Toate lanțurile"]].concat(CHAINS.map(c=>[c,c])).map(([v,t]) => `<label class="ddi"><input type="checkbox" data-ch="${esc(v)}">${esc(t)}</label>`).join("")}</div></details></div>` : ""}
         ${G.cat !== "super" ? "" : `<div><label for="sM">Mod de joc</label><select id="sM">${[["single","Produs individual"],["basket","Coș de 4–5 produse (ghicești totalul)"]].map(([v,t])=>`<option ${v===G.mode?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>`}
-        <div><label for="sN">Runde</label><select id="sN">${[5,10,15,20,30].map(v=>`<option ${v===(G.want||G.n)?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
+        <div><label for="sN">${SOLO ? "Întrebări" : "Runde"}</label><select id="sN">${(SOLO ? [5,10] : [5,10,15,20,30]).map(v=>`<option ${v===(G.want||G.n)?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
         <div><label for="sT">${G.cat === "home" ? "Timp pe proprietate" : "Timp pe produs"}</label><select id="sT">${[[20,"20 secunde"],[30,"30 secunde"],[45,"45 secunde"],[60,"60 secunde"],[90,"90 secunde"],[120,"2 minute"],[0,"Fără limită"]].map(([v,t])=>`<option ${v===G.timer?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
       </div>${G.cat === "home" ? homeNote() : ""}`;
 }
@@ -404,7 +410,7 @@ ${setupHTML()}
       ${R.team ? `<div class="team">Media tuturor: <b>${money(R.team.avg, cy())}</b>, adică ${R.team.pts} puncte de precizie pentru echipă.</div>` : ""}
       ${c.basket ? `<div class="bprices">${c.items.map(x => `<div><img src="${esc(PIC(x.i))}" alt=""><span>${esc(x.n)}, ${esc(x.s)}${x.ff ? `, ${esc(x.st)}` : ""}</span><b>${lei(x.p)}</b></div>`).join("")}</div>` : ""}
       <div class="src">Sursa ${c.basket ? "prețurilor" : "prețului"}: ${c.home ? homeSrc(homeReveal(c.items[0])) : [...new Set(c.items.map(x => SRC[x.src]))].map(esc).join("; ")}</div>
-      <div class="actions"><button id="hNext">${nextLabel()} (${nextLeft()})</button></div>`;
+      <div class="actions"><button id="hNext">${nextBtn()}</button></div>`;
     $("hNext").onclick = nextRound;
   }
   else if (G.ph === "final"){
@@ -441,7 +447,7 @@ async function startEngine(){
     if (G.ph === "reveal" && G.nextAt){
       const nx = nextLeft();
       // TV only: a phone host already sees the countdown at the top of the screen, like every other phone
-      const b = PHONE ? null : $("hNext"); if (b) b.textContent = `${nextLabel()} (${nx})`;
+      const b = PHONE ? null : $("hNext"); if (b) b.textContent = nextBtn();
       if (nx !== lastNx){ lastNx = nx; publish(); }   // phones show the same countdown
       if (Date.now() >= G.nextAt) nextRound();
       return;
@@ -455,6 +461,7 @@ async function startEngine(){
       if (left <= 0) reveal();
     }
   }, 250);
+  if (SOLO) return;   // nobody to connect to
 
   if (!SEC.ok){
     $("hConn").textContent = "Browserul acesta nu poate găzdui jocul cu telefoane. Adăugați jucătorii mai jos sau deschideți jocul în Chrome, Safari sau Firefox.";
@@ -505,7 +512,7 @@ function liveUpdated(next){
     // every phone player answered and nobody is manual: reveal automatically
     if (G.ph === "guess" && !G.manual.length){
       const ids = Object.keys(live);
-      if (ids.length && ids.every(id => id in G.guesses)) { const id = G.id, r = G.r; setTimeout(() => { if (G.id === id && G.r === r) reveal(); }, 900); }
+      if (ids.length && ids.every(id => id in G.guesses)) { const id = G.id, r = G.r; setTimeout(() => { if (G.id === id && G.r === r) reveal(); }, SOLO ? 0 : 900); }
     }
     renderPlayersSide();
     const sent = Object.keys(G.guesses).length !== before;
@@ -524,6 +531,10 @@ function phoneRender(s, force){
 function renderCtl(force){
   const el = $("pCtl"), key = [G.ph, G.id, G.r, G.cat, G.mode, G.code].join(":");
   if (G.ph === "lobby"){
+    if (SOLO){
+      if (key !== ctlKey || force){ el.innerHTML = soloLobby(); bindSetup(); $("cStart").onclick = startGame; }
+      ctlKey = key; return;
+    }
     if (key !== ctlKey || force){
       el.innerHTML = `
         <div class="pcard">
@@ -543,13 +554,14 @@ function renderCtl(force){
     $("ctlPl").textContent = `În joc (${pl.length}): ` + pl.map(p => p.name).join(", ");
   } else if (key !== ctlKey || force){
     if (G.ph === "guess"){
-      el.innerHTML = `<button id="cReveal" class="red" style="width:100%;margin-top:12px">${G.mode === "basket" ? "Dezvăluie totalul acum" : "Dezvăluie prețul acum"}</button>`;
+      el.innerHTML = `<button id="cReveal" class="${SOLO ? "ghost" : "red"}" style="width:100%;margin-top:12px">${SOLO ? "Nu știu, arată prețul" : G.mode === "basket" ? "Dezvăluie totalul acum" : "Dezvăluie prețul acum"}</button>`;
       $("cReveal").onclick = reveal;
     } else if (G.ph === "reveal"){
       el.innerHTML = `<button id="cNext" style="width:100%;margin-top:12px">${nextLabel()}</button>`;
       $("cNext").onclick = nextRound;
+      if (SOLO) $("cNext").focus({preventScroll:true});   // Enter goes on
     } else if (G.ph === "final"){
-      el.innerHTML = `<button id="cAgain" style="width:100%;margin-top:12px">Joc nou, aceiași jucători</button><button id="cLobby" class="ghost" style="width:100%;margin-top:10px">Schimbă setările</button>`;
+      el.innerHTML = `<button id="cAgain" style="width:100%;margin-top:12px">${SOLO ? "Joacă din nou" : "Joc nou, aceiași jucători"}</button><button id="cLobby" class="ghost" style="width:100%;margin-top:10px">Schimbă setările</button>`;
       $("cAgain").onclick = () => { G.id = rid(6); startGame(); };
       $("cLobby").onclick = () => { G.id = rid(6); G.ph = "lobby"; publish(); };
     }

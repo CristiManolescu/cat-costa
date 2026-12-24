@@ -12,6 +12,7 @@ $("goHost").onclick = () => { VIEW = "#tv"; location.hash = "tv"; asHost(startHo
 const linkInfo = () => location.hash.match(/^#joc=([a-z]{4})(?:-([\w-]{12}))?$/i);   // invite link: #joc=ABCD-<fingerprint of the host's key>
 $("goPlayer").onclick = () => { VIEW = "#jucator"; location.hash = "jucator"; startPlayer(); };
 $("goPhone").onclick = () => { VIEW = "#telefon"; location.hash = "telefon"; asHost(startPhoneHost); };
+$("goSolo").onclick = () => { VIEW = "#singur"; location.hash = "singur"; asHost(() => startSolo(false)); };
 function goHome(){
   try { if (hRoom && hRoom.leave) hRoom.leave().catch(()=>{}); } catch(e){}
   try { leaveRoom(); } catch(e){}
@@ -42,4 +43,5 @@ if (linkInfo()) { VIEW = location.hash; startPlayer(linkInfo()[1].toUpperCase(),
 else if (location.hash === "#verifica") asHost(showCheck);
 else if (location.hash === "#tv") { VIEW = "#tv"; asHost(startHost); }
 else if (location.hash === "#jucator") { VIEW = "#jucator"; startPlayer(); }
+else if (location.hash === "#singur") { VIEW = "#singur"; asHost(() => startSolo(true)); }
 else if (location.hash === "#telefon") { VIEW = "#telefon"; asHost(startPhoneHost); }

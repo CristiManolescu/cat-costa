@@ -8,6 +8,7 @@ Live: https://catcostapretul.ro/
 
 - **Host on a TV ("Joc cu televizorul"):** open the site on the TV and pick "Joc cu televizorul". A 4-letter code appears.
 - **Phones-only game ("Joc doar pe telefoane"):** one person picks this option, types their name and gets a code. Everyone sees the products, the real price, their points, the round results and the standings on their own phone. The creator plays too and moves the game to the next product.
+- **Alone ("Joc de unul singur"):** one player answers 5 or 10 questions, with no code and no connection to the game servers. The price shows right after each answer, and the end screen lists every answer. Up to 150 points per question (closeness, plus 50 within 2%); the best score for each kind of game is kept in the browser.
 - **Players ("Am un cod de joc"):** open the same site on a phone, pick "Am un cod de joc", type a name and the code.
 - **Invite link:** in the lobby, the host can send a link ("Trimite linkul") or show a QR code. Both open the game with the code filled in (`#joc=ABCD-…`; the part after the code is a fingerprint of the host's key), so players only type their name. Works with and without a TV.
 - The host picks the **category**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan; no store labels) or *Fast-food* (KFC, McDonald's, Taco Bell, Mesopotamia, Noodle Pack; the restaurant name is shown; one or more chains can be selected) or *Imobiliare* (properties for sale, guessed in euros).
@@ -24,7 +25,7 @@ Live: https://catcostapretul.ro/
   - `data/products.js`: the product catalog with prices. Edit prices here.
   - `data/homes.js`: the property catalog. The top of the file explains the fields and the rules for adding a listing.
   - `js/theme.js`: light/dark mode. The first visit uses the system setting; once the user presses the light/dark button in the top corner, their choice is saved on the device (`cc-theme`) and used from then on.
-  - `js/util.js`, `js/net.js`, `js/secure.js`, `js/home.js`, `js/host.js`, `js/player.js`, `js/main.js`: helpers, connection, fair-play protection, property card and photo viewer, the host (TV or no-TV game), the player phone, startup.
+  - `js/util.js`, `js/net.js`, `js/secure.js`, `js/home.js`, `js/host.js`, `js/player.js`, `js/solo.js`, `js/main.js`: helpers, connection, fair-play protection, property card and photo viewer, the host (TV or no-TV game), the player phone, the solo game, startup.
   - `js/stats.js`: statistics, only on the live site: visits (Cloudflare Web Analytics) and the games counter. No cookies; names and game codes are not sent. Visible only in the owner's Cloudflare account: visits under Web Analytics, games in the D1 database `cat-costa-stats` (table `games` by day, view `monthly` for totals).
   - `worker/`: the server code behind the games counter (`/api/game`) and its database tables. It keeps only daily totals.
   - `js/mqtt.min.js`: MQTT library (MQTT.js 5.10.1, MIT), unchanged from npm.

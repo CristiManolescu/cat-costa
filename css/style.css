@@ -205,6 +205,9 @@ button.themeBtn{display:inline-flex;align-items:center;justify-content:center;wi
 [data-theme="dark"] .prod .ph{border-radius:18px;padding:18px}
 [data-theme="dark"] .bitem img{border-radius:12px;padding:10px}
 [data-theme="dark"] .bprices img{padding:3px}
+.recap div{line-height:1.3}
+.recap small{display:block;font-size:15px;color:var(--mut)}
+.recap b{color:var(--ok)}
 /* properties: photo viewer and property card */
 .home{container-type:inline-size;display:grid;gap:18px}
 .home.tv{background:var(--paper);border-radius:24px;padding:clamp(16px,2vw,28px);grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(16px,2vw,32px);align-items:start}

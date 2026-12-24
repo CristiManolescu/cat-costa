@@ -156,6 +156,9 @@ function renderPlayer(){
         <div id="pSent"></div>
       </div>`;
     if (mine) say(mine);
+    window.scrollTo(0, 0);
+    // at a computer, alone: type right away (for a property the arrow keys stay on the photos)
+    if (SOLO && !s.h && window.matchMedia("(pointer: fine)").matches) $("pG").focus({preventScroll:true});
     if (s.h) bindHome($("pBody").querySelector(".home"), s.b[0][1]);
     // large sums are easy to mistype: show the number as it was understood
     if (eu) $("pG").oninput = () => { const v = parseEur($("pG").value); $("pEcho").textContent = v ? "Adică " + eur(v) : ""; $("pEcho").className = ""; };
@@ -186,9 +189,12 @@ function renderPlayer(){
         ${s.h ? `<p class="src">Sursa prețului: ${homeSrc(s.h)}</p>` : ""}
         ${r ? `<p style="margin:6px 0 14px">Tu ai zis ${money(r[2], s.u)}</p><div class="bigpts">+${r[3]}</div>${r[4] ? `<p class="fastnote">Ai fost rapid: +${r[4]} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte în runda asta. Total: ${myScore()}</p>` : `<p class="mut">N-ai trimis un preț în runda asta.</p><p>Total: <b>${myScore()}</b> puncte</p>`}
       </div>${s.nt ? pTables(s) : ""}`;
+    window.scrollTo(0, 0);
     return;
   }
   if (s.ph === "final"){
+    window.scrollTo(0, 0);
+    if (SOLO){ $("pBody").innerHTML = soloFinal(); return; }
     const sc = s.sc || [], i = sc.findIndex(x => x[0] === P.pid);
     $("pBody").innerHTML = `
       <div class="pcard">
