@@ -10,8 +10,9 @@ Live: https://catcostapretul.ro/
 - **Phones-only game ("Joc doar pe telefoane"):** one person picks this option, types their name and gets a code. Everyone sees the products, the real price, their points, the round results and the standings on their own phone. The creator plays too and moves the game to the next product.
 - **Players ("Am un cod de joc"):** open the same site on a phone, pick "Am un cod de joc", type a name and the code.
 - **Invite link:** in the lobby, the host can send a link ("Trimite linkul") or show a QR code. Both open the game with the code filled in (`#joc=ABCD-…`; the part after the code is a fingerprint of the host's key), so players only type their name. Works with and without a TV.
-- The host picks the **category**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan; no store labels) or *Fast-food* (KFC, McDonald's, Taco Bell, Mesopotamia, Noodle Pack; the restaurant name is shown; one or more chains can be selected). A third category, *Imobiliare* (real estate), is in the list but greyed out ("în curând") until it has data; see [TODO.md](TODO.md).
-- For *Supermarket* the host also picks the **mode**: single product (guess one price) or basket (4-5 random products, guess the total). *Fast-food* is single products only.
+- The host picks the **category**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan; no store labels) or *Fast-food* (KFC, McDonald's, Taco Bell, Mesopotamia, Noodle Pack; the restaurant name is shown; one or more chains can be selected) or *Imobiliare* (properties for sale, guessed in euros).
+- For *Supermarket* the host also picks the **mode**: single product (guess one price) or basket (4-5 random products, guess the total). *Fast-food* and *Imobiliare* are single products only.
+- *Imobiliare* shows each property with a photo viewer (swipe, arrows, keyboard, full screen; on the TV also thumbnails and a slideshow), the key details and the description, on the TV and on every phone. The price per m² and the link to the listing appear only after the reveal.
 - Products shown in earlier games are remembered on the host device (`cc-seen` in localStorage), so new games use products not shown yet first; once all were shown, the ones seen longest ago come back.
 - Everyone sends a price from their phone; the host reveals the real price and awards points.
 
@@ -21,8 +22,9 @@ Live: https://catcostapretul.ro/
   - `index.html`: the page markup.
   - `css/style.css`: all styles.
   - `data/products.js`: the product catalog with prices. Edit prices here.
+  - `data/homes.js`: the property catalog. The top of the file explains the fields and the rules for adding a listing.
   - `js/theme.js`: light/dark mode. The first visit uses the system setting; once the user presses the light/dark button in the top corner, their choice is saved on the device (`cc-theme`) and used from then on.
-  - `js/util.js`, `js/net.js`, `js/secure.js`, `js/host.js`, `js/player.js`, `js/main.js`: helpers, connection, fair-play protection, the host (TV or no-TV game), the player phone, startup.
+  - `js/util.js`, `js/net.js`, `js/secure.js`, `js/home.js`, `js/host.js`, `js/player.js`, `js/main.js`: helpers, connection, fair-play protection, property card and photo viewer, the host (TV or no-TV game), the player phone, startup.
   - `js/stats.js`: statistics, only on the live site: visits (Cloudflare Web Analytics) and the games counter. No cookies; names and game codes are not sent. Visible only in the owner's Cloudflare account: visits under Web Analytics, games in the D1 database `cat-costa-stats` (table `games` by day, view `monthly` for totals).
   - `worker/`: the server code behind the games counter (`/api/game`) and its database tables. It keeps only daily totals.
   - `js/mqtt.min.js`: MQTT library (MQTT.js 5.10.1, MIT), unchanged from npm.
@@ -49,6 +51,7 @@ Live: https://catcostapretul.ro/
 - Supermarket prices: official sites only (lidl.ro, kaufland.ro, carrefour.ro, auchan.ro, Dec 2026). For products on offer when collected on 25 Dec 2026, the game uses the regular (crossed-out) price. Keep the number of products per store equal.
 - Fast-food prices: official sites only (kfc.ro, taco-bell.ro, mesopotamia.ro, noodlepack.ro, Dec 2026). Never delivery apps.
 - **Exception: McDonald's.** mcdonalds.ro shows no prices, so its 70 prices come from a PriceListo PDF file (pricelisto.com). The game shows pricelisto.com as the source. The PDF is in the repository (`mcdonalds-ro-menu-prices.pdf`) as the source for these prices. Photos are linked from mcdonalds.ro.
+- **Properties: only examples for now.** The 3 homes in `data/homes.js` are made up, with made-up prices, and are marked "Exemplu" on screen. They disappear once a real listing is added. Their photos are CC0 ([credits](img/homes/CREDITS.md)). Why there are no listings from storia.ro and imobiliare.ro yet: see [TODO.md](TODO.md).
 - Chains and items left out for now: see [TODO.md](TODO.md).
 
 Product photos come from the stores' and chains' websites and are used for a private game.

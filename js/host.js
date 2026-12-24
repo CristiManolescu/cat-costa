@@ -5,7 +5,7 @@ function show(v){ for (const id of ["home","host","player"]) $(id).classList.tog
 let G = null, hRoom = null, live = {}, lastLeft = -1, lastNx = -1, tick = null;
 // after a reveal, go to the next product on our own if the host doesn't press the button
 const AUTO_NEXT = 15000;
-const nextLabel = () => G.r >= G.n ? "Vezi clasamentul" : (G.mode === "basket" ? "Următorul coș" : "Următorul produs");
+const nextLabel = () => G.r >= G.n ? "Vezi clasamentul" : G.cat === "home" ? "Următoarea proprietate" : (G.mode === "basket" ? "Următorul coș" : "Următorul produs");
 const nextLeft = () => Math.max(0, Math.ceil(((G.nextAt || 0) - Date.now())/1000));
 // PHONE = no-TV game: the phone that creates the game runs it and also plays
 let PHONE = false, SELF = {g:null, r:null, v:null};
@@ -28,6 +28,8 @@ async function keepAwake(){
   try { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } catch(e){}
 }
 document.addEventListener("visibilitychange", keepAwake);
+// properties are guessed in euros, everything else in lei
+const cy = () => G.cat === "home" ? "eur" : "lei";
 
 function newGame(code){
   return {v:2, id: rid(6), code: code || rid(4), ph:"lobby", cat:"super", mode:"single", r:0, n:10, want:10, timer:30, st:"all", deck:[], end:0,
@@ -37,9 +39,9 @@ function newGame(code){
 function cur(){
   const items = (G.deck[G.r-1] || []).map(k => PBY[k]).filter(Boolean);
   const p = Math.round(items.reduce((t, x) => t + x.p, 0) * 100) / 100;
-  return {items, p, basket: items.length > 1};
+  return {items, p, basket: items.length > 1, home: !!(items[0] && items[0].re)};
 }
-const unit = () => G.mode === "basket" ? "Coșul" : "Produsul";
+const unit = () => G.cat === "home" ? "Proprietatea" : G.mode === "basket" ? "Coșul" : "Produsul";
 
 function players(){
   const list = [];
@@ -64,6 +66,8 @@ function collect(){
 function hostState(){
   const s = {id:G.id, ph:G.ph, r:G.r, n:G.n};
   if (G.ph === "guess" || G.ph === "reveal"){ const c = cur(); s.b = c.items.map(x => [x.i, x.n.slice(0,60), x.s, x.ff ? x.st : "", PIC(x.i)]); }
+  if (cy() === "eur") s.u = "eur";
+  if (cur().home){ if (G.ph === "guess") s.h = homeState(cur().items[0]); if (G.ph === "reveal") s.h = homeReveal(cur().items[0]); }
   if (G.ph === "guess") s.left = G.timer ? Math.max(0, Math.ceil((G.end - Date.now())/1000)) : -1;
   if (G.ph === "reveal"){ s.nx = G.nextAt ? nextLeft() : -1; s.price = cur().p; s.bp = cur().items.map(x => x.p); s.res = G.res.rows.map(x => [x.pid, x.name.slice(0,16), x.g, x.pts, x.fast || 0]); s.team = G.res.team; }
   if (G.ph === "final" || G.ph === "reveal") s.sc = ranking().slice(0,20).map(x => [x.pid, x.name.slice(0,16), x.score]);
@@ -158,11 +162,10 @@ function drawOrder(pool, need, seen = seenGet()){
 
 function startGame(){
   G.n = G.want || G.n;   // rounds chosen in the settings; a small category may have fewer products
-  if (G.cat === "imob" && !IMOB.length) G.cat = "super";
   if (G.cat !== "super") G.mode = "single";
   const ch = chainsSel();
   let fast = FAST.filter(p => !ch.length || ch.includes(p.st)); if (!fast.length) fast = FAST;
-  const pool = (G.cat === "fast" ? fast : G.cat === "imob" ? IMOB : PRODUCTS).map(p => p.i);
+  const pool = (G.cat === "home" ? HOMES_ON : G.cat === "fast" ? fast : PRODUCTS).map(p => p.i);
   if (G.mode === "basket"){
     // baskets of 4-5 different products; products don't repeat until all were used
     const sizes = Array.from({length:G.n}, () => 4 + Math.floor(Math.random()*2));
@@ -202,7 +205,7 @@ function reveal(){
   if (G.ph !== "guess") return;
   collect();
   // guesses typed by the host for players without a phone
-  for (const m of G.manual){ const el = $("mg-"+m.pid); const v = el ? parseLei(el.value) : null; if (v) G.guesses[m.pid] = v; }
+  for (const m of G.manual){ const el = $("mg-"+m.pid); const v = el ? parseMoney(el.value, cy()) : null; if (v) G.guesses[m.pid] = v; }
   const price = cur().p, names = Object.fromEntries(players().map(p => [p.pid, p.name]));
   let rows = Object.entries(G.guesses).map(([pid,g]) => ({pid, name: names[pid] || (G.scores[pid]||{}).name || "Jucător", g, err: Math.abs(g-price)}));
   const best = rows.length ? Math.min(...rows.map(r => r.err)) : 0;
@@ -250,7 +253,7 @@ function renderPlayersSide(){
     let st = p.live ? "pe telefon" : "fără telefon";
     let cls = "";
     if (G.ph === "guess"){
-      if (!p.live) return `<li>${esc(p.name)} <input id="mg-${esc(p.pid)}" inputmode="decimal" placeholder="lei" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
+      if (!p.live) return `<li>${esc(p.name)} <input id="mg-${esc(p.pid)}" inputmode="decimal" placeholder="${cy() === "eur" ? "€" : "lei"}" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
       if (p.pid in G.guesses){ st = "a introdus răspunsul"; cls = " done"; } else st = "se gândește…";
     }
     return `<li><span>${esc(p.name)}</span><span class="st${cls}">${st}</span></li>`;
@@ -301,19 +304,26 @@ function renderShare(){
 function setupHTML(){
   return `
       <div class="setup">
-        <div><label for="sC">Categorie</label><select id="sC">${[["super","Supermarket"],["fast","Fast-food"],["imob", IMOB.length ? "Imobiliare" : "Imobiliare (în curând)"]].map(([v,t])=>`<option ${v===G.cat?"selected":""}${v==="imob"&&!IMOB.length?" disabled":""} value="${v}">${t}</option>`).join("")}</select></div>
+        <div><label for="sC">Categorie</label><select id="sC">${[["super","Supermarket"],["fast","Fast-food"],["home","Imobiliare"]].map(([v,t])=>`<option ${v===G.cat?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
         ${G.cat === "fast" ? `<div><label id="ddLbl">Restaurante</label><details class="dd" id="dd"><summary aria-labelledby="ddLbl"><span id="ddTxt">${esc(chainsTxt())}</span></summary><div class="ddlist">${[["all","Toate lanțurile"]].concat(CHAINS.map(c=>[c,c])).map(([v,t]) => `<label class="ddi"><input type="checkbox" data-ch="${esc(v)}">${esc(t)}</label>`).join("")}</div></details></div>` : ""}
         ${G.cat !== "super" ? "" : `<div><label for="sM">Mod de joc</label><select id="sM">${[["single","Produs individual"],["basket","Coș de 4–5 produse (ghicești totalul)"]].map(([v,t])=>`<option ${v===G.mode?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>`}
         <div><label for="sN">Runde</label><select id="sN">${[5,10,15,20,30].map(v=>`<option ${v===(G.want||G.n)?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
-        <div><label for="sT">Timp pe produs</label><select id="sT">${[[20,"20 secunde"],[30,"30 secunde"],[45,"45 secunde"],[60,"60 secunde"],[0,"Fără limită"]].map(([v,t])=>`<option ${v===G.timer?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
-      </div>`;
+        <div><label for="sT">${G.cat === "home" ? "Timp pe proprietate" : "Timp pe produs"}</label><select id="sT">${[[20,"20 secunde"],[30,"30 secunde"],[45,"45 secunde"],[60,"60 secunde"],[90,"90 secunde"],[120,"2 minute"],[0,"Fără limită"]].map(([v,t])=>`<option ${v===G.timer?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
+      </div>${G.cat === "home" ? homeNote() : ""}`;
+}
+// how many properties there are, and a clear warning while they are only examples
+function homeNote(){
+  const n = HOMES_ON.length;
+  return `<p class="small hnote">${HOMES_ARE_EX
+    ? `<b>Deocamdată sunt doar ${n} proprietăți de exemplu, cu prețuri inventate.</b> Anunțurile reale se adaugă în data/homes.js.`
+    : `${n === 1 ? "E o singură proprietate" : `Sunt ${n} proprietăți`}, deci cel mult ${n === 1 ? "o rundă" : `${n} runde`}.`} Prețurile se ghicesc în euro.</p>`;
 }
 function bindSetup(){
   const rerender = () => PHONE ? phoneRender(null, true) : renderHost();
     if ($("sM")) $("sM").onchange = e => { G.mode = e.target.value; if (G.mode === "basket" && G.timer && G.timer < 45) G.timer = 45; saveG(); rerender(); };
     $("sN").onchange = e => { G.want = +e.target.value; saveG(); };
     $("sT").onchange = e => { G.timer = +e.target.value; saveG(); };
-    $("sC").onchange = e => { G.cat = e.target.value; G.st = "all"; if (G.cat !== "super") G.mode = "single"; saveG(); rerender(); };
+    $("sC").onchange = e => { G.cat = e.target.value; G.st = "all"; if (G.cat !== "super") G.mode = "single"; if (G.cat === "home" && G.timer && G.timer < 90) G.timer = 90; saveG(); rerender(); };
     const ddSync = () => {
       const sel = chainsSel();
       document.querySelectorAll("input[data-ch]").forEach(x => { x.checked = x.dataset.ch === "all" ? !sel.length : sel.includes(x.dataset.ch); });
@@ -333,6 +343,7 @@ function bindSetup(){
 
 function renderHost(){
   if (PHONE) return phoneRender();
+  closeViewer();
   $("hCode").textContent = G.code;
   const m = $("hMain");
   if (G.ph === "lobby"){
@@ -343,7 +354,7 @@ function renderHost(){
         <ol>
           <li>${IN_CLAUDE ? "" : "Scanați codul QR sau deschideți linkul primit. Altfel, "}${IN_CLAUDE ? "Deschideți" : "deschideți"} ${siteTxt()} pe telefon și alegeți <b>Am un cod de joc</b>.</li>
           <li>Scrieți-vă numele${IN_CLAUDE ? " și codul" : " și, dacă nu e deja completat, codul"} <b>${esc(G.code)}</b>.</li>
-          <li>${G.mode === "basket" ? "La fiecare coș, scrieți <b>totalul</b> în lei pentru toate produsele din el." : "La fiecare produs, scrieți prețul în lei."} Cine e mai aproape ia mai multe puncte.</li>
+          <li>${G.cat === "home" ? "Uitați-vă la poze și la detalii, apoi scrieți prețul cerut, în <b>euro</b>." : G.mode === "basket" ? "La fiecare coș, scrieți <b>totalul</b> în lei pentru toate produsele din el." : "La fiecare produs, scrieți prețul în lei."} Cine e mai aproape ia mai multe puncte.</li>
         </ol>
       </div>
 ${setupHTML()}
@@ -354,13 +365,17 @@ ${setupHTML()}
   }
   else if (G.ph === "guess"){
     const c = cur(), x0 = c.items[0];
-    const body = c.basket
+    const body = c.home
+      ? homeHTML(homeState(x0), x0.n, x0.s, true)
+      : c.basket
       ? `<div class="basket">${c.items.map(x => `<div class="bitem"><img src="${esc(PIC(x.i))}" alt="${esc(x.n)}">${LAB(x)}<b>${esc(x.n)}</b><span class="sz">${esc(x.s)}</span></div>`).join("")}</div>`
       : `<div class="prod"><img class="ph" src="${esc(PIC(x0.i))}" alt="${esc(x0.n)}"><div>${LAB(x0)}<h2>${esc(x0.n)}</h2><div class="sz">${esc(x0.s)}</div></div></div>`;
+    const btn = `<button id="hReveal" class="red">${c.basket ? "Dezvăluie totalul" : "Dezvăluie prețul"}</button>`;   // for a property: on top, as the card is tall
     m.innerHTML = `
-      <div class="rnd"><span class="lbl">${unit()} ${G.r} din ${G.n}${c.basket ? `, ${c.items.length} produse. Ghiciți totalul.` : ""}</span><span class="timer" id="hTimer">${G.timer ? G.timer : ""}</span></div>
+      <div class="rnd"><span class="lbl">${unit()} ${G.r} din ${G.n}${c.basket ? `, ${c.items.length} produse. Ghiciți totalul.` : ""}</span>${c.home ? btn : ""}<span class="timer" id="hTimer">${G.timer ? G.timer : ""}</span></div>
       ${body}
-      <div class="actions"><button id="hReveal" class="red">${c.basket ? "Dezvăluie totalul" : "Dezvăluie prețul"}</button></div>`;
+      ${c.home ? "" : `<div class="actions">${btn}</div>`}`;
+    if (c.home) bindHome(m.querySelector(".home"), x0.n);
     $("hReveal").onclick = reveal;
   }
   else if (G.ph === "reveal"){
@@ -381,14 +396,14 @@ ${setupHTML()}
       <div class="rnd"><span class="lbl">${unit()} ${G.r} din ${G.n}${c.basket ? ": totalul coșului" : `: ${esc(c.items[0].n)}, ${esc(c.items[0].s)}`}</span></div>
       <div class="reveal">
         <div>
-          <div class="scale" aria-hidden="true"><div class="axis"></div>${marks}<div class="mk real" style="left:${pos(c.p)}%"><i></i>${lei(c.p)}</div></div>
+          <div class="scale" aria-hidden="true"><div class="axis"></div>${marks}<div class="mk real" style="left:${pos(c.p)}%"><i></i>${money(c.p, cy())}</div></div>
         </div>
-        <div class="pricetag">${c.basket ? `<div class="what">Totalul celor ${c.items.length} produse</div>` : `<img class="tagimg" src="${esc(PIC(c.items[0].i))}" alt=""><div class="what">${esc(c.items[0].n)}, ${esc(c.items[0].s)}${c.items[0].ff ? `, ${esc(c.items[0].st)}` : ""}</div>`}${tagP(c.p)}</div>
+        <div class="pricetag">${c.basket ? `<div class="what">Totalul celor ${c.items.length} produse</div>` : `<img class="tagimg${c.home ? " cover" : ""}" src="${esc(PIC(c.items[0].i))}" alt=""><div class="what">${esc(c.items[0].n)}, ${esc(c.items[0].s)}${c.items[0].ff ? `, ${esc(c.items[0].st)}` : ""}</div>`}${tagM(c.p, cy())}${c.home ? homePpm(homeReveal(c.items[0])) : ""}</div>
       </div>
-      <div class="res">${R.rows.length ? R.rows.map((r,i) => `<div class="row"><b>${i+1}</b><span>${esc(r.name)}${r.exact?'<span class="badge">Fix!</span>':''}${r.fast?`<span class="badge fast">Rapid +${r.fast}</span>`:''}</span><span>${lei(r.g)}</span><span class="pts">+${r.pts}</span></div>`).join("") : `<p class="mut">Nimeni n-a trimis un preț în runda asta.</p>`}</div>
-      ${R.team ? `<div class="team">Media tuturor: <b>${lei(R.team.avg)}</b>, adică ${R.team.pts} puncte de precizie pentru echipă.</div>` : ""}
+      <div class="res">${R.rows.length ? R.rows.map((r,i) => `<div class="row"><b>${i+1}</b><span>${esc(r.name)}${r.exact?'<span class="badge">Fix!</span>':''}${r.fast?`<span class="badge fast">Rapid +${r.fast}</span>`:''}</span><span>${money(r.g, cy())}</span><span class="pts">+${r.pts}</span></div>`).join("") : `<p class="mut">Nimeni n-a trimis un preț în runda asta.</p>`}</div>
+      ${R.team ? `<div class="team">Media tuturor: <b>${money(R.team.avg, cy())}</b>, adică ${R.team.pts} puncte de precizie pentru echipă.</div>` : ""}
       ${c.basket ? `<div class="bprices">${c.items.map(x => `<div><img src="${esc(PIC(x.i))}" alt=""><span>${esc(x.n)}, ${esc(x.s)}${x.ff ? `, ${esc(x.st)}` : ""}</span><b>${lei(x.p)}</b></div>`).join("")}</div>` : ""}
-      <div class="src">Sursa ${c.basket ? "prețurilor" : "prețului"}: ${[...new Set(c.items.map(x => SRC[x.src]))].map(esc).join("; ")}</div>
+      <div class="src">Sursa ${c.basket ? "prețurilor" : "prețului"}: ${c.home ? homeSrc(homeReveal(c.items[0])) : [...new Set(c.items.map(x => SRC[x.src]))].map(esc).join("; ")}</div>
       <div class="actions"><button id="hNext">${nextLabel()} (${nextLeft()})</button></div>`;
     $("hNext").onclick = nextRound;
   }

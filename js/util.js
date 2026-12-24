@@ -7,6 +7,18 @@ const tagP = v => { const [a, b] = (Math.round(v*100)/100).toFixed(2).split(".")
 const lei = v => (Math.round(v*100)/100).toLocaleString("ro-RO",{minimumFractionDigits:2,maximumFractionDigits:2}) + " lei";
 // "12,50", "12.50" and "1.234,50" (dots are thousands separators when there is a comma)
 const parseLei = t => { let s = String(t).replace(/\s|lei/gi,""); if (s.includes(",")) s = s.replace(/\./g,"").replace(",", "."); const v = /^(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; return isFinite(v) && v > 0 && v < 100000 ? Math.round(v*100)/100 : null; };
+// properties are priced in whole euros; u = "eur" or "lei"
+const eur = v => Math.round(v).toLocaleString("ro-RO") + " €";
+const money = (v, u) => u === "eur" ? eur(v) : lei(v);
+const tagM = (v, u) => u === "eur" ? `<span class="pr eur">${Math.round(v).toLocaleString("ro-RO")}<small>€</small></span>` : tagP(v);
+// "125000", "125.000", "125 000 €", "125k" or "125 mii"; under 1.000 it's surely unfinished
+const parseEur = t => {
+  const m = /^(\d[\d.,]*?)(k|mii)?$/.exec(String(t).toLowerCase().replace(/€|euro?|\s/g, "")); if (!m) return null;
+  const v = m[2] ? parseFloat(m[1].replace(",", ".")) * 1000 : parseInt(m[1].replace(/[.,]\d{1,2}$/, "").replace(/[.,]/g, ""), 10);
+  return isFinite(v) && v >= 1000 && v < 1e8 ? Math.round(v) : null;
+};
+const parseMoney = (t, u) => u === "eur" ? parseEur(t) : parseLei(t);
+const badPrice = u => u === "eur" ? "Scrie prețul întreg în euro, de exemplu 125.000." : "Scrie un preț, de exemplu 12,50.";
 const rid = n => Array.from({length:n}, () => "ABCDEFGHJKLMNPRSTUVWXYZ"[Math.floor(Math.random()*23)]).join("");
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -22,4 +34,5 @@ function loadScript(src){
     document.head.appendChild(s);
   }));
 }
-const loadCatalog = () => loadScript("data/products.js");
+// homes first: products.js puts everything together
+const loadCatalog = () => loadScript("data/homes.js").then(() => loadScript("data/products.js"));
