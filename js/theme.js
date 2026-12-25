@@ -13,7 +13,7 @@
   const current = () => picked || (sys && sys.matches ? "dark" : "light");
   const other = () => current() === "dark" ? "light" : "dark";
   function apply(){
-    root.classList.add("themeSwap");   // all colours change at once, without the buttons' hover fade
+    root.classList.add("themeSwap");   // all colours change at once; fade() then blends the whole page
     root.dataset.theme = current();
     if (document.body) getComputedStyle(document.body).color;
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("themeSwap")));
@@ -25,14 +25,20 @@
       b.setAttribute("aria-label", b.title);
     }
   }
+  // Fades the whole page from one mode to the other (the time is in style.css).
+  // Older browsers, and people who asked their system for less motion, get an instant change.
+  function fade(){
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
+    document.startViewTransition(apply).ready.catch(() => {});   // pressed again before the fade ended: the new one takes over
+  }
   function toggle(){
     picked = other();
     try { localStorage.setItem(KEY, picked); } catch(e){}
-    apply();
+    fade();
   }
   apply();
   document.addEventListener("DOMContentLoaded", apply);
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".themeBtn")) toggle(); });
-  if (sys) sys.addEventListener ? sys.addEventListener("change", apply) : sys.addListener(apply);
+  if (sys) sys.addEventListener ? sys.addEventListener("change", fade) : sys.addListener(fade);
   window.addEventListener("storage", e => { if (e.key === KEY || e.key === null) { picked = load(); apply(); } });   // other open tabs
 })();

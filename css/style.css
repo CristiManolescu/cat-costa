@@ -195,6 +195,9 @@ button.themeBtn{display:inline-flex;align-items:center;justify-content:center;wi
 #home{position:relative}
 @media(min-width:821px){#home{padding-top:72px}}
 .themeSwap *{transition:none!important}
+/* the fade between the modes; taps still reach the page while it runs */
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:ease-in-out}
 .htop{position:absolute;top:16px;right:clamp(18px,5vw,64px)}
 @media(max-width:820px){.htop{position:static;align-self:flex-end;margin-bottom:-20px}}
 /* product photos have white backgrounds: in dark mode they sit on a white tile */
