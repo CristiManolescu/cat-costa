@@ -23,10 +23,12 @@ Live: https://catcostapretul.ro/
   - `data/products.js`: the product catalog with prices. Edit prices here.
   - `js/theme.js`: light/dark mode. The first visit uses the system setting; once the user presses the light/dark button in the top corner, their choice is saved on the device (`cc-theme`) and used from then on.
   - `js/util.js`, `js/net.js`, `js/secure.js`, `js/host.js`, `js/player.js`, `js/main.js`: helpers, connection, fair-play protection, the host (TV or no-TV game), the player phone, startup.
+  - `js/stats.js`: statistics, only on the live site: visits (Cloudflare Web Analytics) and the games counter. No cookies; names and game codes are not sent. Visible only in the owner's Cloudflare account: visits under Web Analytics, games in the D1 database `cat-costa-stats` (table `games` by day, view `monthly` for totals).
+  - `worker/`: the server code behind the games counter (`/api/game`) and its database tables. It keeps only daily totals.
   - `js/qrcode.js`: QR code library (qrcode-generator 2.0.4 by Kazuhiko Arase, MIT), loaded only by the host.
   - `img/`: product photos (newer products link to photos on the stores' and chains' own sites).
 - Host ↔ phones connection: MQTT over secure WebSocket via free public brokers (shiftr.io on port 443, with HiveMQ and EMQX as fallbacks; no accounts), so it works on any network, including mobile data. On claude.ai the artifact uses the built-in "room" capability instead.
-- Works on any static host. The live site is on Cloudflare, which publishes every push to `main`; `.assetsignore` lists the files it leaves out.
+- Works on any static host. The live site is on Cloudflare, which publishes every push to `main` using `wrangler.jsonc`; `.assetsignore` lists the files it leaves out.
 - Fair play (`js/secure.js`):
   - Players' phones never load the catalog. They get only the current product's name, size and photo; the price arrives at the reveal.
   - Guesses are encrypted for the host (ECDH P-256 + AES-GCM), so others on the public brokers can't read them.

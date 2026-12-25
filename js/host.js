@@ -155,11 +155,17 @@ function startGame(){
   G.n = G.deck.length;
   G.scores = {}; G.team = 0; G.teamN = 0;
   for (const p of players()) G.scores[p.pid] = {name:p.name, score:0};
+  G.counted = players().length > 0;   // a game started without players is a try-out
+  if (G.counted) countGame("start", players().length);
   G.r = 0;
   nextRound();
 }
 function nextRound(){
-  if (G.r >= G.n){ G.ph = "final"; renderHost(); publish(); return; }
+  if (G.r >= G.n){
+    G.ph = "final";
+    if (G.counted){ G.counted = false; countGame("end"); }
+    renderHost(); publish(); return;
+  }
   G.r++; markSeen(G.deck[G.r-1]);
   G.ph = "guess"; G.guesses = {}; G.gtime = {}; G.res = null; G.nextAt = 0;
   G.end = G.timer ? Date.now() + G.timer*1000 : 0;
