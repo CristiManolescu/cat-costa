@@ -23,6 +23,22 @@ The category is in the game but greyed out until `IMOB` in `data/products.js` ha
 - **Price index pages** (`/indicele-imobiliare-ro/<city>`) load fine and show average asking prices in €/m² per city and neighbourhood.
 - Open questions before adding data: prices are in **euro**, while the game shows and parses lei (`parseLei` also rejects values over 100,000), so the category needs either euro support or a conversion. Listing photos belong to the people who posted them.
 
+## Fair play: run games on a server (not started)
+
+What a player can still do, found in the security check of 26 Dec 2026:
+
+- **Look up prices:** the whole catalog is public, at `/data/products.js` on the live site and in this repository.
+- **Cheat as the host:** the host's device has every price. In a phones-only game the host also plays.
+- **Join uninvited:** the game uses public message servers, where strangers can find a running game's code and join it. There is no way to remove a player yet.
+- **Pose as the host to players who type the code:** they trust the first host that answers. The invite link and QR code are protected.
+
+Idea: run each game on our own Cloudflare server (a Durable Object per game). It would keep the prices, collect the guesses, do the scoring and send the price only at the reveal. It would also replace the public message servers.
+
+- The prices must leave the public files, and the repository must become private (the prices are also in its history).
+- Before making it private, check the GitHub plan: on the free one, the rule that protects `main` probably stops working.
+- The claude.ai version has no such server, so decide whether to keep it.
+- Players could still search for a product on a store's site; the round timer limits that.
+
 ## Smaller notes
 
 - **McDonald's** is in the game with prices taken from a PriceListo PDF file ([`mcdonalds-ro-menu-prices.pdf`](mcdonalds-ro-menu-prices.pdf), in the repository as the source for these prices). Replace them with official prices (for example from the McDonald's app) when possible. Left out because no matching official photo was found or the product differs: Nacho Triplu burgers and menus, Fresh Deluxe burger alone, the 5-piece wings menu (the photo shows 9), Cheesy Sticks, Home menus, Happy Meals, decaf coffees, most sauces and duplicate drink sizes.
