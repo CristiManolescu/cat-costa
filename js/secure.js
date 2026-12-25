@@ -4,8 +4,9 @@
 // - each guess is encrypted for the host only (ECDH P-256 + AES-GCM): other players can't read it;
 // - each player proves it is the same player with a secret token inside the encrypted message,
 //   so nobody can send guesses or a name in someone else's place;
-// - the host signs every message (ECDSA P-256) and phones trust only the host they saw first,
-//   so nobody can pose as the host.
+//   The id and token are new for every game code, so the host of one game can't use them in another;
+// - the host signs every message (ECDSA P-256). The invite link and QR code contain a fingerprint of the host's key,
+//   so phones accept only that host. With a typed code, phones trust only the host they saw first.
 const SEC = (() => {
   const subtle = window.crypto && crypto.subtle;
   const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
@@ -23,8 +24,11 @@ const SEC = (() => {
     if (!map.has(k)){ if (map.size > 200) map.clear(); map.set(k, make().catch(e => { map.delete(k); throw e; })); }
     return map.get(k);
   };
+  // short fingerprint of a host's signing key, for the invite link
+  const fp = async spk => b64(await subtle.digest("SHA-256", enc.encode(spk))).slice(0, 12).replace(/\+/g, "-").replace(/\//g, "_");
   return {
     ok: !!subtle,
+    fp,
     token: () => b64(crypto.getRandomValues(new Uint8Array(16))),
     // Host keys are kept with the saved game, so reloading the TV keeps the same identity.
     async host(saved){
@@ -36,11 +40,12 @@ const SEC = (() => {
       }
       const ePriv = await subtle.importKey("jwk", jwk.e, DH, false, ["deriveKey"]);
       const sPriv = await subtle.importKey("jwk", jwk.s, SG, false, ["sign"]);
-      const keys = new Map();
+      const keys = new Map(), spk = await pubOf(jwk.s, SG, ["verify"]);
       return {
         jwk,
         k: await pubOf(jwk.e, DH, []),
-        spk: await pubOf(jwk.s, SG, ["verify"]),
+        spk,
+        fp: await fp(spk),
         sign: async text => b64(await subtle.sign(SIG, sPriv, enc.encode(text))),
         async open(pk, iv, ct){
           const key = await cached(keys, pk, () => shared(ePriv, pk));

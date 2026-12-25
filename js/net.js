@@ -18,46 +18,42 @@ const BROKERS = [
   {url:"wss://broker.hivemq.com:8884/mqtt", opts:{}},
   {url:"wss://broker.emqx.io:8084/mqtt", opts:{}}
 ];
-function loadMQTT(){
-  if (window.mqtt) return Promise.resolve(true);
-  return new Promise(res => {
-    const sc = document.createElement("script");
-    sc.src = "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js";
-    // pinned file hash: a changed copy on the CDN is refused
-    sc.integrity = "sha256-sIin+QRd9OR428N49BElBm5D2cYCdV7kxc2g8+k4C6A=";
-    sc.crossOrigin = "anonymous";
-    sc.onload = () => res(!!window.mqtt); sc.onerror = () => res(false);
-    document.head.appendChild(sc);
-  });
-}
+// The MQTT library (MQTT.js 5.10.1, MIT) is served from this site, so no other site can run scripts here.
+const loadMQTT = () => window.mqtt ? Promise.resolve(true) : loadScript("js/mqtt.min.js").then(() => !!window.mqtt, () => false);
 // Mimics the interface the game uses: presence(patch) + onPeers(cb) + leave()
 // Connects to all brokers at once; messages from any of them are fine (the full state is always sent).
 // A host first listens for another live host on the same code (mySpk = its own signing key, so
 // its own earlier game is not counted). If one is found, it sends nothing and resolves "taken".
+// Anyone can send on these topics, so nothing here is trusted: the host and the phones check each message (secure.js).
+const MAX_PEERS = 300, MAX_MSG = 6000;   // what a host accepts, so a flood of messages can't slow it down
 const CHECK_WAIT = 1500, CHECK_MAX = 5000, LIVE_AGE = 30000;
 function mqttRoom(code, asHost, mySpk){
   return new Promise(resolve => {
     const base = "catcosta-ro-v2/" + code.toUpperCase();
     const me = "c" + Math.random().toString(36).slice(2, 12);
     const myTopic = asHost ? base + "/host" : base + "/p/" + me;
-    let mine = {}, cbs = [], others = {}, api = null;
+    let mine = {}, cbs = [], others = Object.create(null), api = null;
     let ready = !asHost;   // a host stays silent until the code check is over
     const emit = () => { const peers = [{sameTab:true, presence:mine, updatedAt:Date.now()}].concat(Object.values(others)); cbs.forEach(f => f({peers})); };
     const send = c => { try { if (ready && c.connected) c.publish(myTopic, JSON.stringify({p:mine, t:Date.now()}), {qos:0, retain:asHost}); } catch(e){} };
     api = {
       presence(patch){ Object.assign(mine, patch); clients.forEach(send); return Promise.resolve(); },
       onPeers(cb){ cbs.push(cb); setTimeout(emit, 0); return () => {}; },
-      leave(){ clearInterval(iv); clients.forEach(c => { try { if (!asHost && c.connected) c.publish(myTopic, JSON.stringify({bye:1})); c.end(true); } catch(e){} }); return Promise.resolve(); }
+      // a player says goodbye with a secret only the host knows; a host removes its stored message (it has the players' names)
+      leave(bye){ clearInterval(iv); clients.forEach(c => { try { if (c.connected) asHost ? c.publish(myTopic, "", {retain:true}) : c.publish(myTopic, JSON.stringify({bye})); c.end(); } catch(e){} }); return Promise.resolve(); }
     };
     NET.clients = [];
+    // if the host disappears without leaving, the server itself removes the stored message
+    const will = asHost ? {will: {topic: myTopic, payload: "", qos: 0, retain: true}} : {};
     const clients = BROKERS.map(b => {
-      const c = window.mqtt.connect(b.url, Object.assign({clientId: me + Math.random().toString(36).slice(2, 6), reconnectPeriod: 3000, connectTimeout: 10000, clean: true, keepalive: 30}, b.opts));
+      const c = window.mqtt.connect(b.url, Object.assign({clientId: me + Math.random().toString(36).slice(2, 6), reconnectPeriod: 3000, connectTimeout: 10000, clean: true, keepalive: 30}, will, b.opts));
       c.on("connect", () => {
         if (asHost && !ready) c.subscribe(base + "/host", () => setTimeout(finishCheck, CHECK_WAIT));
         c.subscribe(asHost ? base + "/p/+" : base + "/host");
         send(c);
       });
       c.on("message", (topic, buf, packet) => {
+        if (asHost && buf.length > MAX_MSG) return;
         let d; try { const txt = typeof buf === "string" ? buf : new TextDecoder().decode(buf); d = JSON.parse(txt); } catch(e){ return; }
         NET.rx++;
         if (!d || typeof d !== "object") return;
@@ -69,8 +65,9 @@ function mqttRoom(code, asHost, mySpk){
           return;
         }
         const id = asHost ? topic.split("/").pop() : "host";
-        if (d.bye){ delete others[id]; emit(); return; }
+        if (d.bye){ if (asHost) cbs.forEach(f => f({peers:[], bye:d.bye})); return; }
         if (!d.p || typeof d.p !== "object") return;
+        if (!others[id] && Object.keys(others).length >= MAX_PEERS) return;
         others[id] = {sameTab:false, presence:d.p, updatedAt:Date.now()};
         emit();
       });
@@ -89,7 +86,7 @@ function mqttRoom(code, asHost, mySpk){
     function taken(){
       if (done) return; done = true;
       clearInterval(iv);
-      clients.forEach(c => { try { c.end(true); } catch(e){} });
+      clients.forEach(c => { try { c.end(); } catch(e){} });   // a clean goodbye, so the other host's stored message stays
       NET.clients = [];
       resolve("taken");
     }

@@ -52,7 +52,7 @@ function collect(){
   if (G.ph !== "guess") return;
   for (const pid in live){
     const p = live[pid];
-    if (p.g === G.id && p.r === G.r && typeof p.v === "number" && isFinite(p.v) && p.v > 0){
+    if (p.g === G.id && p.r === G.r && typeof p.v === "number" && p.v >= 0.01 && p.v < 100000){   // same limits as parseLei
       const v = Math.round(p.v*100)/100;
       if (!G.gtime) G.gtime = {};
       if (G.guesses[pid] !== v) G.gtime[pid] = Date.now();   // time of the last price change
@@ -90,9 +90,12 @@ function publish(){
 
 // A player's message: encrypted for this host, from the player who first used this id.
 const PID_RE = /^p[A-Za-z]{8}$/;
+const MAX_PLAYERS = 50, SILENT = 25000;
+// newest[pid] = a player's last valid message: n = its number, at = when it was last received, bye = goodbye secret
 const opened = new Map(), newest = {};
-async function openGuess(pr){
-  if (!KEYS || !PID_RE.test(pr.pid) || typeof pr.pk !== "string" || typeof pr.iv !== "string" || typeof pr.ct !== "string" || pr.ct.length > 3000) return null;
+const isHere = p => !!p && !p.gone && Date.now() - p.at <= SILENT;
+async function openGuess(pr, at){
+  if (!KEYS || typeof pr.pid !== "string" || !PID_RE.test(pr.pid) || typeof pr.pk !== "string" || typeof pr.iv !== "string" || typeof pr.ct !== "string" || pr.ct.length > 3000) return null;
   if (!opened.has(pr.ct)){
     if (opened.size > 1000) opened.clear();
     opened.set(pr.ct, KEYS.open(pr.pk, pr.iv, pr.ct).catch(() => null));
@@ -100,13 +103,36 @@ async function openGuess(pr){
   const d = await opened.get(pr.ct);
   if (!d || typeof d !== "object" || d.pid !== pr.pid || typeof d.t !== "string" || typeof d.n !== "number") return null;
   if (!G.tok) G.tok = {};
-  if (!G.tok[pr.pid]){ G.tok[pr.pid] = d.t; saveG(); }
+  // a limit on players, so nobody can fill the game with made-up ones; those already playing can always come back
+  if (!isHere(newest[pr.pid]) && !G.scores[pr.pid] && Object.keys(newest).filter(k => isHere(newest[k])).length >= MAX_PLAYERS) return null;
+  if (!G.tok[pr.pid]){
+    if (Object.keys(G.tok).length >= 500) return null;
+    G.tok[pr.pid] = d.t; saveG();
+  }
   if (G.tok[pr.pid] !== d.t) return null;              // someone else trying to use this player's id
   // a replayed older message must not undo a newer one
-  if (newest[pr.pid] && newest[pr.pid].n >= d.n) return newest[pr.pid].live;
-  const live = {name: String(d.name || "Jucător").slice(0,16), g: d.g, r: d.r, v: d.v};
-  newest[pr.pid] = {n: d.n, live};
+  const old = newest[pr.pid];
+  if (old && old.n >= d.n){ if (old.n === d.n) old.at = Math.max(old.at, at); return old.live; }
+  const live = {name: cleanName(d.name), g: d.g, r: d.r, v: d.v};
+  newest[pr.pid] = {n: d.n, at, bye: typeof d.b === "string" ? d.b : "", live};
   return live;
+}
+// Names: no invisible or text-direction characters, which could make one name look like another.
+const cleanName = s => (typeof s === "string" ? s : "").replace(/[\p{Cc}\u00ad\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/gu, "").replace(/\s+/g, " ").trim().slice(0,16) || "Jucător";
+// Players in the game now, from their last valid messages: a fake message on someone's channel can't remove them.
+// If a name is already used, the player who came later gets a number after it.
+function present(only){
+  const out = {}, key = n => n.normalize("NFKC").toLowerCase();
+  const used = new Set(G.manual.map(m => key(m.name)));
+  if (PHONE) used.add(key(P.name));
+  for (const pid in newest){
+    if (only ? !only.has(pid) : !isHere(newest[pid])) continue;
+    const l = newest[pid].live; let name = l.name;
+    for (let i = 2; used.has(key(name)); i++) name = `${l.name.slice(0, 11)} (${i})`;
+    used.add(key(name));
+    out[pid] = Object.assign({}, l, {name});
+  }
+  return out;
 }
 
 function ranking(){
@@ -250,7 +276,7 @@ document.addEventListener("click", e => { const d = $("dd"); if (d && d.open && 
 const siteTxt = () => IN_CLAUDE || !location.host ? "același link" : `<b>${esc(location.host + location.pathname.replace(/\/(index\.html)?$/, ""))}</b>`;
 // ---------- invite: a link (and QR code) that opens the game with the code filled in ----------
 let codeOk = false;   // the code is final only after the check that no other game uses it
-const joinUrl = () => location.origin + location.pathname.replace(/index\.html$/, "") + "#joc=" + G.code;
+const joinUrl = () => location.origin + location.pathname.replace(/index\.html$/, "") + "#joc=" + G.code + (KEYS ? "-" + KEYS.fp : "");
 async function shareLink(){
   const url = joinUrl(), msg = $("shMsg");
   if (navigator.share){
@@ -438,14 +464,19 @@ async function startEngine(){
   $("hConn").textContent = "Telefoanele intră cu codul de sus. Dacă cineva nu reușește, adăugați-l mai jos.";
   let peersSeq = 0;
   hRoom.onPeers(async ch => {
-    const my = ++peersSeq, next = {};
+    if (ch.bye){
+      const p = typeof ch.bye.pid === "string" && PID_RE.test(ch.bye.pid) ? newest[ch.bye.pid] : null;
+      if (p && p.bye && p.bye === ch.bye.b){ p.gone = true; liveUpdated(present()); }
+      return;
+    }
+    const my = ++peersSeq, here = new Set();
     await Promise.all(ch.peers.map(async p => {
       const pr = p.presence || {};
       if (p.sameTab || pr.role !== "player") return;
-      const live = await openGuess(pr);
-      if (live) next[pr.pid] = live;
+      try { if (await openGuess(pr, p.updatedAt)) here.add(pr.pid); } catch(e){}   // one bad message must not stop the others
     }));
-    if (my === peersSeq) liveUpdated(next);
+    // on claude.ai the room itself says who is here
+    if (!IN_CLAUDE) liveUpdated(present()); else if (my === peersSeq) liveUpdated(present(here));
   }, () => { $("hConn").textContent = "Conexiunea cu telefoanele s-a oprit. Puteți continua cu ghiciri introduse manual."; });
   publish();
 }

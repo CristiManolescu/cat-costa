@@ -9,13 +9,14 @@ function asHost(start){
   });
 }
 $("goHost").onclick = () => { VIEW = "#tv"; location.hash = "tv"; asHost(startHost); };
-const linkCode = () => (location.hash.match(/^#joc=([a-z]{4})$/i) || [])[1];   // invite link: #joc=ABCD
+const linkInfo = () => location.hash.match(/^#joc=([a-z]{4})(?:-([\w-]{12}))?$/i);   // invite link: #joc=ABCD-<fingerprint of the host's key>
 $("goPlayer").onclick = () => { VIEW = "#jucator"; location.hash = "jucator"; startPlayer(); };
 $("goPhone").onclick = () => { VIEW = "#telefon"; location.hash = "telefon"; asHost(startPhoneHost); };
 function goHome(){
   try { if (hRoom && hRoom.leave) hRoom.leave().catch(()=>{}); } catch(e){}
-  try { if (typeof pRoom !== "undefined" && pRoom && pRoom.leave) pRoom.leave().catch(()=>{}); } catch(e){}
-  if (location.hash) location.hash = ""; else location.reload();
+  try { leaveRoom(); } catch(e){}
+  // a moment for the goodbye to be sent before the page reloads
+  setTimeout(() => { if (location.hash) location.hash = ""; else location.reload(); }, 150);
 }
 $("hBack").onclick = goHome;
 $("pHome").onclick = goHome;
@@ -35,7 +36,7 @@ function showCheck(){
   }
   setTimeout(fin, 20000);
 }
-if (linkCode()) { VIEW = location.hash; startPlayer(linkCode().toUpperCase()); }
+if (linkInfo()) { VIEW = location.hash; startPlayer(linkInfo()[1].toUpperCase(), linkInfo()[2]); }
 else if (location.hash === "#verifica") asHost(showCheck);
 else if (location.hash === "#tv") { VIEW = "#tv"; asHost(startHost); }
 else if (location.hash === "#jucator") { VIEW = "#jucator"; startPlayer(); }

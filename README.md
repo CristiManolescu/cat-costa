@@ -9,7 +9,7 @@ Live: https://catcostapretul.ro/
 - **Host on a TV ("Joc cu televizorul"):** open the site on the TV and pick "Joc cu televizorul". A 4-letter code appears.
 - **Phones-only game ("Joc doar pe telefoane"):** one person picks this option, types their name and gets a code. Everyone sees the products, the real price, their points, the round results and the standings on their own phone. The creator plays too and moves the game to the next product.
 - **Players ("Am un cod de joc"):** open the same site on a phone, pick "Am un cod de joc", type a name and the code.
-- **Invite link:** in the lobby, the host can send a link ("Trimite linkul") or show a QR code. Both open the game with the code filled in (`#joc=ABCD`), so players only type their name. Works with and without a TV.
+- **Invite link:** in the lobby, the host can send a link ("Trimite linkul") or show a QR code. Both open the game with the code filled in (`#joc=ABCD-…`; the part after the code is a fingerprint of the host's key), so players only type their name. Works with and without a TV.
 - The host picks the **category**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan; no store labels) or *Fast-food* (KFC, McDonald's, Taco Bell, Mesopotamia, Noodle Pack; the restaurant name is shown; one or more chains can be selected). A third category, *Imobiliare* (real estate), is in the list but greyed out ("în curând") until it has data; see [TODO.md](TODO.md).
 - For *Supermarket* the host also picks the **mode**: single product (guess one price) or basket (4-5 random products, guess the total). *Fast-food* is single products only.
 - Products shown in earlier games are remembered on the host device (`cc-seen` in localStorage), so new games use products not shown yet first; once all were shown, the ones seen longest ago come back.
@@ -25,6 +25,7 @@ Live: https://catcostapretul.ro/
   - `js/util.js`, `js/net.js`, `js/secure.js`, `js/host.js`, `js/player.js`, `js/main.js`: helpers, connection, fair-play protection, the host (TV or no-TV game), the player phone, startup.
   - `js/stats.js`: statistics, only on the live site: visits (Cloudflare Web Analytics) and the games counter. No cookies; names and game codes are not sent. Visible only in the owner's Cloudflare account: visits under Web Analytics, games in the D1 database `cat-costa-stats` (table `games` by day, view `monthly` for totals).
   - `worker/`: the server code behind the games counter (`/api/game`) and its database tables. It keeps only daily totals.
+  - `js/mqtt.min.js`: MQTT library (MQTT.js 5.10.1, MIT), unchanged from npm.
   - `js/qrcode.js`: QR code library (qrcode-generator 2.0.4 by Kazuhiko Arase, MIT), loaded only by the host.
   - `img/`: product photos (newer products link to photos on the stores' and chains' own sites).
 - Host ↔ phones connection: MQTT over secure WebSocket via free public brokers (shiftr.io on port 443, with HiveMQ and EMQX as fallbacks; no accounts), so it works on any network, including mobile data. On claude.ai the artifact uses the built-in "room" capability instead.
@@ -32,10 +33,13 @@ Live: https://catcostapretul.ro/
 - Fair play (`js/secure.js`):
   - Players' phones never load the catalog. They get only the current product's name, size and photo; the price arrives at the reveal.
   - Guesses are encrypted for the host (ECDH P-256 + AES-GCM), so others on the public brokers can't read them.
-  - A secret token per player stops anyone sending guesses or a name in someone else's place; replayed older messages are ignored.
-  - The host signs every message (ECDSA P-256), and phones trust only the first host they see for a code.
-  - Everything from the network is type-checked before it's shown, and a Content Security Policy plus a pinned hash for the MQTT library limit what scripts can run.
-  - Known limit: the device that hosts the game has every price. In a no-TV game, that device belongs to a player.
+  - A secret token per player, new for every game, stops anyone sending guesses or a name in someone else's place, or removing them from the game; replayed older messages are ignored.
+  - The host signs every message (ECDSA P-256). Phones that joined by link or QR code accept only the host named in the link; with a typed code, they trust the first host they see for that code.
+  - The host accepts at most 50 phones and only prices a phone could really send, ignores malformed messages, and numbers duplicate names.
+  - The host's stored message (it has the players' names) is removed from the brokers when the game closes.
+  - Everything from the network is type-checked before it's shown, and a Content Security Policy that allows no scripts from public CDNs limit what scripts can run.
+  - Known limits: the catalog is a public file (`data/products.js`, also in this repository), so a player who knows where to look can find any price. The device that hosts the game has every price too, and in a no-TV game that device belongs to a player. Fixing this needs prices and scoring on a server.
+  - Known limit: anyone can listen on the public brokers, so a stranger can find a running game's code and join it.
 - Photo check page: open `index.html#verifica`.
 
 ## Data
