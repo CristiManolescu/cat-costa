@@ -393,7 +393,8 @@ async function startEngine(){
   tick = setInterval(() => {
     if (G.ph === "reveal" && G.nextAt){
       const nx = nextLeft();
-      const b = $(PHONE ? "cNext" : "hNext"); if (b) b.textContent = `${nextLabel()} (${nx})`;
+      // TV only: a phone host already sees the countdown at the top of the screen, like every other phone
+      const b = PHONE ? null : $("hNext"); if (b) b.textContent = `${nextLabel()} (${nx})`;
       if (nx !== lastNx){ lastNx = nx; publish(); }   // phones show the same countdown
       if (Date.now() >= G.nextAt) nextRound();
       return;
@@ -493,7 +494,7 @@ function renderCtl(force){
       el.innerHTML = `<button id="cReveal" class="red" style="width:100%;margin-top:12px">${G.mode === "basket" ? "Dezvăluie totalul acum" : "Dezvăluie prețul acum"}</button>`;
       $("cReveal").onclick = reveal;
     } else if (G.ph === "reveal"){
-      el.innerHTML = `<button id="cNext" style="width:100%;margin-top:12px">${nextLabel()} (${nextLeft()})</button>`;
+      el.innerHTML = `<button id="cNext" style="width:100%;margin-top:12px">${nextLabel()}</button>`;
       $("cNext").onclick = nextRound;
     } else if (G.ph === "final"){
       el.innerHTML = `<button id="cAgain" style="width:100%;margin-top:12px">Joc nou, aceiași jucători</button><button id="cLobby" class="ghost" style="width:100%;margin-top:10px">Schimbă setările</button>`;
