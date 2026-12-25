@@ -188,11 +188,9 @@ select,.dd summary{appearance:none;-webkit-appearance:none;padding-right:40px;te
 .howto .share{float:right;width:clamp(180px,20vw,260px);margin:0 0 12px 24px}
 #pCtl .share svg{width:200px;margin:0 auto}
 @media(max-width:900px){.howto .share{float:none;margin:0 auto 16px}}
-/* light/dark button: icon and name on the start page, icon only in the top bars */
-button.themeBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;font-size:15px;min-height:42px;flex:none}
+/* light/dark button: icon only; js/theme.js gives it a tooltip and a name for screen readers */
+button.themeBtn{display:inline-flex;align-items:center;justify-content:center;width:46px;padding:8px;min-height:42px;flex:none}
 .themeBtn svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.bar .themeBtn,.ptop .themeBtn{width:46px;padding:8px}
-.bar .themeBtn span,.ptop .themeBtn span{display:none}
 .ptop .themeBtn{margin-left:auto}
 #home{position:relative}
 @media(min-width:821px){#home{padding-top:72px}}
