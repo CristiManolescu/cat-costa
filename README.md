@@ -12,6 +12,7 @@ Live: https://catcostapretul.ro/
 - **Invite link:** in the lobby, the host can send a link ("Trimite linkul") or show a QR code. Both open the game with the code filled in (`#joc=ABCD`), so players only type their name. Works with and without a TV.
 - The host picks the **category**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan; no store labels) or *Fast-food* (KFC, McDonald's, Taco Bell, Mesopotamia, Noodle Pack; the restaurant name is shown; one or more chains can be selected). A third category, *Imobiliare* (real estate), is in the list but greyed out ("în curând") until it has data; see [TODO.md](TODO.md).
 - For *Supermarket* the host also picks the **mode**: single product (guess one price) or basket (4-5 random products, guess the total). *Fast-food* is single products only.
+- Products shown in earlier games are remembered on the host device (`cc-seen` in localStorage), so new games use products not shown yet first; once all were shown, the ones seen longest ago come back.
 - Everyone sends a price from their phone; the host reveals the real price and awards points.
 
 ## Tech
@@ -36,9 +37,9 @@ Live: https://catcostapretul.ro/
 
 ## Data
 
-160 supermarket products and 231 fast-food products, all with photos.
+320 supermarket products (80 each from Lidl, Kaufland, Carrefour and Auchan) and 231 fast-food products, all with photos.
 
-- Supermarket prices: lidl.ro (20 Dec 2026), carrefour.ro (Dec 2026), and the Wolt catalogs of Kaufland Sfântu Gheorghe and Auchan Brașov Coresi (Dec 2026).
+- Supermarket prices: official sites only (lidl.ro, kaufland.ro, carrefour.ro, auchan.ro, Dec 2026). For products on offer when collected on 25 Dec 2026, the game uses the regular (crossed-out) price. Keep the number of products per store equal.
 - Fast-food prices: official sites only (kfc.ro, taco-bell.ro, mesopotamia.ro, noodlepack.ro, Dec 2026). Never delivery apps.
 - **Exception: McDonald's.** mcdonalds.ro shows no prices, so its 70 prices come from a PriceListo PDF file (pricelisto.com). The game shows pricelisto.com as the source. The PDF is in the repository (`mcdonalds-ro-menu-prices.pdf`) as the source for these prices. Photos are linked from mcdonalds.ro.
 - Chains and items left out for now: see [TODO.md](TODO.md).
@@ -48,3 +49,5 @@ Product photos come from the stores' and chains' websites and are used for a pri
 ## Conventions
 
 The app's UI text is in Romanian. Code, comments, commit messages and docs are in English.
+
+Every change is made on a branch and goes through a pull request to `main`; nothing is pushed directly to `main`, because that publishes the live site.
