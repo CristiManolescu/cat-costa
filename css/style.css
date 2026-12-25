@@ -1,7 +1,11 @@
 /* Design: a supermarket shelf. Aisle grey, white paper, navy ink for text and the shelf edge.
    Label yellow is reserved for prices (the real one, always as a shelf label) and primary buttons. */
-:root{color-scheme:light;--raft:#E8ECF1;--paper:#fff;--ink:#14213D;--mut:#55607A;--line:#C7CFDA;--tag:#FFD400;--tagdk:#F0C400;--red:#D42A25;--ok:#137A47;
+:root{color-scheme:light;--edge:#14213D;--ontag:#14213D;--redtx:#D42A25;--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%2314213D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --raft:#E8ECF1;--paper:#fff;--ink:#14213D;--mut:#55607A;--line:#C7CFDA;--tag:#FFD400;--tagdk:#F0C400;--red:#D42A25;--ok:#137A47;
   --font:"Open Sans",Helvetica,Arial,sans-serif}
+/* dark mode; js/theme.js sets data-theme from the system setting or the button.
+   --edge = navy surfaces with white text, --ontag = text on label yellow (navy in both modes) */
+:root[data-theme="dark"]{color-scheme:dark;--raft:#0E1524;--paper:#1A2438;--ink:#EEF2F8;--mut:#A9B4C9;--line:#3D4B67;--ok:#58D196;--edge:#2A3A5E;--redtx:#FF7A73;--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23EEF2F8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--raft);color:var(--ink);font:400 17px/1.55 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -9,7 +13,7 @@ h1,h2,h3,.big{font-family:var(--font);font-weight:700;line-height:1.02;letter-sp
 h3{font-size:22px;font-weight:700}
 b,strong{font-weight:600}
 button,input,select{font:inherit;font-size:17px}
-button{cursor:pointer;border:0;border-radius:12px;padding:12px 22px;min-height:50px;background:var(--tag);color:var(--ink);font-weight:600;transition:background-color .15s}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 22px;min-height:50px;background:var(--tag);color:var(--ontag);font-weight:600;transition:background-color .15s}
 button:hover{background:var(--tagdk)}
 button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 button.ghost:hover{border-color:var(--ink);background:transparent}
@@ -38,16 +42,16 @@ label{display:block;font-weight:700;color:var(--ink);margin:16px 0 6px;font-size
 .roles{display:grid;gap:10px;margin-top:30px;max-width:520px}
 .roles button{display:grid;gap:2px;text-align:left;padding:16px 20px;border-radius:14px}
 .roles button b{font-family:var(--font);font-size:22px;font-weight:700;line-height:1.15}
-.roles button span{font-weight:400;font-size:16px;color:var(--ink)}
+.roles button span{font-weight:400;font-size:16px}
 .roles button.ghost{background:var(--paper);border-color:var(--paper)}
 .roles button.ghost:hover{border-color:var(--ink)}
 .roles button.ghost span{color:var(--mut)}
 /* the shelf: product on white, navy shelf edge, yellow label clipped onto it */
 .shelf{margin:0;display:flex;flex-direction:column;align-items:center}
 .shelf img{width:100%;aspect-ratio:1.25;object-fit:contain;display:block;background:var(--paper);border-radius:24px 24px 0 0;padding:32px 32px 24px}
-.rail{align-self:stretch;height:26px;background:var(--ink);border-radius:0 0 4px 4px}
-.label{background:var(--tag);color:var(--ink);border-radius:4px;padding:12px 18px 14px;margin-top:-13px;min-width:62%;box-shadow:0 6px 14px rgba(20,33,61,.18);transform-origin:50% 0}
-.label .lname{font-weight:700;font-size:15px;line-height:1.25;border-bottom:1.5px solid var(--ink);padding-bottom:6px;margin-bottom:8px}
+.rail{align-self:stretch;height:26px;background:var(--edge);border-radius:0 0 4px 4px}
+.label{background:var(--tag);color:var(--ontag);border-radius:4px;padding:12px 18px 14px;margin-top:-13px;min-width:62%;box-shadow:0 6px 14px rgba(20,33,61,.18);transform-origin:50% 0}
+.label .lname{font-weight:700;font-size:15px;line-height:1.25;border-bottom:1.5px solid var(--ontag);padding-bottom:6px;margin-bottom:8px}
 .label .pr{font-size:clamp(72px,8vw,104px)}
 .label .unit{font-size:13px;margin-top:6px}
 .shelfwrap{padding-bottom:40px}
@@ -67,16 +71,16 @@ label{display:block;font-weight:700;color:var(--ink);margin:16px 0 6px;font-size
 .ptab li b{color:var(--ok)}
 .ptab span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pCtl .setup{grid-template-columns:1fr;margin:12px 0}
-.pcode{display:inline-block;font-family:var(--font);font-weight:700;font-size:48px;line-height:1;letter-spacing:.14em;background:var(--tag);color:var(--ink);border-radius:4px;padding:10px 10px 10px 18px;margin:8px 0}
+.pcode{display:inline-block;font-family:var(--font);font-weight:700;font-size:48px;line-height:1;letter-spacing:.14em;background:var(--tag);color:var(--ontag);border-radius:4px;padding:10px 10px 10px 18px;margin:8px 0}
 .ptop{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 #host{min-height:100vh;display:flex;flex-direction:column}
 /* the top bar is the shelf edge: navy, with the game code as a yellow label */
-.bar{display:flex;align-items:center;gap:16px;padding:12px clamp(16px,3vw,36px);background:var(--ink);color:#fff;flex-wrap:wrap}
+.bar{display:flex;align-items:center;gap:16px;padding:12px clamp(16px,3vw,36px);background:var(--edge);color:#fff;flex-wrap:wrap}
 .bar button.ghost{color:#fff;border-color:rgba(255,255,255,.35)}
 .bar button.ghost:hover{border-color:#fff}
 .code{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:17px}
 .code .mut{color:#C5CCDB}
-.code b{font-family:var(--font);font-weight:700;font-size:38px;line-height:1;letter-spacing:.14em;background:var(--tag);color:var(--ink);padding:8px 8px 8px 16px;border-radius:4px}
+.code b{font-family:var(--font);font-weight:700;font-size:38px;line-height:1;letter-spacing:.14em;background:var(--tag);color:var(--ontag);padding:8px 8px 8px 16px;border-radius:4px}
 .stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:clamp(16px,3vw,36px);padding:clamp(16px,3vw,36px)}
 .side{background:var(--paper);border-radius:20px;padding:20px;align-self:start}
 .side h3{margin-bottom:12px}
@@ -94,7 +98,7 @@ label{display:block;font-weight:700;color:var(--ink);margin:16px 0 6px;font-size
 .dd summary{list-style:none;cursor:pointer;background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:12px 38px 12px 14px;min-height:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
 .dd summary::-webkit-details-marker{display:none}
 /* one arrow for every dropdown, as far from the right edge as the text is from the left */
-select,.dd summary{appearance:none;-webkit-appearance:none;padding-right:40px;text-overflow:ellipsis;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%2314213D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center/12px 8px}
+select,.dd summary{appearance:none;-webkit-appearance:none;padding-right:40px;text-overflow:ellipsis;background:var(--paper) var(--arrow) no-repeat right 14px center/12px 8px}
 .dd[open] summary{border-color:var(--ink)}
 .ddlist{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);min-width:220px;background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:6px;box-shadow:0 14px 30px rgba(20,33,61,.18)}
 .ddi{display:flex;align-items:center;gap:12px;margin:0;padding:12px;border-radius:6px;color:var(--ink);font-weight:400;cursor:pointer}
@@ -107,26 +111,26 @@ select,.dd summary{appearance:none;-webkit-appearance:none;padding-right:40px;te
 .howto li::marker{font-family:var(--font);font-weight:700}
 .prod{background:var(--paper);border-radius:24px;padding:clamp(20px,3vw,44px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:center;min-height:42vh}
 .prod .ph{width:clamp(200px,30vw,400px);aspect-ratio:1;object-fit:contain;display:block;margin:auto}
-.store{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:99px;background:var(--ink);color:#fff}
+.store{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:99px;background:var(--edge);color:#fff}
 .prod h2{font-size:clamp(26px,2.9vw,46px);margin:14px 0 10px;max-width:14em;line-height:1.12}
 .prod .sz{font-size:clamp(20px,2.4vw,30px);color:var(--mut)}
 .rnd{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
 .rnd .lbl{font-family:var(--font);font-weight:700;font-size:24px}
 .timer{font-family:var(--font);font-weight:700;font-size:56px;line-height:1;min-width:2em;text-align:right;font-variant-numeric:tabular-nums}
-.timer.low{color:var(--red)}
+.timer.low{color:var(--redtx)}
 .actions{display:flex;gap:12px;flex-wrap:wrap}
 .actions button{font-size:20px;padding:14px 28px;min-height:58px}
 .reveal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,4vw,56px);align-items:end}
 /* the real price, always as a shelf label; it is the one animated moment */
-.pricetag{background:var(--tag);color:var(--ink);border-radius:4px;padding:16px 22px 18px;box-shadow:0 10px 24px rgba(20,33,61,.2);transform-origin:50% 0;animation:hang .7s cubic-bezier(.3,1.2,.5,1) both}
+.pricetag{background:var(--tag);color:var(--ontag);border-radius:4px;padding:16px 22px 18px;box-shadow:0 10px 24px rgba(20,33,61,.2);transform-origin:50% 0;animation:hang .7s cubic-bezier(.3,1.2,.5,1) both}
 .pricetag .tagimg{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:4px;display:block;margin-bottom:12px}
-.pricetag .what{font-weight:700;font-size:16px;border-bottom:1.5px solid var(--ink);padding-bottom:6px;margin-bottom:10px;max-width:16em}
+.pricetag .what{font-weight:700;font-size:16px;border-bottom:1.5px solid var(--ontag);padding-bottom:6px;margin-bottom:10px;max-width:16em}
 .pricetag .pr{font-size:clamp(76px,9vw,132px)}
 .scale{position:relative;height:150px;margin:54px 12px 0}
 .scale .axis{position:absolute;left:0;right:0;top:92px;height:4px;border-radius:2px;background:var(--ink)}
 .mk{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-weight:700;font-size:15px;white-space:nowrap}
 .mk i{display:block;width:2px;height:40px;margin:4px auto 0;background:var(--mut)}
-.mk.real{top:auto;bottom:0;font-family:var(--font);font-weight:700;font-size:18px;background:var(--tag);padding:2px 8px;border-radius:3px}
+.mk.real{top:auto;bottom:0;font-family:var(--font);font-weight:700;font-size:18px;background:var(--tag);color:var(--ontag);padding:2px 8px;border-radius:3px}
 .mk.real i{display:none}
 .res{display:grid;gap:6px}
 .res .row{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:16px;align-items:center;background:var(--paper);padding:12px 18px;border-radius:12px;font-size:20px}
@@ -134,7 +138,7 @@ select,.dd summary{appearance:none;-webkit-appearance:none;padding-right:40px;te
 .res .row:first-child b{color:var(--ink)}
 .res .pts{color:var(--ok);font-weight:700;font-variant-numeric:tabular-nums}
 .badge{font-size:14px;font-weight:700;background:var(--red);color:#fff;border-radius:99px;padding:2px 10px;margin-left:10px;vertical-align:2px}
-.badge.fast{background:var(--ink);color:#fff}
+.badge.fast{background:var(--edge);color:#fff}
 .team{border-left:4px solid var(--ink);padding:4px 0 4px 16px;font-size:19px}
 .src{font-size:15px;color:var(--mut)}
 .basket{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
@@ -148,7 +152,7 @@ select,.dd summary{appearance:none;-webkit-appearance:none;padding-right:40px;te
 .bprices b{font-variant-numeric:tabular-nums}
 .final h2{font-size:clamp(44px,7vw,96px);}
 .podium{display:grid;gap:8px}
-.podium .row:first-child{background:var(--tag);font-size:24px}
+.podium .row:first-child{--ink:#14213D;--mut:#55607A;--ok:#137A47;color:var(--ink);background:var(--tag);font-size:24px}
 @media(max-width:900px){.stage{grid-template-columns:1fr}.setup{grid-template-columns:1fr}.reveal{grid-template-columns:1fr}.reveal .pricetag{justify-self:start}.prod{grid-template-columns:1fr;text-align:center}.prod h2{margin-inline:auto}}
 #player{min-height:100vh;padding:20px 18px 40px;max-width:520px;margin:0 auto}
 .pcard{background:var(--paper);border-radius:20px;padding:22px}
@@ -184,3 +188,19 @@ select,.dd summary{appearance:none;-webkit-appearance:none;padding-right:40px;te
 .howto .share{float:right;width:clamp(180px,20vw,260px);margin:0 0 12px 24px}
 #pCtl .share svg{width:200px;margin:0 auto}
 @media(max-width:900px){.howto .share{float:none;margin:0 auto 16px}}
+/* light/dark button: icon and name on the start page, icon only in the top bars */
+button.themeBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;font-size:15px;min-height:42px;flex:none}
+.themeBtn svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar .themeBtn,.ptop .themeBtn{width:46px;padding:8px}
+.bar .themeBtn span,.ptop .themeBtn span{display:none}
+.ptop .themeBtn{margin-left:auto}
+#home{position:relative}
+@media(min-width:821px){#home{padding-top:72px}}
+.themeSwap *{transition:none!important}
+.htop{position:absolute;top:16px;right:clamp(18px,5vw,64px)}
+@media(max-width:820px){.htop{position:static;align-self:flex-end;margin-bottom:-20px}}
+/* product photos have white backgrounds: in dark mode they sit on a white tile */
+[data-theme="dark"] :is(.shelf img,.prod .ph,.bitem img,.bprices img){background:#fff}
+[data-theme="dark"] .prod .ph{border-radius:18px;padding:18px}
+[data-theme="dark"] .bitem img{border-radius:12px;padding:10px}
+[data-theme="dark"] .bprices img{padding:3px}
