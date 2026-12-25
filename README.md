@@ -21,7 +21,7 @@ Live: https://catcostapretul.ro/
   - `index.html`: the page markup.
   - `css/style.css`: all styles.
   - `data/products.js`: the product catalog with prices. Edit prices here.
-  - `js/theme.js`: light/dark mode. It follows the system setting; the button in the top corner switches between automatic, light and dark, and the choice is saved on the device (`cc-theme`).
+  - `js/theme.js`: light/dark mode. The first visit uses the system setting; once the user presses the light/dark button in the top corner, their choice is saved on the device (`cc-theme`) and used from then on.
   - `js/util.js`, `js/net.js`, `js/secure.js`, `js/host.js`, `js/player.js`, `js/main.js`: helpers, connection, fair-play protection, the host (TV or no-TV game), the player phone, startup.
   - `js/qrcode.js`: QR code library (qrcode-generator 2.0.4 by Kazuhiko Arase, MIT), loaded only by the host.
   - `img/`: product photos (newer products link to photos on the stores' and chains' own sites).
