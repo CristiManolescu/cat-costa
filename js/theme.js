@@ -20,7 +20,7 @@
     // the button shows the mode it switches to
     const to = other();
     for (const b of document.querySelectorAll(".themeBtn")){
-      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[to]}</svg><span>${NAMES[to]}</span>`;
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[to]}</svg>`;
       b.title = `Treci pe modul ${NAMES[to].toLowerCase()}`;
       b.setAttribute("aria-label", b.title);
     }
