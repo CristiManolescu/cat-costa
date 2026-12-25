@@ -1,6 +1,6 @@
 // Player: a phone that joins with a code.
 // ================= PLAYER (phone) =================
-let P = {pid:null, name:"", code:"", tok:"", pin:"", q:0, sent:{}, last:{g:null, r:null, v:null}}, pRoom = null, H = null, hostSeen = false, BOX = null;
+let P = {pid:null, name:"", code:"", tok:"", pin:"", fp:"", bye:"", q:0, sent:{}, last:{g:null, r:null, v:null}}, pRoom = null, H = null, hostSeen = false, BOX = null;
 
 // Send this player's name and guess, encrypted so only the host can read them.
 function pSet(extra){
@@ -11,11 +11,17 @@ function pSet(extra){
 async function pSend(){
   if (!pRoom || !BOX || !H || !H.k) return;   // waits for the host's key
   try {
-    const box = await BOX.seal(H.k, Object.assign({pid:P.pid, t:P.tok, name:P.name, n:Date.now()}, P.last));
+    const box = await BOX.seal(H.k, Object.assign({pid:P.pid, t:P.tok, b:P.bye, name:P.name, n:Date.now()}, P.last));
     await pRoom.presence({role:"player", pid:P.pid, pk:BOX.pk, iv:box.iv, ct:box.ct});
   } catch(e){}
 }
 const savePlayer = () => store.set("cc-player", {pid:P.pid, name:P.name, code:P.code, tok:P.tok, pin:P.pin, pinCode:P.pinCode});
+
+// A new game: a new id and token (the host of an earlier game knows the old ones), and no trusted host yet.
+function newIdentity(){
+  P.pid = "p" + rid(8); P.tok = SEC.token(); P.pin = ""; P.q = 0; H = null; hostSeen = false;
+}
+const leaveRoom = () => { if (pRoom && pRoom.leave) pRoom.leave({pid:P.pid, b:P.bye}).catch(()=>{}); pRoom = null; };
 
 // fromLink: opened from an invite link, so the code is already known and only the name is needed
 function renderJoin(msg, fromLink){
@@ -35,7 +41,8 @@ function renderJoin(msg, fromLink){
     const n = $("pName").value.trim().slice(0,16), c = $("pCode").value.replace(/[^a-z]/gi,"").toUpperCase();
     if (!n){ $("pMsg").textContent = "Scrie-ți numele."; return; }
     if (!/^[A-Z]{4}$/.test(c)){ $("pMsg").textContent = "Codul are 4 litere."; return; }
-    if (c !== P.pinCode){ P.pin = ""; P.pinCode = c; }   // a new game: trust the first host that answers
+    if (c !== P.code) P.fp = "";   // the fingerprint belongs to the link's code
+    if (c !== P.pinCode){ newIdentity(); P.pinCode = c; }
     P.name = n; P.code = c; savePlayer();
     connectPlayer();
   };
@@ -44,14 +51,17 @@ function renderJoin(msg, fromLink){
 async function connectPlayer(){
   $("pBody").innerHTML = `<div class="pcard"><h2>Te conectăm…</h2><p class="mut">Cod ${esc(P.code)}</p></div>`;
   if (!SEC.ok){ renderOffline(); return; }
-  BOX = await SEC.player();
+  // the link names another host than the one trusted before
+  if (P.fp && P.pin && (await SEC.fp(P.pin)) !== P.fp){ newIdentity(); savePlayer(); }
+  BOX = await SEC.player(); P.bye = SEC.token();
   pRoom = await joinRoom(P.code, false);
   if (!pRoom){ renderOffline(); return; }
   pSet({g:null, r:null, v:null});
   pRoom.onPeers(async ch => {
     const hosts = ch.peers.map(p => p.presence || {}).filter(pr => pr.role === "host" && typeof pr.sj === "string" && typeof pr.sig === "string" && typeof pr.spk === "string");
     for (const pr of hosts){
-      // only the host this phone saw first; anyone else posing as the host is ignored
+      // only the host from the invite link, or else the one this phone saw first; anyone else is ignored
+      if (P.fp && (await SEC.fp(pr.spk)) !== P.fp) continue;
       if (P.pin && pr.spk !== P.pin) continue;
       if (!(await SEC.verify(pr.spk, pr.sig, pr.sj))) continue;
       let s; try { s = cleanState(JSON.parse(pr.sj)); } catch(e){ s = null; }
@@ -69,7 +79,7 @@ async function connectPlayer(){
 
 function renderWaitHost(slow){
   $("pBody").innerHTML = `<div class="pcard"><h2>Salut, ${esc(P.name)}!</h2><p class="mut">Aștept gazda cu codul <b>${esc(P.code)}</b>…</p>${slow ? `<p class="small">Verifică codul primit de la gazdă. Dacă e greșit:</p><button class="ghost" id="pBack">Schimbă codul</button>` : ""}</div>`;
-  const b = $("pBack"); if (b) b.onclick = () => { if (pRoom && pRoom.leave) pRoom.leave().catch(()=>{}); pRoom = null; VIEW = "#jucator"; history.replaceState(null, "", VIEW); renderJoin(); };
+  const b = $("pBack"); if (b) b.onclick = () => { leaveRoom(); P.fp = ""; VIEW = "#jucator"; history.replaceState(null, "", VIEW); renderJoin(); };
 }
 
 function renderOffline(){
@@ -174,11 +184,11 @@ function renderPlayer(){
   }
 }
 
-function startPlayer(code){
+function startPlayer(code, fp){
   show("player");
   const saved = store.get("cc-player") || {};
   P.pid = saved.pid || ("p" + rid(8));
-  P.name = saved.name || ""; P.code = code || saved.code || "";
+  P.name = saved.name || ""; P.fp = fp || ""; P.code = code || saved.code || "";
   P.tok = saved.tok || SEC.token(); P.pin = saved.pin || ""; P.pinCode = saved.pinCode || "";
   savePlayer();
   renderJoin("", !!code);
