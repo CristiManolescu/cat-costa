@@ -29,6 +29,6 @@ The category is in the game but greyed out until `IMOB` in `data/products.js` ha
 
 - **Mesopotamia** (42 products) and **Noodle Pack** (24 products) have fewer than 50 items because their menus are smaller.
 - **KFC** has 45 products. Some category pages on kfc.ro list products under the wrong category, so each price was taken from the product's own page.
-- **Auchan** prices come from Auchan Brașov Coresi's catalog on Wolt (auchan.ro blocks automated reading of its product lists). They may be slightly higher than in store. Like Kaufland, this is a supermarket, not fast food.
+- **Kaufland** prices come from the offers page on kaufland.ro, the only place it shows prices, so the choice is limited to what is on that page in a given week.
 - **Carrefour** prices are from carrefour.ro; a few products were on promotion when collected.
 - Photos for the new products are linked from the stores' and chains' own sites. Check that they all load at `index.html#verifica`.

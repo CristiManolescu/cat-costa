@@ -113,6 +113,23 @@ function ranking(){
   return Object.entries(G.scores).map(([pid,v]) => ({pid, name:v.name, score:v.score})).sort((a,b) => b.score - a.score);
 }
 
+// Products shown in earlier games on this device: id -> when. New games use products not shown yet first.
+const seenGet = () => { const s = store.get("cc-seen"); return s && typeof s === "object" && !Array.isArray(s) ? s : {}; };
+function markSeen(keys){
+  const old = seenGet(), s = {}; let t = Date.now();
+  for (const k in old) if (PBY[k] && old[k] > 0) { s[k] = old[k]; t = Math.max(t, old[k] + 1); }
+  for (const k of keys) s[k] = t;
+  store.set("cc-seen", s);
+}
+// The pool in drawing order: unseen products first, then the seen ones, starting with the half shown longest ago
+// (shuffled, so a second pass through the catalog doesn't bring the products back in the same order).
+function drawOrder(pool, need, seen = seenGet()){
+  const fresh = shuffle(pool.filter(k => !seen[k]));
+  const rest = pool.filter(k => seen[k]).sort((a,b) => seen[a] - seen[b]);
+  const cut = Math.max(need - fresh.length, Math.ceil(rest.length/2));
+  return fresh.concat(shuffle(rest.slice(0, cut)), shuffle(rest.slice(cut)));
+}
+
 function startGame(){
   G.n = G.want || G.n;   // rounds chosen in the settings; a small category may have fewer products
   if (G.cat === "imob" && !IMOB.length) G.cat = "super";
@@ -122,17 +139,18 @@ function startGame(){
   const pool = (G.cat === "fast" ? fast : G.cat === "imob" ? IMOB : PRODUCTS).map(p => p.i);
   if (G.mode === "basket"){
     // baskets of 4-5 different products; products don't repeat until all were used
-    let bag = shuffle(pool); G.deck = [];
-    for (let r = 0; r < G.n; r++){
-      const size = 4 + Math.floor(Math.random()*2), b = [];
+    const sizes = Array.from({length:G.n}, () => 4 + Math.floor(Math.random()*2));
+    let bag = drawOrder(pool, sizes.reduce((a,b) => a + b, 0)); G.deck = [];
+    for (const size of sizes){
+      const b = [];
       while (b.length < size){
         if (!bag.length) bag = shuffle(pool);
-        const k = bag.pop(); if (!b.includes(k)) b.push(k);
+        const k = bag.shift(); if (!b.includes(k)) b.push(k);
       }
       G.deck.push(b);
     }
   } else {
-    G.deck = shuffle(pool).slice(0, Math.min(G.n, pool.length)).map(k => [k]);
+    G.deck = drawOrder(pool, G.n).slice(0, G.n).map(k => [k]);
   }
   G.n = G.deck.length;
   G.scores = {}; G.team = 0; G.teamN = 0;
@@ -142,7 +160,8 @@ function startGame(){
 }
 function nextRound(){
   if (G.r >= G.n){ G.ph = "final"; renderHost(); publish(); return; }
-  G.r++; G.ph = "guess"; G.guesses = {}; G.gtime = {}; G.res = null; G.nextAt = 0;
+  G.r++; markSeen(G.deck[G.r-1]);
+  G.ph = "guess"; G.guesses = {}; G.gtime = {}; G.res = null; G.nextAt = 0;
   G.end = G.timer ? Date.now() + G.timer*1000 : 0;
   lastLeft = -1;
   renderHost(); publish();
