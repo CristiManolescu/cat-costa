@@ -28,7 +28,7 @@ Live: https://catcostapretul.ro/
   - `js/qrcode.js`: QR code library (qrcode-generator 2.0.4 by Kazuhiko Arase, MIT), loaded only by the host.
   - `img/`: product photos (newer products link to photos on the stores' and chains' own sites).
 - Host ↔ phones connection: MQTT over secure WebSocket via free public brokers (shiftr.io on port 443, with HiveMQ and EMQX as fallbacks; no accounts), so it works on any network, including mobile data. On claude.ai the artifact uses the built-in "room" capability instead.
-- Works on any static host. The live site is on Cloudflare, which publishes every push to `main` using `wrangler.jsonc`; `.assetsignore` lists the files it leaves out.
+- Works on any static host. The live site is on Cloudflare, which publishes every push to `main` using `wrangler.jsonc`; `.assetsignore` lists the files it leaves out. `_headers` sets the security headers; among others, other sites can't show the game inside their pages.
 - Fair play (`js/secure.js`):
   - Players' phones never load the catalog. They get only the current product's name, size and photo; the price arrives at the reveal.
   - Guesses are encrypted for the host (ECDH P-256 + AES-GCM), so others on the public brokers can't read them.

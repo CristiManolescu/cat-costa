@@ -1,0 +1,8 @@
+# Security headers Cloudflare adds to every file of the site. The rest of the Content Security Policy is in index.html
+# (frame-ancestors works only as a header).
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
