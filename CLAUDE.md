@@ -9,6 +9,16 @@ See [README.md](README.md) for how the game works and [TODO.md](TODO.md) for wha
 - Say in the PR what changed and how it was tested.
 - Don't merge the PR unless the owner asks for it.
 
+## Commit names
+
+Start every commit message and PR title with its type (a squash merge can use the PR title as the commit name):
+
+- `feat:` something new for the players, including new products
+- `fix:` something that didn't work or look right
+- `chore:` everything else: docs, code cleanup, deployment
+
+Example: `fix: show the next-product countdown once on the host's phone`
+
 ## Product data (`data/products.js`)
 
 - Take prices only from the stores' and chains' official sites, never from delivery apps. The one exception is McDonald's (see the README).
