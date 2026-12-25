@@ -1,0 +1,14 @@
+// How Cloudflare publishes the site. The files to leave out are in .assetsignore.
+{
+  "name": "cat-costa",
+  "compatibility_date": "2026-12-15",
+  "main": "worker/index.js",
+  "assets": { "directory": "." },
+  "workers_dev": true,
+  "preview_urls": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "cat-costa-stats", "database_id": "e98c380d-5376-41e2-8ebd-fd28251d53c8" }],
+  // games counter: at most 10 requests a minute from one address
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "2601", "simple": { "limit": 10, "period": 60 } }],
+  // log errors only, not each request, so visitors' details aren't kept in the logs
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}
