@@ -234,6 +234,9 @@ button.themeBtn{display:inline-flex;align-items:center;justify-content:center;wi
 .gthumbs button[aria-current]{outline:3px solid var(--ink)}
 .gthumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .gnone{color:#fff;text-align:center;padding:60px 20px;margin:0}
+/* the viewer is navy with white buttons in both modes */
+[data-theme="dark"] :is(.gview,#viewer){--ink:#14213D;--raft:#E8ECF1}
+[data-theme="dark"] .exb{color:var(--redtx)}
 /* photos over the whole screen */
 #viewer{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0B1226}
 #viewer::backdrop{background:#0B1226}

@@ -59,7 +59,7 @@ function collect(){
   if (G.ph !== "guess") return;
   for (const pid in live){
     const p = live[pid];
-    if (p.g === G.id && p.r === G.r && typeof p.v === "number" && p.v >= 0.01 && p.v < 100000){   // same limits as parseLei
+    if (p.g === G.id && p.r === G.r && typeof p.v === "number" && p.v >= 0.01 && p.v < (cy() === "eur" ? 1e8 : 100000)){   // same limits as parseEur and parseLei
       const v = Math.round(p.v*100)/100;
       if (!G.gtime) G.gtime = {};
       if (G.guesses[pid] !== v) G.gtime[pid] = Date.now();   // time of the last price change
