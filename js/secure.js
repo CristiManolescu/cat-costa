@@ -80,12 +80,18 @@ const SEC = (() => {
 const numOr = (x, d) => (typeof x === "number" && isFinite(x)) ? x : d;
 const strOf = (x, n) => typeof x === "string" ? x.slice(0, n) : "";
 const listOf = (x, n) => Array.isArray(x) ? x.slice(0, n) : [];
-const safePic = u => (typeof u === "string" && /^(img\/[\w.-]+|https:\/\/[^\s"'<>]+)$/.test(u)) ? u : "";
+const safePic = u => (typeof u === "string" && /^(img\/(homes\/)?[\w.-]+|https:\/\/[^\s"'<>]+)$/.test(u)) ? u : "";
 function cleanState(s){
   if (!s || typeof s !== "object" || !["lobby", "guess", "reveal", "final"].includes(s.ph)) return null;
   const o = {id: strOf(s.id, 12), ph: s.ph, r: numOr(s.r, 0), n: numOr(s.n, 0), q: numOr(s.q, 0), k: strOf(s.k, 200),
     nt: s.nt ? 1 : 0, left: numOr(s.left, -1), tp: numOr(s.tp, 0)};
   o.b = listOf(s.b, 8).map(x => Array.isArray(x) ? [strOf(x[0], 60), strOf(x[1], 60), strOf(x[2], 80), strOf(x[3], 30), safePic(x[4])] : ["", "", "", "", ""]);
+  if (s.u === "eur") o.u = "eur";
+  if (s.h && typeof s.h === "object"){   // a property: photos and details while guessing, the source after
+    o.h = {ex: s.h.ex ? 1 : 0, d: strOf(s.h.d, 1500), pics: listOf(s.h.pics, 20).map(safePic).filter(Boolean),
+      facts: listOf(s.h.facts, 20).filter(Array.isArray).map(f => [strOf(f[0], 40), strOf(f[1], 80)]),
+      ppm: numOr(s.h.ppm, 0), src: strOf(s.h.src, 120), url: /^https:\/\/[^\s"'<>]+$/.test(strOf(s.h.url, 400)) ? s.h.url : ""};
+  }
   if (s.ph === "reveal"){
     o.nx = numOr(s.nx, -1);
     o.price = numOr(s.price, 0);

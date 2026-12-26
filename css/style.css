@@ -205,3 +205,89 @@ button.themeBtn{display:inline-flex;align-items:center;justify-content:center;wi
 [data-theme="dark"] .prod .ph{border-radius:18px;padding:18px}
 [data-theme="dark"] .bitem img{border-radius:12px;padding:10px}
 [data-theme="dark"] .bprices img{padding:3px}
+.recap div{line-height:1.3}
+.recap small{display:block;font-size:15px;color:var(--mut)}
+.recap b{color:var(--ok)}
+/* properties: photo viewer and property card */
+.home{container-type:inline-size;display:grid;gap:18px}
+.home.tv{background:var(--paper);border-radius:24px;padding:clamp(16px,2vw,28px);grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(16px,2vw,32px);align-items:start}
+.gal{display:grid;gap:10px;min-width:0}
+.gview{position:relative;border-radius:16px;overflow:hidden;background:var(--ink)}
+/* the whole photo is always visible, upright or wide, on navy */
+.gtrack{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:3/2;max-height:48vh;width:100%}
+.gtrack::-webkit-scrollbar{display:none}
+.gslide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0;border-radius:0;min-height:0;background:transparent;cursor:zoom-in}
+.gslide:hover{background:transparent}
+.gslide:focus-visible{outline-color:#fff;outline-offset:-6px}
+.gslide img{width:100%;height:100%;object-fit:contain;display:block}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:rgba(255,255,255,.92)}
+.gnav:hover,.gplay:hover{background:#fff}
+.gnav::after{content:"";position:absolute;top:50%;left:50%;width:11px;height:11px;border:solid var(--ink);border-width:3px 3px 0 0}
+.gprev{left:12px}.gprev::after{transform:translate(-30%,-50%) rotate(-135deg)}
+.gnext{right:12px}.gnext::after{transform:translate(-70%,-50%) rotate(45deg)}
+.gcount{position:absolute;right:12px;bottom:12px;background:rgba(20,33,61,.82);color:#fff;font-weight:600;font-size:15px;line-height:1;padding:8px 12px;border-radius:99px;font-variant-numeric:tabular-nums;pointer-events:none}
+.gplay{position:absolute;left:12px;bottom:12px;min-height:0;padding:8px 14px;font-size:15px;line-height:1;border-radius:99px;background:rgba(255,255,255,.92)}
+.gal.one .gnav,.gal.one .gplay,.gal.one .gcount,.gal.one .gthumbs,.gcount:empty{display:none}
+.gthumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;position:relative;padding:3px}
+.gthumbs button{flex:0 0 auto;width:92px;height:62px;min-height:0;padding:0;border-radius:8px;overflow:hidden;background:var(--raft);opacity:.62;transition:opacity .15s}
+.gthumbs button:hover,.gthumbs button[aria-current]{opacity:1}
+.gthumbs button[aria-current]{outline:3px solid var(--ink)}
+.gthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.gnone{color:#fff;text-align:center;padding:60px 20px;margin:0}
+/* the viewer is navy with white buttons in both modes */
+[data-theme="dark"] :is(.gview,#viewer){--ink:#14213D;--raft:#E8ECF1}
+[data-theme="dark"] .exb{color:var(--redtx)}
+/* photos over the whole screen */
+#viewer{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0B1226}
+#viewer::backdrop{background:#0B1226}
+#viewer .gal,#viewer .gview{height:100%;border-radius:0;background:transparent}
+#viewer .gtrack{height:100%;max-height:none;aspect-ratio:auto}
+#viewer .gslide{cursor:default}
+.gclose{position:absolute;top:14px;right:14px;background:#fff;min-height:44px;padding:8px 18px}
+.gclose:hover{background:var(--raft)}
+.home h2{font-size:clamp(26px,2.5vw,44px);line-height:1.05;margin:0}
+.home .hplace{margin:6px 0 0;font-size:clamp(18px,1.4vw,24px);color:var(--mut)}
+.exb{display:inline-block;margin-bottom:10px;padding:4px 12px;border-radius:99px;border:2px solid var(--red);color:#B8211D;font-weight:600;font-size:15px;line-height:1.3}
+.home dl{margin:0}.home dd{margin:0}
+.hbig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:18px!important;padding:16px 0;border-block:2px solid var(--ink)}
+.hbig dt{font-size:15px;color:var(--mut);line-height:1.2}
+.hbig dd{font-family:var(--font);font-weight:700;font-size:clamp(24px,2vw,34px);line-height:1.1;margin-top:3px}
+.hrest{margin-top:8px!important}
+.hrest div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.35}
+.hrest div:last-child{border-bottom:0}
+.hrest dt{color:var(--mut)}
+.hrest dd{font-weight:600}
+.hdesc h3{font-size:20px;margin:0 0 6px}
+.hdesc p{margin:0;max-width:72ch}
+.hdesc .clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.hdesc .more{background:none;padding:6px 0;min-height:44px;font-size:16px;text-decoration:underline;text-underline-offset:3px}
+.hdesc .more:hover{background:none;text-decoration-thickness:2px}
+.home.tv .hdesc{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+.home.tv .hdesc p{font-size:18px;max-width:110ch}
+/* on the TV the smaller details sit in two columns, so everything fits on one screen */
+.home.tv .hrest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.home.tv .hrest div{display:block;border-bottom:0;padding:6px 0}
+.home.tv .hrest dt{font-size:15px;line-height:1.2}
+.rnd .red{margin-left:auto}
+.home.tv .hdesc .clamp{-webkit-line-clamp:3}
+.hnote{margin:0}
+/* on the phone the price field stays in reach while you look through the details */
+.phome .home{margin:10px 0 14px}
+.pbar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:30px;margin-bottom:8px;font-size:16px;line-height:1.3}
+.pbar .ptimer{float:none;margin-left:auto;white-space:nowrap}
+#pEcho.ok{color:var(--ok);font-weight:600}
+/* after the reveal: the first photo of the property, filling its frame */
+.pricetag .tagimg.cover{width:0;min-width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.pprod.cover .ph{object-fit:cover;width:136px;height:102px;border:0}
+.phome .gview{margin-inline:-22px;border-radius:0}
+.phome .gtrack{max-height:60vh}
+.phome #pGF{position:sticky;bottom:0;background:var(--paper);margin-inline:-22px;padding:12px 22px;border-top:2px solid var(--line);z-index:2}
+.phome #pGF button{margin-top:10px!important}
+.phome .guessbox input{min-height:60px;font-size:34px}
+.guessbox select{width:auto;flex:none;min-height:72px;font-weight:700;font-size:22px}
+.pr.eur{letter-spacing:-.03em}.pr.eur small{font-size:.5em;margin:0 0 .02em .14em}
+.pricetag .pr.eur{font-size:clamp(56px,6.4vw,104px)}
+.preal .pr.eur{font-size:56px}
+.ppm{margin-top:10px;font-weight:600;font-size:16px}
+.src a{color:var(--ink);font-weight:600}
+@media(max-width:900px){.home.tv{grid-template-columns:1fr}}
