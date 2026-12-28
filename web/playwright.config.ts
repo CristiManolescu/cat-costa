@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-// Needs the game running: `docker compose up`, or `pnpm api` and `pnpm dev`.
+// Needs the game running: `pnpm dev`, or `docker compose up`.
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,

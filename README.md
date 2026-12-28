@@ -29,9 +29,10 @@ You need [Docker](https://docs.docker.com/get-docker/). For the site outside Doc
 
 ```sh
 pnpm install
-pnpm api     # the server, in one terminal
-pnpm dev     # the site, in another one: http://localhost:5173
+pnpm dev     # both, in one terminal: http://localhost:5173
 ```
+
+Ctrl+C stops both. To run them in separate terminals: `pnpm dev:api` and `pnpm dev:web`.
 
 Both rebuild when you change a file. No Cloudflare account is needed: games and statistics stay on your computer (`docker compose down -v` deletes them).
 

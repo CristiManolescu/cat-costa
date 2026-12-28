@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 
 // older TV browsers: Chromium 80 and newer
 const TARGET = "es2020";
-// the server: from `pnpm api`, or the other container in Docker
+// the server: from `pnpm dev:api`, or the other container in Docker
 const API = process.env.API_URL ?? "http://localhost:8787";
 
 /**

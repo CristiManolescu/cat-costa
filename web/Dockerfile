@@ -7,4 +7,4 @@ COPY web/package.json web/
 RUN pnpm install --frozen-lockfile --filter web
 COPY web web
 EXPOSE 5173
-CMD ["pnpm", "dev"]
+CMD ["pnpm", "dev:web"]

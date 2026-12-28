@@ -1,6 +1,6 @@
 # Local development only.
 #   docker compose up --watch   the whole game at http://localhost:5173
-#   pnpm api                    only the server; run the site with `pnpm dev`
+#   pnpm dev                    only the server here; the site runs next to it, outside Docker
 services:
   api:
     build:
