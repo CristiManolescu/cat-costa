@@ -2,7 +2,7 @@
 // It keeps daily totals of games in the D1 database cat-costa-stats (tables in schema.sql):
 // no names, game codes, IP addresses or anything else about a person or a single game.
 const reply = status => new Response(null, {status, headers: {"cache-control": "no-store"}});
-const CATS = ["super", "fast", "imob"], MODES = ["single", "basket"];
+const CATS = ["super", "fast", "home"], MODES = ["single", "basket"];
 
 export default {
   async fetch(request, env){
