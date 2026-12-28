@@ -310,7 +310,7 @@ function renderShare(){
 function setupHTML(){
   return `
       <div class="setup">
-        <div><label for="sC">Categorie</label><select id="sC">${[["super","Supermarket"],["fast","Fast-food"],["home","Imobiliare"]].map(([v,t])=>`<option ${v===G.cat?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
+        <div><label for="sC">Categorie${G.cat === "home" ? '<span class="badge wip">În lucru</span>' : ""}</label><select id="sC">${[["super","Supermarket"],["fast","Fast-food"],["home","Imobiliare (în lucru)"]].map(([v,t])=>`<option ${v===G.cat?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
         ${G.cat === "fast" ? `<div><label id="ddLbl">Restaurante</label><details class="dd" id="dd"><summary aria-labelledby="ddLbl"><span id="ddTxt">${esc(chainsTxt())}</span></summary><div class="ddlist">${[["all","Toate lanțurile"]].concat(CHAINS.map(c=>[c,c])).map(([v,t]) => `<label class="ddi"><input type="checkbox" data-ch="${esc(v)}">${esc(t)}</label>`).join("")}</div></details></div>` : ""}
         ${G.cat !== "super" ? "" : `<div><label for="sM">Mod de joc</label><select id="sM">${[["single","Produs individual"],["basket","Coș de 4–5 produse (ghicești totalul)"]].map(([v,t])=>`<option ${v===G.mode?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>`}
         <div><label for="sN">${SOLO ? "Întrebări" : "Runde"}</label><select id="sN">${(SOLO ? [5,10] : [5,10,15,20,30]).map(v=>`<option ${v===(G.want||G.n)?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
