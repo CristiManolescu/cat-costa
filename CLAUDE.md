@@ -1,4 +1,4 @@
-# Cât costă?
+# Cât costă prețul?
 
 See [README.md](README.md) for how the game works and [TODO.md](TODO.md) for what was left out.
 

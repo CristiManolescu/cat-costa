@@ -1,4 +1,4 @@
-# Cât costă? 🛒
+# Cât costă prețul? 🛒
 
 A party game in Romanian: guess the real prices (in RON) of products from Romanian supermarkets and fast-food chains.
 

@@ -73,6 +73,7 @@ label{display:block;font-weight:700;color:var(--ink);margin:16px 0 6px;font-size
 #pCtl .setup{grid-template-columns:1fr;margin:12px 0}
 .pcode{display:inline-block;font-family:var(--font);font-weight:700;font-size:48px;line-height:1;letter-spacing:.14em;background:var(--tag);color:var(--ontag);border-radius:4px;padding:10px 10px 10px 18px;margin:8px 0}
 .ptop{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.ptop .logo{font-size:clamp(17px,5vw,26px)}
 #host{min-height:100vh;display:flex;flex-direction:column}
 /* the top bar is the shelf edge: navy, with the game code as a yellow label */
 .bar{display:flex;align-items:center;gap:16px;padding:12px clamp(16px,3vw,36px);background:var(--edge);color:#fff;flex-wrap:wrap}
