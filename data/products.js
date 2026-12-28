@@ -576,7 +576,7 @@ const FAST = [
 ];
 
 // ---------- catalog helpers ----------
-const ALL = PRODUCTS.concat(FAST, HOMES_ON);   // HOMES_ON: data/homes.js
+const ALL = PRODUCTS.concat(FAST, HOMES_ON, RENT_ON);   // the last two: data/homes.js
 const PBY = Object.fromEntries(ALL.map(p => [p.i, p]));
 const PIC = k => { const x = PBY[k]; return x && x.u ? x.u : "img/" + k + ".jpg"; };
 const LAB = x => x && x.ff ? `<span class="store">${esc(x.st)}</span>` : "";

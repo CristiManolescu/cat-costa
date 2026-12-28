@@ -86,7 +86,7 @@ function cleanState(s){
   const o = {id: strOf(s.id, 12), ph: s.ph, r: numOr(s.r, 0), n: numOr(s.n, 0), q: numOr(s.q, 0), k: strOf(s.k, 200),
     nt: s.nt ? 1 : 0, left: numOr(s.left, -1), tp: numOr(s.tp, 0)};
   o.b = listOf(s.b, 8).map(x => Array.isArray(x) ? [strOf(x[0], 60), strOf(x[1], 60), strOf(x[2], 80), strOf(x[3], 30), safePic(x[4])] : ["", "", "", "", ""]);
-  if (s.u === "eur") o.u = "eur";
+  if (isEur(s.u)) o.u = s.u;
   if (s.h && typeof s.h === "object"){   // a property: photos and details while guessing, the source after
     o.h = {ex: s.h.ex ? 1 : 0, d: strOf(s.h.d, 1500), pics: listOf(s.h.pics, 20).map(safePic).filter(Boolean),
       facts: listOf(s.h.facts, 20).filter(Array.isArray).map(f => [strOf(f[0], 40), strOf(f[1], 80)]),

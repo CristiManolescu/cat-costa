@@ -34,10 +34,12 @@ async function keepAwake(){
 }
 document.addEventListener("visibilitychange", keepAwake);
 // properties are guessed in euros, everything else in lei
-const cy = () => G.cat === "home" ? "eur" : "lei";
+// (a rent: in euros a month). Older saved games have no G.deal: they are for sale.
+const renting = () => G.cat === "home" && G.deal === "rent" && RENT_ON.length > 0;
+const cy = () => renting() ? "rent" : G.cat === "home" ? "eur" : "lei";
 
 function newGame(code){
-  return {v:2, id: rid(6), code: code || rid(4), ph:"lobby", cat:"super", mode:"single", r:0, n:10, want:10, timer:30, st:"all", deck:[], end:0,
+  return {v:2, id: rid(6), code: code || rid(4), ph:"lobby", cat:"super", mode:"single", deal:"buy", r:0, n:10, want:10, timer:30, st:"all", deck:[], end:0,
     scores:{}, manual:[], guesses:{}, gtime:{}, res:null, team:0, teamN:0};
 }
 // a round = list of products; single mode has one product, basket mode 4-5. Round price = the sum.
@@ -59,7 +61,7 @@ function collect(){
   if (G.ph !== "guess") return;
   for (const pid in live){
     const p = live[pid];
-    if (p.g === G.id && p.r === G.r && typeof p.v === "number" && p.v >= 0.01 && p.v < (cy() === "eur" ? 1e8 : 100000)){   // same limits as parseEur and parseLei
+    if (p.g === G.id && p.r === G.r && typeof p.v === "number" && p.v >= 0.01 && p.v < (isEur(cy()) ? 1e8 : 100000)){   // same limits as parseEur and parseLei
       const v = Math.round(p.v*100)/100;
       if (!G.gtime) G.gtime = {};
       if (G.guesses[pid] !== v) G.gtime[pid] = Date.now();   // time of the last price change
@@ -71,7 +73,7 @@ function collect(){
 function hostState(){
   const s = {id:G.id, ph:G.ph, r:G.r, n:G.n};
   if (G.ph === "guess" || G.ph === "reveal"){ const c = cur(); s.b = c.items.map(x => [x.i, x.n.slice(0,60), x.s, x.ff ? x.st : "", PIC(x.i)]); }
-  if (cy() === "eur") s.u = "eur";
+  if (isEur(cy())) s.u = cy();
   if (cur().home){ if (G.ph === "guess") s.h = homeState(cur().items[0]); if (G.ph === "reveal") s.h = homeReveal(cur().items[0]); }
   if (G.ph === "guess") s.left = G.timer ? Math.max(0, Math.ceil((G.end - Date.now())/1000)) : -1;
   if (G.ph === "reveal"){ s.nx = G.nextAt ? nextLeft() : -1; s.price = cur().p; s.bp = cur().items.map(x => x.p); s.res = G.res.rows.map(x => [x.pid, x.name.slice(0,16), x.g, x.pts, x.fast || 0]); s.team = G.res.team; }
@@ -170,7 +172,7 @@ function startGame(){
   if (G.cat !== "super") G.mode = "single";
   const ch = chainsSel();
   let fast = FAST.filter(p => !ch.length || ch.includes(p.st)); if (!fast.length) fast = FAST;
-  const pool = (G.cat === "home" ? HOMES_ON : G.cat === "fast" ? fast : PRODUCTS).map(p => p.i);
+  const pool = (G.cat === "home" ? (renting() ? RENT_ON : HOMES_ON) : G.cat === "fast" ? fast : PRODUCTS).map(p => p.i);
   if (G.mode === "basket"){
     // baskets of 4-5 different products; products don't repeat until all were used
     const sizes = Array.from({length:G.n}, () => 4 + Math.floor(Math.random()*2));
@@ -259,7 +261,7 @@ function renderPlayersSide(){
     let st = p.live ? "pe telefon" : "fără telefon";
     let cls = "";
     if (G.ph === "guess"){
-      if (!p.live) return `<li>${esc(p.name)} <input id="mg-${esc(p.pid)}" inputmode="decimal" placeholder="${cy() === "eur" ? "€" : "lei"}" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
+      if (!p.live) return `<li>${esc(p.name)} <input id="mg-${esc(p.pid)}" inputmode="decimal" placeholder="${isEur(cy()) ? "€" : "lei"}" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
       if (p.pid in G.guesses){ st = "a introdus răspunsul"; cls = " done"; } else st = "se gândește…";
     }
     return `<li><span>${esc(p.name)}</span><span class="st${cls}">${st}</span></li>`;
@@ -312,6 +314,7 @@ function setupHTML(){
       <div class="setup">
         <div><label for="sC">Categorie${G.cat === "home" ? '<span class="badge wip">În lucru</span>' : ""}</label><select id="sC">${[["super","Supermarket"],["fast","Fast-food"],["home","Imobiliare (în lucru)"]].map(([v,t])=>`<option ${v===G.cat?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
         ${G.cat === "fast" ? `<div><label id="ddLbl">Restaurante</label><details class="dd" id="dd"><summary aria-labelledby="ddLbl"><span id="ddTxt">${esc(chainsTxt())}</span></summary><div class="ddlist">${[["all","Toate lanțurile"]].concat(CHAINS.map(c=>[c,c])).map(([v,t]) => `<label class="ddi"><input type="checkbox" data-ch="${esc(v)}">${esc(t)}</label>`).join("")}</div></details></div>` : ""}
+        ${G.cat !== "home" ? "" : `<div><label for="sD">Tip</label><select id="sD"><option value="buy">De cumpărat</option><option value="rent" ${renting() ? "selected" : ""} ${RENT_ON.length ? "" : "disabled"}>De închiriat${RENT_ON.length ? "" : " (în curând)"}</option></select></div>`}
         ${G.cat !== "super" ? "" : `<div><label for="sM">Mod de joc</label><select id="sM">${[["single","Produs individual"],["basket","Coș de 4–5 produse (ghicești totalul)"]].map(([v,t])=>`<option ${v===G.mode?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>`}
         <div><label for="sN">${SOLO ? "Întrebări" : "Runde"}</label><select id="sN">${(SOLO ? [5,10] : [5,10,15,20,30]).map(v=>`<option ${v===(G.want||G.n)?"selected":""} value="${v}">${v}</option>`).join("")}</select></div>
         <div><label for="sT">${G.cat === "home" ? "Timp pe proprietate" : "Timp pe produs"}</label><select id="sT">${[[20,"20 secunde"],[30,"30 secunde"],[45,"45 secunde"],[60,"60 secunde"],[90,"90 secunde"],[120,"2 minute"],[0,"Fără limită"]].map(([v,t])=>`<option ${v===G.timer?"selected":""} value="${v}">${t}</option>`).join("")}</select></div>
@@ -319,14 +322,15 @@ function setupHTML(){
 }
 // how many properties there are, and a clear warning while they are only examples
 function homeNote(){
-  const n = HOMES_ON.length;
-  return `<p class="small hnote">${HOMES_ARE_EX
+  const n = (renting() ? RENT_ON : HOMES_ON).length;
+  return `<p class="small hnote">${HOMES_ARE_EX && !renting()
     ? `<b>Deocamdată sunt doar ${n} proprietăți de exemplu, cu prețuri inventate.</b> Anunțurile reale se adaugă în data/homes.js.`
-    : `${n === 1 ? "E o singură proprietate" : `Sunt ${n} proprietăți`}, deci cel mult ${n === 1 ? "o rundă" : `${n} runde`}.`} Prețurile se ghicesc în euro.</p>`;
+    : `${n === 1 ? "E o singură proprietate" : `Sunt ${n} proprietăți`}, deci cel mult ${n === 1 ? "o rundă" : `${n} runde`}.`} ${renting() ? "Chiria se ghicește în euro pe lună." : "Prețurile se ghicesc în euro."}</p>`;
 }
 function bindSetup(){
   const rerender = () => PHONE ? phoneRender(null, true) : renderHost();
     if ($("sM")) $("sM").onchange = e => { G.mode = e.target.value; if (G.mode === "basket" && G.timer && G.timer < 45) G.timer = 45; saveG(); rerender(); };
+    if ($("sD")) $("sD").onchange = e => { G.deal = e.target.value; saveG(); rerender(); };
     $("sN").onchange = e => { G.want = +e.target.value; saveG(); };
     $("sT").onchange = e => { G.timer = +e.target.value; saveG(); };
     $("sC").onchange = e => { G.cat = e.target.value; G.st = "all"; if (G.cat !== "super") G.mode = "single"; if (G.cat === "home" && G.timer && G.timer < 90) G.timer = 90; saveG(); rerender(); };
@@ -360,7 +364,7 @@ function renderHost(){
         <ol>
           <li>${IN_CLAUDE ? "" : "Scanați codul QR sau deschideți linkul primit. Altfel, "}${IN_CLAUDE ? "Deschideți" : "deschideți"} ${siteTxt()} pe telefon și alegeți <b>Am un cod de joc</b>.</li>
           <li>Scrieți-vă numele${IN_CLAUDE ? " și codul" : " și, dacă nu e deja completat, codul"} <b>${esc(G.code)}</b>.</li>
-          <li>${G.cat === "home" ? "Uitați-vă la poze și la detalii, apoi scrieți prețul cerut, în <b>euro</b>." : G.mode === "basket" ? "La fiecare coș, scrieți <b>totalul</b> în lei pentru toate produsele din el." : "La fiecare produs, scrieți prețul în lei."} Cine e mai aproape ia mai multe puncte.</li>
+          <li>${G.cat === "home" ? `Uitați-vă la poze și la detalii, apoi scrieți ${renting() ? "chiria pe lună" : "prețul cerut"}, în <b>euro</b>.` : G.mode === "basket" ? "La fiecare coș, scrieți <b>totalul</b> în lei pentru toate produsele din el." : "La fiecare produs, scrieți prețul în lei."} Cine e mai aproape ia mai multe puncte.</li>
         </ol>
       </div>
 ${setupHTML()}

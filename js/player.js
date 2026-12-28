@@ -88,7 +88,7 @@ function renderOffline(){
     <div class="pcard">
       <h2>Mod bilețel</h2>
       <p class="mut">Telefonul nu se poate conecta la gazdă. Scrie prețul aici, apasă Blochează și spune-l gazdei când se dezvăluie.</p>
-      <div class="guessbox"><input id="oG" inputmode="decimal" placeholder="0,00" aria-label="Prețul tău"><select id="oU" aria-label="Moneda"><option value="lei">lei</option><option value="eur">€</option></select></div>
+      <div class="guessbox"><input id="oG" inputmode="decimal" placeholder="0,00" aria-label="Prețul tău"><select id="oU" aria-label="Moneda"><option value="lei">lei</option><option value="eur">€</option><option value="rent">€ pe lună</option></select></div>
       <button id="oLock" style="width:100%;margin-top:12px">Blochează</button>
       <div id="oShow"></div>
     </div>`;
@@ -99,7 +99,7 @@ function renderOffline(){
 }
 
 const pIsBasket = s => Array.isArray(s.b) && s.b.length > 1;
-const pUnit = s => s.u === "eur" ? "Proprietatea" : pIsBasket(s) ? "Coșul" : "Produsul";
+const pUnit = s => isEur(s.u) ? "Proprietatea" : pIsBasket(s) ? "Coșul" : "Produsul";
 function pItems(s, prices){
   const b = Array.isArray(s.b) ? s.b : [];
   if (b.length === 1 && s.h && s.ph === "guess") return homeHTML(s.h, b[0][1], b[0][2], false);
@@ -136,10 +136,10 @@ function renderPlayer(){
       return;
     }
     closeViewer();
-    const eu = s.u === "eur", timer = `<span class="ptimer" id="pT">${s.left >= 0 ? s.left + " s" : ""}</span>`;
+    const eu = isEur(s.u), rent = s.u === "rent", timer = `<span class="ptimer" id="pT">${s.left >= 0 ? s.left + " s" : ""}</span>`;
     // for a property the timer and the messages sit in the price bar, always in view
     const say = (v, err) => {
-      if (eu){ $("pEcho").textContent = err || (v ? "Ai trimis " + eur(v) : ""); $("pEcho").className = err ? "" : "ok"; }
+      if (eu){ $("pEcho").textContent = err || (v ? "Ai trimis " + money(v, s.u) : ""); $("pEcho").className = err ? "" : "ok"; }
       else $("pSent").innerHTML = err ? `<p class="small">${err}</p>` : v ? `<div class="sent">Ai trimis <b>${lei(v)}</b><br><span class="small">Poți schimba până se dezvăluie prețul.</span></div>` : "";
     };
     $("pBody").innerHTML = `
@@ -149,7 +149,7 @@ function renderPlayer(){
         ${pItems(s)}
         <form id="pGF">
           ${eu ? `<div class="pbar"><span id="pEcho" aria-live="polite"></span>${timer}</div>` : ""}
-          <div class="guessbox"><input id="pG" data-k="${esc(key)}" inputmode="decimal" autocomplete="off" placeholder="${eu ? "125.000" : "0,00"}" aria-label="${eu ? "Prețul tău în euro" : pIsBasket(s) ? "Totalul tău în lei" : "Prețul tău în lei"}" value="${mine ? (eu ? mine.toLocaleString("ro-RO") : String(mine).replace(".", ",")) : ""}"><span>${eu ? "€" : "lei"}</span></div>
+          <div class="guessbox"><input id="pG" data-k="${esc(key)}" inputmode="decimal" autocomplete="off" placeholder="${rent ? "450" : eu ? "125.000" : "0,00"}" aria-label="${rent ? "Chiria pe lună, în euro" : eu ? "Prețul tău în euro" : pIsBasket(s) ? "Totalul tău în lei" : "Prețul tău în lei"}" value="${mine ? (eu ? mine.toLocaleString("ro-RO") : String(mine).replace(".", ",")) : ""}"><span>${rent ? "€/lună" : eu ? "€" : "lei"}</span></div>
           <button style="width:100%;margin-top:12px">${mine ? "Schimbă prețul" : "Trimite"}</button>
         </form>
         <p class="small" id="pGC" style="margin:10px 0 0">${s.gc ? `Au trimis ${s.gc[0]} din ${s.gc[1]}` : ""}</p>
@@ -161,7 +161,7 @@ function renderPlayer(){
     if (SOLO && !s.h && window.matchMedia("(pointer: fine)").matches) $("pG").focus({preventScroll:true});
     if (s.h) bindHome($("pBody").querySelector(".home"), s.b[0][1]);
     // large sums are easy to mistype: show the number as it was understood
-    if (eu) $("pG").oninput = () => { const v = parseEur($("pG").value); $("pEcho").textContent = v ? "Adică " + eur(v) : ""; $("pEcho").className = ""; };
+    if (eu) $("pG").oninput = () => { const v = parseEur($("pG").value, s.u); $("pEcho").textContent = v ? "Adică " + money(v, s.u) : ""; $("pEcho").className = ""; };
     $("pGF").onsubmit = e => {
       e.preventDefault();
       const v = parseMoney($("pG").value, s.u);
@@ -175,7 +175,7 @@ function renderPlayer(){
   }
   if (s.ph === "reveal"){
     // countdown to the next product: when only the seconds changed, update just that line
-    const key = s.id + ":" + s.r, nxTxt = s.nx >= 0 ? `${s.r >= s.n ? "Clasamentul" : s.u === "eur" ? "Următoarea proprietate" : (pIsBasket(s) ? "Următorul coș" : "Următorul produs")} în ${s.nx} s` : "";
+    const key = s.id + ":" + s.r, nxTxt = s.nx >= 0 ? `${s.r >= s.n ? "Clasamentul" : isEur(s.u) ? "Următoarea proprietate" : (pIsBasket(s) ? "Următorul coș" : "Următorul produs")} în ${s.nx} s` : "";
     const nxEl = $("pNx");
     if (nxEl && nxEl.dataset.k === key){ nxEl.textContent = nxTxt; return; }
     const r = myRes();
@@ -185,7 +185,7 @@ function renderPlayer(){
         <div class="pnx" id="pNx" data-k="${esc(key)}">${nxTxt}</div>
         <div class="small">${pUnit(s)} ${s.r} din ${s.n}</div>
         ${pItems(s, s.bp)}
-        <div class="pricetag preal"><div class="what">${s.h ? "Prețul din anunț" : pIsBasket(s) ? "Totalul real" : "Prețul real"}</div>${tagM(s.price, s.u)}${s.h ? homePpm(s.h) : ""}</div>
+        <div class="pricetag preal"><div class="what">${s.u === "rent" ? "Chiria din anunț" : s.h ? "Prețul din anunț" : pIsBasket(s) ? "Totalul real" : "Prețul real"}</div>${tagM(s.price, s.u)}${s.h ? homePpm(s.h) : ""}</div>
         ${s.h ? `<p class="src">Sursa prețului: ${homeSrc(s.h)}</p>` : ""}
         ${r ? `<p style="margin:6px 0 14px">Tu ai zis ${money(r[2], s.u)}</p><div class="bigpts">+${r[3]}</div>${r[4] ? `<p class="fastnote">Ai fost rapid: +${r[4]} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte în runda asta. Total: ${myScore()}</p>` : `<p class="mut">N-ai trimis un preț în runda asta.</p><p>Total: <b>${myScore()}</b> puncte</p>`}
       </div>${s.nt ? pTables(s) : ""}`;

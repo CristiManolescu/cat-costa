@@ -2,6 +2,7 @@
 
 // ---------- what the phones get about a property (never the price) ----------
 // The first four facts are shown large, the rest as a list.
+const isEx = x => HOMES_ARE_EX && !x.rent;   // only the homes for sale have examples
 function homeState(x){
   const h = x.h, m2 = v => v ? `${v.toLocaleString("ro-RO")} m²` : "";
   const facts = [
@@ -9,12 +10,12 @@ function homeState(x){
     ["Teren", m2(h.land)], ["Suprafață construită", m2(h.mpc)], ["Băi", h.baths], ["Compartimentare", h.layout], ["Mobilare", h.furn],
     ["Încălzire", h.heat], ["Balcon / terasă", h.balc], ["Parcare", h.park], ["Clasă energetică", h.energy]
   ].filter(f => f[1]).map(f => [f[0], String(f[1])]);
-  return {pics: h.pics.slice(0, 20), facts, d: (h.d || "").slice(0, 1500), ex: HOMES_ARE_EX ? 1 : 0};
+  return {pics: h.pics.slice(0, 20), facts, d: (h.d || "").slice(0, 1500), ex: isEx(x) ? 1 : 0};
 }
 // sent only with the price
 function homeReveal(x){
   const h = x.h;
-  return {ppm: h.mp ? Math.round(h.p / h.mp) : 0, url: h.url || "", src: HOMES_ARE_EX ? "exemplu, preț inventat" : (h.src || ""), ex: HOMES_ARE_EX ? 1 : 0};
+  return {ppm: h.mp ? Math.round(h.p / h.mp) : 0, url: h.url || "", src: isEx(x) ? "exemplu, preț inventat" : (h.src || ""), ex: isEx(x) ? 1 : 0};
 }
 
 // ---------- photo viewer: swipe, arrows, keyboard, full screen; on the TV also thumbnails and a slideshow ----------

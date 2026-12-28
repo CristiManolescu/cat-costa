@@ -12,7 +12,7 @@ function startSolo(resume){
   } else {
     G = newGame(); G.n = G.want = 5;
     // keep the choices from last time
-    if (old && old.v === 2) for (const k of ["cat", "mode", "st", "timer"]) if (k in old) G[k] = old[k];
+    if (old && old.v === 2) for (const k of ["cat", "mode", "deal", "st", "timer"]) if (k in old) G[k] = old[k];
     if (old && old.want === 10) G.n = G.want = 10;
   }
   liveUpdated({});
@@ -31,7 +31,7 @@ const soloLobby = () => `
 
 // the best score is kept separately for each kind of game, on this device only
 function soloFinish(){
-  const key = [G.cat, G.mode, G.n].join(":"), all = store.get("cc-best") || {}, prev = numOr(all[key], 0);
+  const key = [G.cat, renting() ? "rent" : G.mode, G.n].join(":"), all = store.get("cc-best") || {}, prev = numOr(all[key], 0);
   const score = G.hist.reduce((t, h) => t + h.pts, 0);
   G.best = {score, prev, record: score > prev};
   if (score > prev){ all[key] = score; store.set("cc-best", all); }

@@ -52,3 +52,12 @@ const HOMES_EX = [
 const HOMES_ARE_EX = !HOMES.length;
 const HOMES_ON = (HOMES_ARE_EX ? HOMES_EX : HOMES).map(h =>
   ({i:h.i, n:h.n, s:`${h.city}, ${h.area}`, st:h.city, p:h.p, u:h.pics[0], re:1, h}));
+
+// Homes to rent: the same fields and rules as HOMES, but p is the monthly rent in EUR.
+// A home is either for sale or to rent, never both. While this is empty, "De închiriat" can't be chosen.
+const HOMES_RENT = [
+];
+
+// rent:1 = to rent. A listing that is also in HOMES (same id or link) is left out.
+const RENT_ON = HOMES_RENT.filter(h => !HOMES_ON.some(b => b.i === h.i || (h.url && b.h.url === h.url))).map(h =>
+  ({i:h.i, n:h.n, s:`${h.city}, ${h.area}`, st:h.city, p:h.p, u:h.pics[0], re:1, rent:1, h}));
