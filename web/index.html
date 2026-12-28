@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' wss://catcostapretul.ro https://cloudflareinsights.com; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cât costă? Ghicește prețul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/css/style.css">
+</head>
+<body>
+
+<section id="home">
+  <div class="htop"><button class="ghost themeBtn" type="button" aria-label="Schimbă aspectul"></button></div>
+  <div class="hero">
+    <div>
+      <h1>Cât costă?</h1>
+      <p class="lede">Ghicește prețul real al lucrurilor pe care le cumperi în fiecare săptămână, de la cafea și detergent până la un meniu de la fast-food. Cine e mai aproape câștigă.</p>
+      <div class="roles">
+        <button id="goHost"><b>Joc cu televizorul</b><span>Produsele apar pe TV, fiecare ghicește de pe telefonul lui.</span></button>
+        <button id="goPhone" class="ghost"><b>Joc doar pe telefoane</b><span>Fără TV. Pornești jocul și le spui celorlalți codul.</span></button>
+        <button id="goSolo" class="ghost"><b>Joc de unul singur</b><span>5 sau 10 întrebări, fără cod și fără alți jucători.</span></button>
+        <button id="goPlayer" class="ghost"><b>Am un cod de joc</b><span>Intră într-un joc pornit de altcineva.</span></button>
+      </div>
+    </div>
+    <div class="shelfwrap" aria-hidden="true">
+      <figure class="shelf">
+        <img src="/img/jacobs.jpg" alt="">
+        <div class="rail"></div>
+        <div class="label">
+          <div class="lname">Jacobs Krönung, cafea măcinată, 250 g</div>
+          <div class="pr">??<sup>,??</sup><small>lei</small></div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="facts">
+    <ol class="steps">
+      <li><span><b>Pornește jocul</b>Primești un cod de 4 litere pentru ceilalți.</span></li>
+      <li><span><b>Ghiciți prețul</b>Fiecare scrie suma în lei pe telefonul lui.</span></li>
+      <li><span><b>Vedeți prețul real</b>Cine a fost mai aproape ia mai multe puncte.</span></li>
+    </ol>
+    <p class="trust">551 de produse din supermarketuri și fast-food-uri din România, cu prețuri reale în lei. La fiecare preț vezi și de unde vine.</p>
+  </div>
+</section>
+
+<section id="host" class="hide">
+  <div class="bar">
+    <button class="ghost back" id="hBack" aria-label="Înapoi la început">← Înapoi</button>
+    <div class="logo">Cât costă?</div>
+    <div class="code"><span class="mut">Codul jocului</span><b id="hCode">----</b></div>
+    <button class="ghost themeBtn" type="button" aria-label="Schimbă aspectul"></button>
+    <button class="ghost" id="hFull">Ecran complet</button>
+  </div>
+  <div class="stage">
+    <div class="main" id="hMain"></div>
+    <aside class="side">
+      <h3 id="hSideTitle">Jucători</h3>
+      <ul class="plist" id="hPlayers"></ul>
+      <div id="hScoreBox" class="hide">
+        <h3>Clasament</h3>
+        <ol class="plist" id="hScore"></ol>
+      </div>
+      <p class="small" id="hConn">Telefoanele intră cu codul de sus. Dacă cineva nu reușește, adăugați-l mai jos.</p>
+      <p class="small netInfo" role="status"></p>
+      <button class="ghost lockBtn" id="hLock" type="button">Nu mai primi jucători</button>
+      <div id="hManual" style="margin-top:12px">
+        <label for="hManName">Adaugă jucător fără telefon</label>
+        <div style="display:flex;gap:8px"><input id="hManName" maxlength="16" placeholder="Nume"><button id="hManAdd">+</button></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="player" class="hide">
+  <div class="ptop"><button class="ghost back" id="pHome" aria-label="Înapoi la început">← Înapoi</button><div class="logo">Cât costă?</div><button class="ghost themeBtn" type="button" aria-label="Schimbă aspectul"></button></div>
+  <div id="pBody"></div>
+  <div id="pCtl"></div>
+  <div id="pPlayers"></div>
+  <p class="small netInfo" role="status" style="margin-top:14px"></p>
+</section>
+
+<script type="module" src="/src/main.ts"></script>
+
+</body>
+</html>

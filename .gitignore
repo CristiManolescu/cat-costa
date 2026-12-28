@@ -1,0 +1,8 @@
+node_modules/
+dist/
+target/
+api/worker/build/
+.wrangler/
+.claude/
+web/test-results/
+web/playwright-report/

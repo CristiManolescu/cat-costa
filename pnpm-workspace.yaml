@@ -1,0 +1,6 @@
+packages:
+  - web
+# install scripts stay off: both packages come with ready-made programs
+allowBuilds:
+  esbuild: false
+  workerd: false

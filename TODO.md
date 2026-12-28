@@ -23,30 +23,22 @@ The *Imobiliare* category is ready, but has only example homes. Neither site giv
 | storia.ro | Its terms forbid republishing or aggregating listing data without prior written consent ([5.9 and 5.10](https://www.storia.ro/reguli/)). The site blocks automated requests. | Ask OLX Online Services Romania for written consent |
 | imobiliare.ro | Listing pages block automated requests. The public RSS feed has only titles and links. The terms have no general ban on reuse, but photos are watermarked to trace unauthorised copies. | Ask the site for permission or a data feed, or ask the agencies or owners for their own listings |
 
-Listings can be added by hand in `data/homes.js`, with photos you have permission to use and a description in your own words. Listings expire: check that the photos still load at `index.html#verifica`.
+Listings can be added by hand in `api/data/homes.json`, with photos you have permission to use and a description in your own words. Listings expire: check that the photos still load at `#verifica`.
 
-## Fair play: run games on a server (not started)
+## Fair play: hide the old prices
 
-What a player can still do, found in the security check of 26 Dec 2026:
+Games now run on our own server, which keeps the prices until the reveal. Left to do, by the owner:
 
-- **Look up prices:** the whole catalog is public, at `/data/products.js` on the live site and in this repository.
-- **Cheat as the host:** the host's device has every price. In a phones-only game the host also plays.
-- **Join uninvited:** the game uses public message servers, where strangers can find a running game's code and join it. There is no way to remove a player yet.
-- **Pose as the host to players who type the code:** they trust the first host that answers. The invite link and QR code are protected.
-
-Idea: run each game on our own Cloudflare server (a Durable Object per game). It would keep the prices, collect the guesses, do the scoring and send the price only at the reveal. It would also replace the public message servers.
-
-- The prices must leave the public files, and the repository must become private (the prices are also in its history).
-- Before making it private, check the GitHub plan: on the free one, the rule that protects `main` probably stops working.
-- The claude.ai version has no such server, so decide whether to keep it.
-- Players could still search for a product on a store's site; the round timer limits that.
+- Make the repository private: the prices are in it, and in its history. Copies made before that keep them.
+- Before that, check the GitHub plan: on the free one, a private repository loses the rule that protects `main`.
+- Turn off GitHub Pages: it still publishes the whole repository, prices included.
 
 ## Smaller notes
 
-- **McDonald's** is in the game with prices taken from a PriceListo PDF file ([`mcdonalds-ro-menu-prices.pdf`](mcdonalds-ro-menu-prices.pdf), in the repository as the source for these prices). Replace them with official prices (for example from the McDonald's app) when possible. Left out because no matching official photo was found or the product differs: Nacho Triplu burgers and menus, Fresh Deluxe burger alone, the 5-piece wings menu (the photo shows 9), Cheesy Sticks, Home menus, Happy Meals, decaf coffees, most sauces and duplicate drink sizes.
+- **McDonald's** is in the game with prices taken from a PriceListo PDF file ([`mcdonalds-ro-menu-prices.pdf`](api/data/mcdonalds-ro-menu-prices.pdf), in the repository as the source for these prices). Replace them with official prices (for example from the McDonald's app) when possible. Left out because no matching official photo was found or the product differs: Nacho Triplu burgers and menus, Fresh Deluxe burger alone, the 5-piece wings menu (the photo shows 9), Cheesy Sticks, Home menus, Happy Meals, decaf coffees, most sauces and duplicate drink sizes.
 
 - **Mesopotamia** (42 products) and **Noodle Pack** (24 products) have fewer than 50 items because their menus are smaller.
 - **KFC** has 45 products. Some category pages on kfc.ro list products under the wrong category, so each price was taken from the product's own page.
 - **Kaufland** prices come from the offers page on kaufland.ro, the only place it shows prices, so the choice is limited to what is on that page in a given week.
 - **Carrefour** prices are from carrefour.ro; a few products were on promotion when collected.
-- Photos for the new products are linked from the stores' and chains' own sites. Check that they all load at `index.html#verifica`.
+- Photos for the new products are linked from the stores' and chains' own sites. Check that they all load at `#verifica`.

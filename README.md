@@ -8,42 +8,66 @@ Live: https://catcostapretul.ro/
 
 - **Host on a TV ("Joc cu televizorul"):** open the site on the TV and pick "Joc cu televizorul". A 4-letter code appears.
 - **Phones-only game ("Joc doar pe telefoane"):** one person picks this option, types their name and gets a code. Everyone sees the products, the real price, their points, the round results and the standings on their own phone. The creator plays too and moves the game to the next product.
-- **Alone ("Joc de unul singur"):** one player answers 5 or 10 questions, with no code and no connection to the game servers. The price shows right after each answer, and the end screen lists every answer. Up to 150 points per question (closeness, plus 50 within 2%); the best score for each kind of game is kept in the browser.
+- **Alone ("Joc de unul singur"):** one player answers 5 or 10 questions, with no code to share. It needs an internet connection, because the server keeps the prices. The price shows right after each answer, and the end screen lists every answer. Up to 150 points per question (closeness, plus 50 within 2%); the best score for each kind of game is kept in the browser.
 - **Players ("Am un cod de joc"):** open the same site on a phone, pick "Am un cod de joc", type a name and the code.
-- **Invite link:** in the lobby, the host can send a link ("Trimite linkul") or show a QR code. Both open the game with the code filled in (`#joc=ABCD-…`; the part after the code is a fingerprint of the host's key), so players only type their name. Works with and without a TV.
+- **Invite link:** in the lobby, the host can send a link ("Trimite linkul") or show a QR code. Both open the game with the code filled in (`#joc=ABCD`), so players only type their name. Works with and without a TV.
 - The host picks the **category**: *Supermarket* (Lidl, Kaufland, Carrefour, Auchan; no store labels) or *Fast-food* (KFC, McDonald's, Taco Bell, Mesopotamia, Noodle Pack; the restaurant name is shown; one or more chains can be selected) or *Imobiliare* (properties for sale, guessed in euros).
 - For *Supermarket* the host also picks the **mode**: single product (guess one price) or basket (4-5 random products, guess the total). *Fast-food* and *Imobiliare* are single products only.
 - *Imobiliare* shows each property with a photo viewer (swipe, arrows, keyboard, full screen; on the TV also thumbnails and a slideshow), the key details and the description, on the TV and on every phone. The price per m² and the link to the listing appear only after the reveal.
 - Products shown in earlier games are remembered on the host device (`cc-seen` in localStorage), so new games use products not shown yet first; once all were shown, the ones seen longest ago come back.
-- Everyone sends a price from their phone; the host reveals the real price and awards points.
+- Everyone sends a price from their phone; the server reveals the real price and awards points.
+- The host can remove a player ("Scoate") and stop new ones from joining ("Nu mai primi jucători").
+- A reload or a lost connection changes nothing: the game goes on where it was. A game nobody touches is deleted after 6 hours.
+
+## Run it on your computer
+
+You need [Docker](https://docs.docker.com/get-docker/). For the site outside Docker, also Node 24 and [pnpm](https://pnpm.io/installation).
+
+**Everything in Docker:** `docker compose up --watch`, then open http://localhost:5173. The first start takes a few minutes, because it builds the server.
+
+**For daily work**, only the server in Docker; the site reloads faster and Rust isn't needed:
+
+```sh
+pnpm install
+pnpm api     # the server, in one terminal
+pnpm dev     # the site, in another one: http://localhost:5173
+```
+
+Both rebuild when you change a file. No Cloudflare account is needed: games and statistics stay on your computer (`docker compose down -v` deletes them).
+
+**With real phones:** open the game on the computer at `http://<the computer's IP address>:5173`, not at `localhost`. Then the QR code works for phones on the same Wi-Fi.
+
+| Command | What it checks |
+|---|---|
+| `pnpm typecheck`, `pnpm lint`, `pnpm test` | the site |
+| `pnpm test:api` | the rules, the scoring and the product data (needs Rust) |
+| `pnpm test:e2e` | whole games in browsers, with the game running; once before: `pnpm --filter web exec playwright install chromium` |
+| `pnpm types` | writes `web/src/protocol.ts` again after a change in `api/game/src/protocol.rs` (needs Rust) |
 
 ## Tech
 
-- No build step. Files:
-  - `index.html`: the page markup.
-  - `css/style.css`: all styles.
-  - `data/products.js`: the product catalog with prices. Edit prices here.
-  - `data/homes.js`: the property catalog. The top of the file explains the fields and the rules for adding a listing.
-  - `js/theme.js`: light/dark mode. The first visit uses the system setting; once the user presses the light/dark button in the top corner, their choice is saved on the device (`cc-theme`) and used from then on.
-  - `js/util.js`, `js/net.js`, `js/secure.js`, `js/home.js`, `js/host.js`, `js/player.js`, `js/solo.js`, `js/main.js`: helpers, connection, fair-play protection, property card and photo viewer, the host (TV or no-TV game), the player phone, the solo game, startup.
-  - `js/stats.js`: statistics, only on the live site: visits (Cloudflare Web Analytics) and the games counter. No cookies; names and game codes are not sent. Visible only in the owner's Cloudflare account: visits under Web Analytics, games in the D1 database `cat-costa-stats` (table `games` by day, view `monthly` for totals).
-  - `worker/`: the server code behind the games counter (`/api/game`) and its database tables. It keeps only daily totals.
-  - `js/mqtt.min.js`: MQTT library (MQTT.js 5.10.1, MIT), unchanged from npm.
-  - `js/qrcode.js`: QR code library (qrcode-generator 2.0.4 by Kazuhiko Arase, MIT), loaded only by the host.
-  - `img/`: product photos (newer products link to photos on the stores' and chains' own sites).
-- Host ↔ phones connection: MQTT over secure WebSocket via free public brokers (shiftr.io on port 443, with HiveMQ and EMQX as fallbacks; no accounts), so it works on any network, including mobile data. On claude.ai the artifact uses the built-in "room" capability instead.
-- Works on any static host. The live site is on Cloudflare, which publishes every push to `main` using `wrangler.jsonc`; `.assetsignore` lists the files it leaves out. `_headers` sets the security headers; among others, other sites can't show the game inside their pages.
-- Fair play (`js/secure.js`):
-  - Players' phones never load the catalog. They get only the current product's name, size and photo; the price arrives at the reveal.
-  - Guesses are encrypted for the host (ECDH P-256 + AES-GCM), so others on the public brokers can't read them.
-  - A secret token per player, new for every game, stops anyone sending guesses or a name in someone else's place, or removing them from the game; replayed older messages are ignored.
-  - The host signs every message (ECDSA P-256). Phones that joined by link or QR code accept only the host named in the link; with a typed code, they trust the first host they see for that code.
-  - The host accepts at most 50 phones and only prices a phone could really send, ignores malformed messages, and numbers duplicate names.
-  - The host's stored message (it has the players' names) is removed from the brokers when the game closes.
-  - Everything from the network is type-checked before it's shown, and a Content Security Policy that allows no scripts from public CDNs limit what scripts can run.
-  - Known limits: the catalog is a public file (`data/products.js`, also in this repository), so a player who knows where to look can find any price. The device that hosts the game has every price too, and in a no-TV game that device belongs to a player. Fixing this needs prices and scoring on a server.
-  - Known limit: anyone can listen on the public brokers, so a stranger can find a running game's code and join it.
-- Photo check page: open `index.html#verifica`.
+- `web/`: the site, in TypeScript, built with Vite, without a framework.
+  - `src/main.ts`: startup and navigation. `src/tv.ts`, `src/phones.ts`, `src/solo.ts`, `src/join.ts`: the TV, the game without a TV, the solo game, joining a game.
+  - `src/player.ts`: a phone's screen during a game. `src/home.ts`: property card and photo viewer. `src/setup.ts`: the choices before a game.
+  - `src/connection.ts`: the WebSocket to the server; it reconnects by itself. `src/protocol.ts`: the messages, generated from Rust.
+  - `src/theme.ts`: light/dark mode. The first visit uses the system setting; once the user presses the button in the top corner, their choice is saved on the device (`cc-theme`).
+  - `public/img/`: product photos (newer products link to photos on the stores' and chains' own sites). `public/_headers`: security headers.
+- `api/`: the server, in Rust, on Cloudflare Workers.
+  - `game/`: the rules and scoring, without anything about Cloudflare. `src/protocol.rs` has every message, `src/view.rs` decides what each screen may see.
+  - `worker/`: connections, clock and storage. Each game is a [Durable Object](https://developers.cloudflare.com/durable-objects/), found by its 4-letter code.
+  - `data/`: the products and prices; see [its README](api/data/README.md).
+- How a round works: the server sends the product without its price, collects the guesses until the time is up or everyone answered, gives the points, and only then sends the price. The host's device only shows the game and sends the button presses.
+- Fair play:
+  - No device has a price before the reveal, not even the host's. Prices aren't in the site's files either.
+  - A secret token, made by the server for each player and host, proves who sends a message. Only the host's works for starting, revealing, removing and locking.
+  - Limits: 50 players in a game, and for each address 10 new games and 150 connections in a minute. Only the game's own pages can connect.
+  - Known limits: old prices are in this repository's history. Players can still search for a product on a store's site; the round timer limits that. Someone who guesses a running game's code can join it; the host can remove them and lock the game.
+- Statistics: visits (Cloudflare Web Analytics, only on the live site) and the games counter (`api/worker/src/stats.rs`). No cookies; names and game codes are not kept. Visible only in the owner's Cloudflare account: visits under Web Analytics, games in the D1 database `cat-costa-stats` (table `games` by day, view `monthly` for totals).
+- Photo check page: open `#verifica`.
+
+## Publishing
+
+GitHub Actions checks every pull request (`.github/workflows/checks.yml`) and publishes every push to `main` on Cloudflare (`deploy.yml`), using `wrangler.jsonc`. It needs a Cloudflare API token, saved in the repository as the secret `CLOUDFLARE_API_TOKEN`. The automatic builds in the Cloudflare dashboard must be off, because they can't build Rust.
 
 ## Data
 
@@ -51,8 +75,8 @@ Live: https://catcostapretul.ro/
 
 - Supermarket prices: official sites only (lidl.ro, kaufland.ro, carrefour.ro, auchan.ro, Dec 2026). For products on offer when collected on 25 Dec 2026, the game uses the regular (crossed-out) price. Keep the number of products per store equal.
 - Fast-food prices: official sites only (kfc.ro, taco-bell.ro, mesopotamia.ro, noodlepack.ro, Dec 2026). Never delivery apps.
-- **Exception: McDonald's.** mcdonalds.ro shows no prices, so its 70 prices come from a PriceListo PDF file (pricelisto.com). The game shows pricelisto.com as the source. The PDF is in the repository (`mcdonalds-ro-menu-prices.pdf`) as the source for these prices. Photos are linked from mcdonalds.ro.
-- **Properties: only examples for now.** The 3 homes in `data/homes.js` are made up, with made-up prices, and are marked "Exemplu" on screen. They disappear once a real listing is added. Their photos are CC0 ([credits](img/homes/CREDITS.md)). Why there are no listings from storia.ro and imobiliare.ro yet: see [TODO.md](TODO.md).
+- **Exception: McDonald's.** mcdonalds.ro shows no prices, so its 70 prices come from a PriceListo PDF file (pricelisto.com). The game shows pricelisto.com as the source. The PDF is in the repository (`api/data/mcdonalds-ro-menu-prices.pdf`) as the source for these prices. Photos are linked from mcdonalds.ro.
+- **Properties: only examples for now.** The 3 homes in `api/data/homes-example.json` are made up, with made-up prices, and are marked "Exemplu" on screen. They disappear once a real listing is added. Their photos are CC0 ([credits](web/public/img/homes/CREDITS.md)). Why there are no listings from storia.ro and imobiliare.ro yet: see [TODO.md](TODO.md).
 - Chains and items left out for now: see [TODO.md](TODO.md).
 
 Product photos come from the stores' and chains' websites and are used for a private game.
