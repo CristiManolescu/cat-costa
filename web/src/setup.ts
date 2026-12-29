@@ -1,6 +1,7 @@
 // The choices before a game, the same for all three kinds of game.
 import { $, esc, find } from "./dom";
 import type { Category, Choices, Deal, Mode, Settings, State } from "./protocol";
+import { de } from "./words";
 
 const options = <T extends string | number>(list: readonly (readonly [T, string])[], chosen: T): string =>
   list.map(([v, text]) => `<option ${v === chosen ? "selected" : ""} value="${v}">${text}</option>`).join("");
@@ -37,7 +38,7 @@ function homeNote({ deal }: Settings, { homes, rentals, exampleHomes }: Choices)
   const rent = deal === "rent", n = rent ? rentals : homes;
   return `<p class="small hnote">${exampleHomes && !rent
     ? `<b>Deocamdată sunt doar ${n} proprietăți de exemplu, cu prețuri inventate.</b>`
-    : `${n === 1 ? "E o singură proprietate" : `Sunt ${n} proprietăți`}, deci cel mult ${n === 1 ? "o rundă" : `${n} runde`}.`} ${rent ? "Chiria se ghicește în euro pe lună." : "Prețurile se ghicesc în euro."}</p>`;
+    : `${n === 1 ? "E o singură proprietate" : `Sunt ${n}${de(n)} proprietăți`}, deci cel mult ${n === 1 ? "o rundă" : `${n}${de(n)} runde`}.`} ${rent ? "Chiria se ghicește în euro pe lună." : "Prețurile se ghicesc în euro."}</p>`;
 }
 
 /** The server checks each change and sends the settings back; then the choices are drawn again. */

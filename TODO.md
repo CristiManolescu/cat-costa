@@ -16,12 +16,13 @@ Target: about 50 of the most popular products per chain, single items and menus 
 
 ## Real property listings
 
-The *Imobiliare* category is ready, but has only example homes. Neither site gives its listing data to an automated tool (checked on 24 December 2026):
+The *Imobiliare* category is ready, but has only example homes on the live site. `pnpm homes` collects real listings ([crawler](crawler/README.md)), but publishing them needs permission (checked on 29 December 2026):
 
 | Site | What was found | Way forward |
 |---|---|---|
-| storia.ro | Its terms forbid republishing or aggregating listing data without prior written consent ([5.9 and 5.10](https://www.storia.ro/reguli/)). The site blocks automated requests. | Ask OLX Online Services Romania for written consent |
-| imobiliare.ro | Listing pages block automated requests. The public RSS feed has only titles and links. The terms have no general ban on reuse, but photos are watermarked to trace unauthorised copies. | Ask the site for permission or a data feed, or ask the agencies or owners for their own listings |
+| storia.ro | Its terms forbid republishing or aggregating listing data without prior written consent ([5.9 and 5.10](https://www.storia.ro/reguli/)). The crawler can read it, and its `robots.txt` allows that. | Ask OLX Online Services Romania for written consent |
+| olx.ro | The crawler can read it. Its terms on reuse were not checked; the photos and texts belong to whoever posted them. | Ask the same company |
+| imobiliare.ro | Listing pages block automated requests. The public RSS feed has only titles and links. The terms have no general ban on reuse, but photos are watermarked to trace unauthorised copies. The crawler collects only links. | Ask the site for permission or a data feed, or ask the agencies or owners for their own listings |
 
 Listings can be added by hand in `api/data/homes.json`, with photos you have permission to use and a description in your own words. Listings expire: check that the photos still load at `#verifica`.
 

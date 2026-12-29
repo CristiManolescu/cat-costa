@@ -125,17 +125,17 @@ test("properties: photos, details, prices in euros", async ({ browser }) => {
   await tv.getByLabel("Categorie").selectOption("home");
   await expect(tv.locator(".badge.wip")).toHaveText("În lucru");
   await expect(tv.getByLabel("Timp pe proprietate")).toHaveValue("90");
-  // no listings to rent yet
   await expect(tv.getByLabel("Tip")).toHaveValue("buy");
-  await expect(tv.getByRole("option", { name: "De închiriat (în curând)" })).toBeDisabled();
+  // made-up homes, until api/data/homes.json has real listings
+  const examples = await tv.getByText("proprietăți de exemplu").isVisible();
   await tv.getByRole("button", { name: "Începe jocul" }).click();
-  await expect(tv.locator(".rnd")).toContainText("Proprietatea 1 din 3");
+  await expect(tv.locator(".rnd")).toContainText(/Proprietatea 1 din \d+/);
   for (const screen of [tv, ana]) {
-    await expect(screen.getByText("Exemplu, nu e un anunț real")).toBeVisible();
-    await expect(screen.getByText("Suprafață utilă")).toBeVisible();
+    await expect(screen.getByText("Exemplu, nu e un anunț real")).toBeVisible({ visible: examples });
+    await expect(screen.getByText("Suprafață utilă", { exact: true })).toBeVisible();
   }
   await ana.locator(".gnext").click();
-  await expect(ana.locator(".gcount")).toHaveText(/^2 \/ \d$/);
+  await expect(ana.locator(".gcount")).toHaveText(/^2 \/ \d+$/);
   await ana.locator(".gslide").nth(1).click();
   await expect(ana.locator("#viewer")).toBeVisible();
   await ana.getByRole("button", { name: "Închide" }).click();
@@ -143,8 +143,20 @@ test("properties: photos, details, prices in euros", async ({ browser }) => {
   await expect(ana.getByText("Adică 150.000 €")).toBeVisible();
   await guess(ana, "150k");
   await expect(ana.getByText("Tu ai zis 150.000 €")).toBeVisible();
-  await expect(tv.getByText("pe m² util")).toBeVisible();
-  await expect(tv.locator(".src")).toContainText("exemplu, preț inventat");
+  await expect(tv.locator(".ppm")).toBeVisible();
+  await expect(tv.locator(".src")).toContainText(examples ? "exemplu, preț inventat" : "Vezi anunțul");
+});
+
+test("homes to rent can be chosen only when there are listings", async ({ browser }) => {
+  const { tv } = await openTv(browser);
+  await tv.getByLabel("Categorie").selectOption("home");
+  const rent = tv.getByRole("option", { name: "De închiriat" });
+  if ((await rent.textContent())?.includes("în curând")) {
+    await expect(rent).toBeDisabled();
+    return;
+  }
+  await tv.getByLabel("Tip").selectOption("rent");
+  await expect(tv.locator(".hnote")).toContainText("euro pe lună");
 });
 
 test("the host removes a player and locks the game", async ({ browser }) => {
