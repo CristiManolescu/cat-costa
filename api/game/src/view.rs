@@ -54,8 +54,9 @@ impl Game {
             }),
             choices: (to.host && self.phase == Phase::Lobby).then(|| Choices {
                 chains: catalog.chains(),
-                homes: catalog.category(Category::Home).count() as u32,
+                homes: catalog.homes(Deal::Buy).count() as u32,
                 example_homes: catalog.example_homes,
+                rentals: catalog.homes(Deal::Rent).count() as u32,
             }),
             history: if self.phase == Phase::Final {
                 self.past_rounds(catalog)

@@ -192,6 +192,7 @@ impl Game {
     }
     pub fn currency(&self) -> Currency {
         match self.settings.category {
+            Category::Home if self.settings.deal == Deal::Rent => Currency::Rent,
             Category::Home => Currency::Eur,
             _ => Currency::Lei,
         }
@@ -466,7 +467,7 @@ impl Game {
 
     fn guess(&mut self, id: String, value: Option<f64>, at: Option<i64>) {
         let max = match self.currency() {
-            Currency::Eur => 1e8,
+            Currency::Eur | Currency::Rent => 1e8,
             Currency::Lei => 100_000.0,
         };
         let old = self.guesses.iter().position(|g| g.id == id);
@@ -506,6 +507,9 @@ impl Game {
         }
         if new.category != Category::Super {
             new.mode = Mode::Single;
+        }
+        if catalog.homes(Deal::Rent).next().is_none() {
+            new.deal = Deal::Buy;
         }
         // a property or a basket takes longer to look at
         if new.category == Category::Home && old.category != Category::Home && new.timer > 0 {
@@ -718,6 +722,7 @@ fn deal(
 ) -> Vec<Vec<String>> {
     let pool: Vec<&str> = catalog
         .category(settings.category)
+        .filter(|p| p.category != Category::Home || p.deal == settings.deal)
         .filter(|p| settings.chains.is_empty() || settings.chains.contains(&p.store))
         .map(|p| p.id.as_str())
         .collect();
@@ -792,6 +797,65 @@ mod tests {
         assert_eq!(clean_name("  Ana\u{202e}  Maria \n"), "Ana Maria");
         assert_eq!(clean_name("\u{200b}"), "Jucător");
         assert_eq!(clean_name("abcdefghijklmnopqrst"), "abcdefghijklmnop");
+    }
+
+    struct Zero;
+    impl Random for Zero {
+        fn next_u32(&mut self) -> u32 {
+            0
+        }
+    }
+    const SALE: &str = r#"[{"id":"sale","title":"Casă","city":"Iași","area":"Copou","price":90000,"photos":["https://x.ro/1.jpg"]}]"#;
+    const RENT: &str = r#"[{"id":"rent","title":"Garsonieră","city":"Iași","area":"Copou","price":350,"usableArea":35,"photos":["https://x.ro/2.jpg"]}]"#;
+
+    fn home_game(rent: &str, deal: Deal) -> (Game, Catalog, Sender) {
+        let catalog = Catalog::parse("[]", "[]", SALE, "[]", rent, "{}").unwrap();
+        let create = CreateGame {
+            screen: Screen::Solo,
+            name: None,
+            settings: Some(Settings {
+                category: Category::Home,
+                deal,
+                ..Settings::default()
+            }),
+        };
+        let mut game = Game::new("ABCD".into(), create, &catalog, &mut Zero, 0);
+        let token = game.host_token().to_owned();
+        let host = game.join_host(&token, 0).unwrap();
+        (game, catalog, host)
+    }
+
+    #[test]
+    fn homes_to_rent_and_for_sale_are_never_mixed() {
+        for (deal, id, currency, price) in [
+            (Deal::Buy, "sale", Currency::Eur, 90_000.0),
+            (Deal::Rent, "rent", Currency::Rent, 350.0),
+        ] {
+            let (mut game, catalog, host) = home_game(RENT, deal);
+            let start = ClientMessage::Start { seen: vec![] };
+            game.handle(&host, start, &catalog, &mut Zero, 1);
+            let s = game.view(&host, &catalog, 1);
+            assert_eq!(
+                (s.rounds, s.items[0].id.as_str(), s.currency),
+                (1, id, currency)
+            );
+            assert!(s.reveal.is_none());
+            let guess = ClientMessage::Guess {
+                game: s.game,
+                round: 1,
+                value: price,
+            };
+            game.handle(&host, guess, &catalog, &mut Zero, 2);
+            let r = game.view(&host, &catalog, 2).reveal.unwrap();
+            assert_eq!((r.price, r.results[0].exact), (price, true));
+        }
+    }
+
+    #[test]
+    fn renting_needs_a_listing() {
+        let (game, catalog, host) = home_game("[]", Deal::Rent);
+        assert_eq!(game.settings.deal, Deal::Buy);
+        assert_eq!(game.view(&host, &catalog, 0).choices.unwrap().rentals, 0);
     }
 
     #[test]

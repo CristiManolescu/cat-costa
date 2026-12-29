@@ -21,9 +21,12 @@ One product per line. Players can see the `id`, so it must not give away the pri
 
 `mcdonalds-ro-menu-prices.pdf` is the source for the McDonald's prices (see the main README).
 
-## `homes.json`
+## `homes.json` and `homes-rent.json`
 
-The real property listings. While it is empty, the game uses `homes-example.json`: made-up homes with made-up
+The real property listings: `homes.json` for sale, `homes-rent.json` to rent. A property is only in one of them.
+While `homes-rent.json` is empty, "De închiriat" can't be chosen in the game.
+
+For the homes for sale there are examples. While `homes.json` is empty, the game uses `homes-example.json`: made-up homes with made-up
 prices, always marked "Exemplu" on screen. As soon as `homes.json` has one listing, the examples are gone.
 
 Before adding a listing:
@@ -52,5 +55,5 @@ Only `id`, `title`, `city`, `area`, `price` and `photos` are required; leave out
 }
 ```
 
-`price` is in euros and the areas in m². `floor` is for an apartment, `levels` for a house. At most 20 photos, the best one first.
+`price` is in euros (in `homes-rent.json`: the rent for a month) and the areas in m². `floor` is for an apartment, `levels` for a house. At most 20 photos, the best one first.
 `source` and `url` are shown only after the reveal.

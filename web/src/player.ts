@@ -3,9 +3,9 @@
 import { type Live, secondsLeft } from "./connection";
 import { $, esc, find } from "./dom";
 import { bindHome, closeViewer, homeHTML, homePerMeter, homeSource } from "./home";
-import { badPrice, eur, lei, money, parseEur, parseMoney, priceTag, typed } from "./money";
+import { badPrice, lei, money, parseEur, parseMoney, priceTag, typed } from "./money";
 import type { Reveal, State } from "./protocol";
-import { isBasket, isHome, nextUp, unit } from "./words";
+import { isBasket, isHome, isRent, nextUp, unit } from "./words";
 
 /** Sends a price for the round on screen. */
 export type SendGuess = (value: number) => void;
@@ -53,7 +53,7 @@ function itemsHTML(s: State, r?: Reveal): string {
 }
 
 function drawGuess(s: State, body: HTMLElement, guess: SendGuess): void {
-  const eu = isHome(s), mine = s.you?.guess ?? null, timer = `<span class="ptimer" id="pT"></span>`;
+  const eu = isHome(s), rent = isRent(s), mine = s.you?.guess ?? null, timer = `<span class="ptimer" id="pT"></span>`;
   body.innerHTML = `
       <div class="pcard${eu ? " phome" : ""}">
         ${eu ? "" : timer}
@@ -61,7 +61,7 @@ function drawGuess(s: State, body: HTMLElement, guess: SendGuess): void {
         ${itemsHTML(s)}
         <form id="pGF">
           ${eu ? `<div class="pbar"><span id="pEcho" aria-live="polite"></span>${timer}</div>` : ""}
-          <div class="guessbox"><input id="pG" inputmode="decimal" autocomplete="off" placeholder="${eu ? "125.000" : "0,00"}" aria-label="${eu ? "Prețul tău în euro" : isBasket(s) ? "Totalul tău în lei" : "Prețul tău în lei"}" value="${mine === null ? "" : typed(mine, s.currency)}"><span>${eu ? "€" : "lei"}</span></div>
+          <div class="guessbox"><input id="pG" inputmode="decimal" autocomplete="off" placeholder="${rent ? "450" : eu ? "125.000" : "0,00"}" aria-label="${rent ? "Chiria pe lună, în euro" : eu ? "Prețul tău în euro" : isBasket(s) ? "Totalul tău în lei" : "Prețul tău în lei"}" value="${mine === null ? "" : typed(mine, s.currency)}"><span>${rent ? "€/lună" : eu ? "€" : "lei"}</span></div>
           <button style="width:100%;margin-top:12px">${mine === null ? "Trimite" : "Schimbă prețul"}</button>
         </form>
         <p class="small" id="pGC" style="margin:10px 0 0"></p>
@@ -71,7 +71,7 @@ function drawGuess(s: State, body: HTMLElement, guess: SendGuess): void {
   // for a property the timer and the messages sit in the price bar, always in view
   const echo = (text: string, ok: boolean): void => { $("pEcho").textContent = text; $("pEcho").className = ok ? "ok" : ""; };
   const sent = (v: number): void => {
-    if (eu) echo(`Ai trimis ${eur(v)}`, true);
+    if (eu) echo(`Ai trimis ${money(v, s.currency)}`, true);
     else $("pSent").innerHTML = `<div class="sent">Ai trimis <b>${lei(v)}</b><br><span class="small">Poți schimba până se dezvăluie prețul.</span></div>`;
   };
   if (mine !== null) sent(mine);
@@ -79,7 +79,7 @@ function drawGuess(s: State, body: HTMLElement, guess: SendGuess): void {
   if (s.screen === "solo" && !eu && window.matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true });
   if (home) bindHome(home, s.items[0]?.name ?? "");
   // large sums are easy to mistype: show the number as it was understood
-  if (eu) input.oninput = () => { const v = parseEur(input.value); echo(v ? `Adică ${eur(v)}` : "", false); };
+  if (eu) input.oninput = () => { const v = parseEur(input.value, s.currency); echo(v ? `Adică ${money(v, s.currency)}` : "", false); };
   $("pGF").onsubmit = (e) => {
     e.preventDefault();
     const v = parseMoney(input.value, s.currency);
@@ -102,7 +102,7 @@ function revealHTML(s: State, r: Reveal): string {
         <div class="pnx" id="pNx"></div>
         <div class="small">${unit(s)} ${s.round} din ${s.rounds}</div>
         ${itemsHTML(s, r)}
-        <div class="pricetag preal"><div class="what">${r.home ? "Prețul din anunț" : isBasket(s) ? "Totalul real" : "Prețul real"}</div>${priceTag(r.price, c)}${r.home ? homePerMeter(r.home) : ""}</div>
+        <div class="pricetag preal"><div class="what">${isRent(s) ? "Chiria din anunț" : r.home ? "Prețul din anunț" : isBasket(s) ? "Totalul real" : "Prețul real"}</div>${priceTag(r.price, c)}${r.home ? homePerMeter(r.home) : ""}</div>
         ${r.home ? `<p class="src">Sursa prețului: ${homeSource(r.source, r.home)}</p>` : ""}
         ${mine ? `<p style="margin:6px 0 14px">Tu ai zis ${money(mine.guess, c)}</p><div class="bigpts">+${mine.points}</div>${mine.fast ? `<p class="fastnote">Ai fost rapid: +${mine.fast} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte în runda asta. Total: ${myScore(s)}</p>` : `<p class="mut">N-ai trimis un preț în runda asta.</p><p>Total: <b>${myScore(s)}</b> puncte</p>`}
       </div>${s.screen === "phones" ? tablesHTML(s) : ""}`;

@@ -3,12 +3,12 @@ import { type Live, secondsLeft } from "./connection";
 import { $, draw, esc, find, show } from "./dom";
 import { bindHome, closeViewer, homeHTML, homePerMeter, homeSource } from "./home";
 import { Host } from "./host";
-import { lei, money, parseMoney, priceTag, typed } from "./money";
+import { isEur, lei, money, parseMoney, priceTag, typed } from "./money";
 import { bindKicks, kickHTML, lockText } from "./players";
 import type { Item, Reveal, State } from "./protocol";
 import { bindSetup, setupHTML } from "./setup";
 import { bindShare, shareHTML, siteText } from "./share";
-import { isBasket, isHome, nextLabel, unit } from "./words";
+import { isBasket, isHome, isRent, nextLabel, unit } from "./words";
 
 let host: Host;
 let screen = "";             // what is drawn: redrawn only when the round moves on
@@ -76,7 +76,7 @@ const lobbyHTML = (s: State): string => `
         <ol>
           <li>Scanați codul QR sau deschideți linkul primit. Altfel, deschideți ${siteText()} pe telefon și alegeți <b>Am un cod de joc</b>.</li>
           <li>Scrieți-vă numele și, dacă nu e deja completat, codul <b>${esc(s.code)}</b>.</li>
-          <li>${isHome(s) ? "Uitați-vă la poze și la detalii, apoi scrieți prețul cerut, în <b>euro</b>." : s.settings.mode === "basket" ? "La fiecare coș, scrieți <b>totalul</b> în lei pentru toate produsele din el." : "La fiecare produs, scrieți prețul în lei."} Cine e mai aproape ia mai multe puncte.</li>
+          <li>${isHome(s) ? `Uitați-vă la poze și la detalii, apoi scrieți ${isRent(s) ? "chiria pe lună" : "prețul cerut"}, în <b>euro</b>.` : s.settings.mode === "basket" ? "La fiecare coș, scrieți <b>totalul</b> în lei pentru toate produsele din el." : "La fiecare produs, scrieți prețul în lei."} Cine e mai aproape ia mai multe puncte.</li>
         </ol>
       </div>
 ${setupHTML(s)}
@@ -156,7 +156,7 @@ function renderSide(s: State): void {
   const list = [...s.players].sort((a, b) => a.name.localeCompare(b.name, "ro"));
   const guessing = s.phase === "guess";
   const rows = list.map(p => {
-    if (guessing && p.manual) return `<li>${esc(p.name)} <input id="${esc(fieldId(s, p.id))}" inputmode="decimal" autocomplete="off" placeholder="${s.currency === "eur" ? "€" : "lei"}" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
+    if (guessing && p.manual) return `<li>${esc(p.name)} <input id="${esc(fieldId(s, p.id))}" inputmode="decimal" autocomplete="off" placeholder="${isEur(s.currency) ? "€" : "lei"}" aria-label="Ghicitul lui ${esc(p.name)}"></li>`;
     const text = !guessing ? (p.manual ? "fără telefon" : "pe telefon") : p.answered ? "a introdus răspunsul" : "se gândește…";
     return `<li><span>${esc(p.name)}</span><span class="st${guessing && p.answered ? " done" : ""}">${text}</span>${guessing ? "" : kickHTML(p.id, p.name)}</li>`;
   });

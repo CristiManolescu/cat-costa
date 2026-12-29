@@ -1,7 +1,7 @@
 //! The products and properties, with their prices. They are built into the server from `api/data`
 //! and never sent to a screen before the reveal.
 
-use crate::protocol::{Category, HomeDetails, HomeReveal, PhotoCheck};
+use crate::protocol::{Category, Deal, HomeDetails, HomeReveal, PhotoCheck};
 use crate::scoring::{from_cents, to_cents};
 use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
@@ -9,6 +9,7 @@ use std::collections::{HashMap, HashSet};
 const SUPERMARKET: &str = include_str!("../../data/supermarket.json");
 const FAST_FOOD: &str = include_str!("../../data/fast-food.json");
 const HOMES: &str = include_str!("../../data/homes.json");
+const HOMES_RENT: &str = include_str!("../../data/homes-rent.json");
 const HOMES_EXAMPLE: &str = include_str!("../../data/homes-example.json");
 const SOURCES: &str = include_str!("../../data/sources.json");
 
@@ -64,11 +65,14 @@ pub struct Product {
     pub photo: String,
     pub source: String,
     pub category: Category,
+    /// for a property; everything else is to buy
+    pub deal: Deal,
     pub home: Option<(HomeDetails, HomeReveal)>,
 }
 
 pub struct Catalog {
     pub products: Vec<Product>,
+    /// the homes for sale are made up; homes to rent have no examples
     pub example_homes: bool,
     by_id: HashMap<String, usize>,
 }
@@ -76,14 +80,22 @@ pub struct Catalog {
 impl Catalog {
     /// Reads the files built into the server. An error means a mistake in `api/data`; the tests catch it.
     pub fn load() -> Result<Self, String> {
-        Self::parse(SUPERMARKET, FAST_FOOD, HOMES, HOMES_EXAMPLE, SOURCES)
+        Self::parse(
+            SUPERMARKET,
+            FAST_FOOD,
+            HOMES,
+            HOMES_EXAMPLE,
+            HOMES_RENT,
+            SOURCES,
+        )
     }
 
-    fn parse(
+    pub(crate) fn parse(
         market: &str,
         fast: &str,
         homes: &str,
         example: &str,
+        rent: &str,
         sources: &str,
     ) -> Result<Self, String> {
         let sources: HashMap<String, String> =
@@ -108,6 +120,7 @@ impl Catalog {
                     cents: to_cents(r.price),
                     source: source.clone(),
                     category,
+                    deal: Deal::Buy,
                     home: None,
                 });
             }
@@ -119,7 +132,16 @@ impl Catalog {
         if example_homes {
             rows = serde_json::from_str(example).map_err(|e| format!("homes-example.json: {e}"))?;
         }
-        products.extend(rows.into_iter().map(|r| home(r, example_homes)));
+        let rentals: Vec<HomeRow> =
+            serde_json::from_str(rent).map_err(|e| format!("homes-rent.json: {e}"))?;
+        // the same id in both files is found below, with the other ids
+        if let Some(r) =
+            (rentals.iter()).find(|r| r.url.is_some() && rows.iter().any(|sale| sale.url == r.url))
+        {
+            return Err(format!("{} is both for sale and to rent", r.id));
+        }
+        products.extend((rows.into_iter()).map(|r| home(r, Deal::Buy, example_homes)));
+        products.extend(rentals.into_iter().map(|r| home(r, Deal::Rent, false)));
 
         let mut by_id = HashMap::new();
         for (i, p) in products.iter().enumerate() {
@@ -143,6 +165,11 @@ impl Catalog {
 
     pub fn category(&self, category: Category) -> impl Iterator<Item = &Product> {
         self.products.iter().filter(move |p| p.category == category)
+    }
+
+    pub fn homes(&self, deal: Deal) -> impl Iterator<Item = &Product> {
+        self.category(Category::Home)
+            .filter(move |p| p.deal == deal)
     }
 
     /// The fast-food chains, in the order they are listed.
@@ -174,7 +201,7 @@ impl Catalog {
     }
 }
 
-fn home(r: HomeRow, example: bool) -> Product {
+fn home(r: HomeRow, deal: Deal, example: bool) -> Product {
     let area = |v: Option<f64>| v.map(|v| format!("{} m²", ro_number(v)));
     let number = |v: Option<u32>| v.map(|v| v.to_string());
     let facts = [
@@ -209,6 +236,7 @@ fn home(r: HomeRow, example: bool) -> Product {
         photo: photos.first().cloned().unwrap_or_default(),
         source,
         category: Category::Home,
+        deal,
         home: Some((
             HomeDetails {
                 photos,
@@ -288,10 +316,25 @@ mod tests {
     #[test]
     fn real_homes_replace_the_examples() {
         let real = r#"[{"id":"h","title":"Casă","city":"Iași","area":"Copou","price":100000,"usableArea":80,"photos":["https://x.ro/1.jpg"]}]"#;
-        let c = Catalog::parse("[]", "[]", real, HOMES_EXAMPLE, "{}").unwrap();
+        let c = Catalog::parse("[]", "[]", real, HOMES_EXAMPLE, "[]", "{}").unwrap();
         assert!(!c.example_homes);
         assert_eq!(c.products.len(), 1);
         assert_eq!(c.products[0].home.as_ref().unwrap().1.price_per_meter, 1250);
+    }
+
+    #[test]
+    fn a_home_is_for_sale_or_to_rent_but_not_both() {
+        let home = |id: &str, price: u32| {
+            format!(
+                r#"[{{"id":"{id}","title":"Casă","city":"Iași","area":"Copou","price":{price},"photos":["https://x.ro/1.jpg"],"url":"https://x.ro/{price}"}}]"#
+            )
+        };
+        let parse = |sale: &str, rent: &str| Catalog::parse("[]", "[]", sale, "[]", rent, "{}");
+        let c = parse(&home("a", 90_000), &home("b", 400)).unwrap();
+        assert_eq!(c.homes(Deal::Buy).count(), 1);
+        assert_eq!(c.homes(Deal::Rent).next().unwrap().id, "b");
+        assert!(parse(&home("a", 90_000), &home("a", 400)).is_err());
+        assert!(parse(&home("a", 90_000), &home("b", 90_000)).is_err());
     }
 
     #[test]

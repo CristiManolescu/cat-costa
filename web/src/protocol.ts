@@ -2,7 +2,15 @@
 
 export type Category = "super" | "fast" | "home";
 
-export type Choices = { chains: Array<string>, homes: number, exampleHomes: boolean, };
+export type Choices = { chains: Array<string>, 
+/**
+ * properties for sale
+ */
+homes: number, exampleHomes: boolean, 
+/**
+ * properties to rent; 0 = renting can't be chosen yet
+ */
+rentals: number, };
 
 /**
  * From a screen to the server. The first message must be `host` or `join`.
@@ -23,7 +31,15 @@ name: string | null, settings: Settings | null, };
  */
 export type CreatedGame = { code: string, token: string, };
 
-export type Currency = "lei" | "eur";
+/**
+ * `Rent` = euros a month
+ */
+export type Currency = "lei" | "eur" | "rent";
+
+/**
+ * For properties: to buy, or to rent.
+ */
+export type Deal = "buy" | "rent";
 
 export type ErrorCode = "notFound" | "locked" | "full" | "removed" | "badMessage";
 
@@ -102,6 +118,10 @@ export type ServerMessage = { "type": "welcome", token: string, } | { "type": "s
  * What the host chooses before a game.
  */
 export type Settings = { category: Category, mode: Mode, 
+/**
+ * only used for properties; choices saved on a device before this existed don't have it
+ */
+deal: Deal, 
 /**
  * fast-food chains; empty = all
  */

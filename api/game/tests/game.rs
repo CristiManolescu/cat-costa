@@ -371,6 +371,7 @@ fn settings_are_checked() {
             settings: Settings {
                 category,
                 mode,
+                deal: Deal::Buy,
                 chains,
                 rounds,
                 timer,

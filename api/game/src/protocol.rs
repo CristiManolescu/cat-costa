@@ -32,14 +32,22 @@ message! {
     #[derive(Copy, Eq)]
     pub enum Phase { Lobby, Guess, Reveal, Final }
 
+    /// For properties: to buy, or to rent.
+    #[derive(Copy, Eq, Default)]
+    pub enum Deal { #[default] Buy, Rent }
+
+    /// `Rent` = euros a month
     #[derive(Copy, Eq)]
-    pub enum Currency { Lei, Eur }
+    pub enum Currency { Lei, Eur, Rent }
 
     /// What the host chooses before a game.
     #[derive(Eq)]
     pub struct Settings {
         pub category: Category,
         pub mode: Mode,
+        /// only used for properties; choices saved on a device before this existed don't have it
+        #[serde(default)]
+        pub deal: Deal,
         /// fast-food chains; empty = all
         pub chains: Vec<String>,
         pub rounds: u32,
@@ -196,7 +204,14 @@ message! {
     /// The player on this phone.
     pub struct You { pub id: String, pub name: String, pub guess: Option<f64> }
 
-    pub struct Choices { pub chains: Vec<String>, pub homes: u32, pub example_homes: bool }
+    pub struct Choices {
+        pub chains: Vec<String>,
+        /// properties for sale
+        pub homes: u32,
+        pub example_homes: bool,
+        /// properties to rent; 0 = renting can't be chosen yet
+        pub rentals: u32,
+    }
 
     pub struct PastRound {
         pub items: Vec<Item>,
@@ -216,6 +231,7 @@ impl Default for Settings {
         Self {
             category: Category::Super,
             mode: Mode::Single,
+            deal: Deal::Buy,
             chains: Vec::new(),
             rounds: 10,
             timer: 30,

@@ -6,7 +6,7 @@ import { money } from "./money";
 import { renderPlayer } from "./player";
 import type { Settings, State } from "./protocol";
 import { bindSetup, setupHTML } from "./setup";
-import { nextLabel } from "./words";
+import { isRent, nextLabel } from "./words";
 
 let host: Host;
 export const leaveSolo = (): void => host.leave();
@@ -55,7 +55,7 @@ function controlsHTML(s: State): string {
 
 /** the best score is kept separately for each kind of game, on this device only */
 function saveBest(s: State, score: number): number {
-  const key = [s.settings.category, s.settings.mode, s.rounds].join(":"), all = store.get<Record<string, number>>("cc-best") ?? {};
+  const key = [s.settings.category, isRent(s) ? "rent" : s.settings.mode, s.rounds].join(":"), all = store.get<Record<string, number>>("cc-best") ?? {};
   const before = Number(all[key]) || 0;
   if (score > before) store.set("cc-best", { ...all, [key]: score });
   return before;

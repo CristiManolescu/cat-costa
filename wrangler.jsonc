@@ -2,6 +2,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cat-costa",
+  // the owner's Cloudflare account; not a secret
+  "account_id": "1a6bc4244f7389ae74c5b146f9ea1e24",
   "compatibility_date": "2026-12-15",
   "main": "api/worker/build/index.js",
   "build": {

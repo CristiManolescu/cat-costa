@@ -125,6 +125,9 @@ test("properties: photos, details, prices in euros", async ({ browser }) => {
   await tv.getByLabel("Categorie").selectOption("home");
   await expect(tv.locator(".badge.wip")).toHaveText("În lucru");
   await expect(tv.getByLabel("Timp pe proprietate")).toHaveValue("90");
+  // no listings to rent yet
+  await expect(tv.getByLabel("Tip")).toHaveValue("buy");
+  await expect(tv.getByRole("option", { name: "De închiriat (în curând)" })).toBeDisabled();
   await tv.getByRole("button", { name: "Începe jocul" }).click();
   await expect(tv.locator(".rnd")).toContainText("Proprietatea 1 din 3");
   for (const screen of [tv, ana]) {
