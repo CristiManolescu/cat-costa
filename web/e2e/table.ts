@@ -7,7 +7,7 @@ const PHONE = { width: 412, height: 860 }, TV = { width: 1440, height: 810 };
 export async function device(browser: Browser, hash: string, kind: "tv" | "phone" = "phone"): Promise<Page> {
   const context = await browser.newContext({ viewport: kind === "tv" ? TV : PHONE });
   // no other site is asked for anything; a photo from there becomes a grey picture
-  await context.route((url) => url.protocol === "https:", (route) =>
+  await context.route((url) => url.protocol === "https:" && url.origin !== process.env.BASE_URL, (route) =>
     route.request().resourceType() === "image"
       ? route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"><path fill="#999" d="M0 0h4v3H0z"/></svg>' })
       : route.abort());

@@ -75,6 +75,8 @@ Both rebuild when you change a file. No Cloudflare account is needed: games and 
 
 GitHub Actions checks every pull request (`.github/workflows/checks.yml`) and publishes every push to `main` on Cloudflare (`deploy.yml`), using `wrangler.jsonc`. It needs a Cloudflare API token, saved in the repository as the secret `CLOUDFLARE_API_TOKEN`. The automatic builds in the Cloudflare dashboard must be off, because they can't build Rust.
 
+**Test site:** `pnpm release:test` publishes the current branch at https://test.catcostapretul.ro, a separate Worker (`cat-costa-test`, the `test` environment in `wrangler.jsonc`) with its own games and statistics database. It is run by hand and needs `wrangler login` with access to the owner's Cloudflare account, Rust with the `wasm32-unknown-unknown` target, and `worker-build` (versions in `deploy.yml`). When to use it: see [CLAUDE.md](CLAUDE.md).
+
 ## Data
 
 320 supermarket products (80 each from Lidl, Kaufland, Carrefour and Auchan) and 231 fast-food products, all with photos.

@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 // Needs the game running: `pnpm dev`, or `docker compose up`.
+// Against the test site: BASE_URL=https://test.catcostapretul.ro pnpm test:e2e
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
