@@ -23,5 +23,20 @@
     { "name": "JOIN_LIMIT", "namespace_id": "2602", "simple": { "limit": 150, "period": 60 } }
   ],
   // log errors only, not each request, so visitors' details aren't kept in the logs
-  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  // the test copy at test.catcostapretul.ro (`pnpm release:test`): its own games, statistics and limits
+  "env": {
+    "test": {
+      "name": "cat-costa-test",
+      "routes": [{ "pattern": "test.catcostapretul.ro", "custom_domain": true }],
+      "workers_dev": false,
+      "preview_urls": false,
+      "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+      "d1_databases": [{ "binding": "DB", "database_name": "cat-costa-stats-test", "database_id": "72c2ce82-b733-424f-bede-e3d0977de2de" }],
+      "ratelimits": [
+        { "name": "CREATE_LIMIT", "namespace_id": "2611", "simple": { "limit": 10, "period": 60 } },
+        { "name": "JOIN_LIMIT", "namespace_id": "2612", "simple": { "limit": 150, "period": 60 } }
+      ]
+    }
+  }
 }
