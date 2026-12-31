@@ -9,6 +9,17 @@ See [README.md](README.md) for how the game works and [TODO.md](TODO.md) for wha
 - Say in the PR what changed and how it was tested.
 - Don't merge the PR unless the owner asks for it.
 
+## Risky changes go on the test site first
+
+https://test.catcostapretul.ro is a separate Worker (`cat-costa-test`) with its own games and statistics, so nothing there reaches real players. It now runs PR #13, and its settings (the `test` environment in `wrangler.jsonc`) work only with that version, so they will be added after #13 is merged. Until then, ask the owner before putting anything else there.
+
+- Use it before merging a change to: the server, the messages or the connection, `wrangler.jsonc`, the database, the security headers, or the build and deployment. Also for large changes, or when unsure.
+- Small changes (texts, styles, products, docs) don't need it.
+- Changes to Durable Object classes always need it: once they are live, Cloudflare can't roll back to an earlier version.
+- Test there with automated tests where they exist, then ask the owner to play a game on real phones. Say in the PR what was tested.
+- It holds one version at a time. Before replacing it, check that nobody is testing another PR.
+- Never test with a plain `wrangler deploy`: it publishes on the live site.
+
 ## Commit names
 
 Start every commit message and PR title with its type (a squash merge can use the PR title as the commit name):
