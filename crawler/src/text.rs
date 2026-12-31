@@ -240,6 +240,10 @@ pub fn redact(s: &str, amounts: &[u32]) -> String {
     let s = re!(r"(?i)(?:€|\beuro?\b)\s*:?\s*\d[\d.,]+").replace_all(&s, PRICE_MASK);
     let s = re!(r"(?i)\b(chiri[ae]\w*|pre[tțţ]\w*|garan[tțţ]i[ea]\w*)(\s*[:\-–=]?\s*)\d[\d.,]{2,}")
         .replace_all(&s, format!("${{1}}${{2}}{PRICE_MASK}"));
+    // the first half of "400-450 euro", and "800 garanție"
+    let s = re!(r"\d[\d.,]*\s*[-–]\s*\[preț ascuns\]").replace_all(&s, PRICE_MASK);
+    let s =
+        re!(r"(?i)\b\d[\d.,]*\d{2}(\s*garan[tțţ])").replace_all(&s, format!("{PRICE_MASK}${{1}}"));
     let mut s = s.into_owned();
     for &n in amounts.iter().filter(|n| **n >= 100) {
         // 1250000 is also written 1.250.000, 1 250 000 or 1,250,000.
@@ -331,6 +335,9 @@ mod tests {
             "90 mii euro",
             "90 de mii de euro",
             "120k €",
+            "Chirie: 400-450 euro",
+            "350 - 420 €",
+            "800garantia",
         ] {
             let r = redact(s, &[420]);
             assert!(!r.chars().any(|c| c.is_ascii_digit()), "{s} -> {r}");

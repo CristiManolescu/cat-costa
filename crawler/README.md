@@ -5,6 +5,7 @@ Fills the game's *Imobiliare* category with listings from storia.ro and olx.ro.
 ```sh
 pnpm homes                  # 50 for sale and 50 to rent; about 3 minutes, needs only Docker
 pnpm homes --mode rent --cities cluj-napoca,sibiu --max-price 900
+pnpm homes --add --limit 250 # 250 more of each, next to the ones already there
 pnpm homes --help           # all the options
 ```
 
@@ -13,7 +14,7 @@ pnpm homes --help           # all the options
 | `api/data/homes.json`, `api/data/homes-rent.json` | full listings, which the game uses |
 | `crawler/output/imobiliare-links-*.json` | links to imobiliare.ro listings, **without prices**, to look for listings by hand; not in git |
 
-A run replaces the storia.ro and olx.ro listings in these files and keeps all the others, so listings added by hand stay.
+A run replaces the storia.ro and olx.ro listings in these files and keeps all the others, so listings added by hand stay. With `--add` it replaces nothing, and skips the homes that are already there.
 With `pnpm dev` running, the server picks up the new listings by itself. To go back to the committed ones: `git restore api/data/homes.json api/data/homes-rent.json`.
 
 ## Before you commit the listings

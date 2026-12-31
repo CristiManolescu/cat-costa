@@ -12,6 +12,7 @@ use cities::{City, parse_city};
 use clap::{ArgAction, Parser};
 use http::{Blocked, Http};
 use model::{Home, Kind, Link, Mode, Source};
+use serde_json::Value;
 use std::{
     collections::{BTreeMap, HashMap, HashSet, VecDeque},
     fs,
@@ -28,6 +29,9 @@ pub struct Args {
     /// Homes for sale, to rent, or both, comma-separated
     #[arg(long, value_enum, value_delimiter = ',', default_value = "sale,rent")]
     mode: Vec<Mode>,
+    /// Keep the listings from earlier runs and add new ones to them
+    #[arg(long)]
+    add: bool,
     /// How many full listings to collect, for each mode
     #[arg(long, default_value_t = 50)]
     limit: usize,
@@ -137,12 +141,12 @@ fn main() -> Result<()> {
 fn run(http: &Http, args: &Args, mode: Mode, rate: &Rate) -> Result<()> {
     let homes_file = args.data_dir.join(mode.homes_file());
     // Before the crawl, so a wrong folder or a broken file shows at once.
-    let (kept, replaced) = store::read(&homes_file)?;
+    let (kept, replaced) = store::read(&homes_file, args.add)?;
 
     let (mut homes, (links, areas)) = std::thread::scope(|s| {
         let links = s.spawn(|| collect_links(http, args, mode));
         (
-            collect_homes(http, args, mode, rate),
+            collect_homes(http, args, mode, rate, &kept),
             links.join().expect("imobiliare.ro thread panicked"),
         )
     });
@@ -156,7 +160,7 @@ fn run(http: &Http, args: &Args, mode: Mode, rate: &Rate) -> Result<()> {
         store::write(&homes_file, &kept, &homes)?;
         store::remove_unused_photos(&args.public_dir, &replaced, &homes);
         println!(
-            "wrote {}: {} listings, and kept {} added by hand",
+            "wrote {}: {} new listings, and kept {}",
             homes_file.display(),
             homes.len(),
             kept.len()
@@ -250,16 +254,21 @@ struct Found {
     by_city: HashMap<&'static str, usize>,
 }
 
+/// The same for two ads of one home.
+pub fn twin(city: &str, price: u32, area: u32, rooms: u32) -> String {
+    format!("{city}/{price}/{area}/{rooms}")
+}
+
 impl Found {
     /// Adds the home unless it is already there: the same one is often posted
     /// on both sites, or twice on one.
     fn add(&mut self, home: Home, kind: Kind, city: &'static City) -> bool {
-        let twin = format!(
-            "{kind:?}/{}/{}/{}/{}",
-            city.key, home.price, home.usable_area, home.rooms
-        );
+        let twin = twin(city.key, home.price, home.usable_area, home.rooms);
         let id = home.storia_id.clone().unwrap_or_else(|| home.url.clone());
-        if self.seen.contains(&twin) || self.seen.contains(&id) {
+        if [&twin, &id, &home.url]
+            .iter()
+            .any(|k| self.seen.contains(*k))
+        {
             return false;
         }
         self.seen.extend([twin, id]);
@@ -270,7 +279,7 @@ impl Found {
     }
 }
 
-fn collect_homes(http: &Http, args: &Args, mode: Mode, rate: &Rate) -> Vec<Home> {
+fn collect_homes(http: &Http, args: &Args, mode: Mode, rate: &Rate, kept: &[Value]) -> Vec<Home> {
     let mut sources: Vec<_> = args
         .sources
         .iter()
@@ -298,7 +307,10 @@ fn collect_homes(http: &Http, args: &Args, mode: Mode, rate: &Rate) -> Vec<Home>
                 .collect()
         })
         .collect();
-    let found = Mutex::new(Found::default());
+    let found = Mutex::new(Found {
+        seen: kept.iter().flat_map(store::keys).collect(),
+        ..Default::default()
+    });
 
     // Each site gets an equal share and its own thread...
     std::thread::scope(|s| {

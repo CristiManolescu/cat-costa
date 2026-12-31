@@ -1,6 +1,6 @@
 //! The game's listing files. The crawler replaces its own listings and keeps those added by hand.
 
-use crate::model::Home;
+use crate::{model::Home, storia, text, twin};
 use anyhow::{Context, Result};
 use serde::Serialize;
 use serde_json::Value;
@@ -17,8 +17,9 @@ fn is_crawled(row: &Value) -> bool {
         .any(|site| url.starts_with(site))
 }
 
-/// The listings in a file: those to keep, and the crawler's own from an earlier run.
-pub fn read(file: &Path) -> Result<(Vec<Value>, Vec<Value>)> {
+/// The listings in a file: those to keep, and those to replace, which are the crawler's own
+/// from an earlier run unless `keep_all`.
+pub fn read(file: &Path, keep_all: bool) -> Result<(Vec<Value>, Vec<Value>)> {
     let text = fs::read_to_string(file).with_context(|| {
         format!(
             "reading {}; run this from the root of the repository",
@@ -27,7 +28,27 @@ pub fn read(file: &Path) -> Result<(Vec<Value>, Vec<Value>)> {
     })?;
     let rows: Vec<Value> =
         serde_json::from_str(&text).with_context(|| format!("reading {}", file.display()))?;
-    Ok(rows.into_iter().partition(|row| !is_crawled(row)))
+    Ok(rows
+        .into_iter()
+        .partition(|row| keep_all || !is_crawled(row)))
+}
+
+/// What `Found` recognises a listing by, for one that is already in the file.
+pub fn keys(row: &Value) -> Vec<String> {
+    let number = |field: &str| row[field].as_f64().map(|n| n.round() as u32);
+    let mut keys = vec![];
+    if let Some(url) = row["url"].as_str() {
+        keys.push(storia::storia_id(url).unwrap_or_else(|| url.into()));
+    }
+    if let (Some(city), Some(price), Some(area), Some(rooms)) = (
+        row["city"].as_str(),
+        number("price"),
+        number("usableArea"),
+        number("rooms"),
+    ) {
+        keys.push(twin(&text::slug(city), price, area, rooms));
+    }
+    keys
 }
 
 pub fn write<T: Serialize>(file: &Path, kept: &[Value], new: &[T]) -> Result<()> {
@@ -71,13 +92,24 @@ mod tests {
         let crawled = json!({"id": "old", "url": "https://www.olx.ro/d/oferta/x.html"});
         let unsourced = json!({"id": "friend"});
         fs::write(&file, json!([by_hand, crawled, unsourced]).to_string()).unwrap();
-        let (kept, replaced) = read(&file).unwrap();
+        let (kept, replaced) = read(&file, true).unwrap();
+        assert_eq!((kept.len(), replaced.len()), (3, 0));
+        let (kept, replaced) = read(&file, false).unwrap();
         assert_eq!(kept, [by_hand.clone(), unsourced.clone()]);
         assert_eq!(replaced, [crawled]);
         write(&file, &kept, &[json!({"id": "new"})]).unwrap();
         let rows: Vec<Value> = serde_json::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
         fs::remove_file(&file).unwrap();
         assert_eq!(rows, [by_hand, unsourced, json!({"id": "new"})]);
+    }
+
+    #[test]
+    fn recognises_a_home_already_there() {
+        let row = json!({"city": "Cluj-Napoca", "price": 450, "usableArea": 54.0, "rooms": 2,
+            "url": "https://www.storia.ro/ro/oferta/a-b-IDJBov"});
+        assert_eq!(keys(&row), ["JBov", &twin("cluj-napoca", 450, 54, 2)]);
+        let row = json!({"id": "x", "url": "https://www.olx.ro/d/oferta/x.html"});
+        assert_eq!(keys(&row), ["https://www.olx.ro/d/oferta/x.html"]);
     }
 
     #[test]
