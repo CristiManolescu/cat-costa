@@ -82,7 +82,7 @@ GitHub Actions checks every pull request (`.github/workflows/checks.yml`) and pu
 - Supermarket prices: official sites only (lidl.ro, kaufland.ro, carrefour.ro, auchan.ro, Dec 2026). For products on offer when collected on 25 Dec 2026, the game uses the regular (crossed-out) price. Keep the number of products per store equal.
 - Fast-food prices: official sites only (kfc.ro, taco-bell.ro, mesopotamia.ro, noodlepack.ro, Dec 2026). Never delivery apps.
 - **Exception: McDonald's.** mcdonalds.ro shows no prices, so its 70 prices come from a PriceListo PDF file (pricelisto.com). The game shows pricelisto.com as the source. The PDF is in the repository (`api/data/mcdonalds-ro-menu-prices.pdf`) as the source for these prices. Photos are linked from mcdonalds.ro.
-- **Properties: only examples for now.** The 3 homes in `api/data/homes-example.json` are made up, with made-up prices, and are marked "Exemplu" on screen. They disappear once a real listing is added. Their photos are CC0 ([credits](web/public/img/homes/CREDITS.md)). The crawler can collect real ones, but why none are published yet: see [TODO.md](TODO.md).
+- **Properties:** 300 homes for sale and 300 to rent, collected from storia.ro and olx.ro with `pnpm homes` (Dec 2026), 30 of each in 10 cities. Prices are the asking prices. Photos load from the two sites and stop working when an ad expires; check them at `#verifica`. Publishing them needs permission: see [TODO.md](TODO.md). The made-up homes in `api/data/homes-example.json` are used only when `homes.json` is empty.
 - Chains and items left out for now: see [TODO.md](TODO.md).
 
 Product photos come from the stores' and chains' websites and are used for a private game.
