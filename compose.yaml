@@ -1,0 +1,59 @@
+# Local development only.
+#   docker compose up --watch   the whole game at http://localhost:5173
+#   pnpm dev                    only the server here; the site runs next to it, outside Docker
+#   pnpm homes                  collect property listings (crawler/README.md)
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - api-state:/app/.wrangler   # running games and the local statistics
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8787/api/photos", "-o", "/dev/null"]
+      start_period: 90s
+      start_interval: 1s
+      interval: 30s
+    init: true
+    develop:
+      watch:
+        - { action: sync, path: api/game/src, target: /app/api/game/src }
+        - { action: sync, path: api/worker/src, target: /app/api/worker/src }
+        - { action: sync, path: api/data, target: /app/api/data }
+        - { action: rebuild, path: api/Cargo.lock }
+        - { action: rebuild, path: wrangler.jsonc }
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    environment:
+      API_URL: http://api:8787
+    ports:
+      - "5173:5173"   # also open to phones on the same Wi-Fi
+    depends_on:
+      api:
+        condition: service_healthy
+    init: true
+    develop:
+      watch:
+        - { action: sync, path: web/src, target: /app/web/src }
+        - { action: sync, path: web/public, target: /app/web/public }
+        - { action: sync, path: web/index.html, target: /app/web/index.html }
+        - { action: rebuild, path: pnpm-lock.yaml }
+
+  # runs only when asked for by name
+  crawler:
+    profiles: [homes]
+    build: ./crawler
+    user: "${UID:-1000}:${GID:-1000}"   # your own user, so the files stay yours
+    volumes:
+      - ./api/data:/repo/api/data
+      - ./web/public/img/homes:/repo/web/public/img/homes
+      - ./crawler/output:/repo/crawler/output
+    init: true
+
+volumes:
+  api-state:

@@ -1,0 +1,28 @@
+{
+  "name": "cat-costa",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.4.2",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:api": "docker compose up --build --watch api",
+    "dev:web": "pnpm --filter web dev",
+    "homes": "docker compose run --rm --build crawler",
+    "build": "pnpm --filter web build",
+    "typecheck": "pnpm --filter web typecheck",
+    "lint": "pnpm --filter web lint",
+    "test": "pnpm --filter web test",
+    "test:api": "cargo test --manifest-path api/Cargo.toml -p game",
+    "test:crawler": "cargo test --manifest-path crawler/Cargo.toml",
+    "test:e2e": "pnpm --filter web test:e2e",
+    "types": "TS_RS_EXPORT_DIR=../../web/src cargo test --quiet --manifest-path api/Cargo.toml -p game --features ts --lib export_bindings",
+    "release": "pnpm build && wrangler deploy",
+    "release:test": "pnpm build && node web/test-copy.mjs && wrangler deploy --env test"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

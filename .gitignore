@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+crawler/output/*
+!crawler/output/.gitkeep
+api/worker/build/
+.wrangler/
+.claude/
+web/test-results/
+web/playwright-report/

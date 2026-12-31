@@ -1,0 +1,14 @@
+[package]
+name = "game"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ts-rs = { version = "12", optional = true, features = ["no-serde-warnings"] }
+
+[features]
+# writes web/src/protocol.ts from src/protocol.rs (pnpm types)
+ts = ["dep:ts-rs"]

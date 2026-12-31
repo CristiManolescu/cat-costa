@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/dist
+**/target
+**/.wrangler
+api/worker/build
+web/test-results
+web/playwright-report
+*.pdf
