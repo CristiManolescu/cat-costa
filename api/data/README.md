@@ -29,13 +29,15 @@ While `homes-rent.json` is empty, "De închiriat" can't be chosen in the game.
 For the homes for sale there are examples. While `homes.json` is empty, the game uses `homes-example.json`: made-up homes with made-up
 prices, always marked "Exemplu" on screen. As soon as `homes.json` has one listing, the examples are gone.
 
-Before adding a listing:
+`pnpm homes` fills both files with listings from storia.ro and olx.ro; see [the crawler](../../crawler/README.md). Its listings break the rules below, so they are for playing on your own computer: don't commit them without permission.
+
+Before adding a listing to the live site:
 
 - storia.ro forbids republishing its listings without written consent ([storia.ro/reguli](https://www.storia.ro/reguli/), 5.9 and 5.10).
 - Photos belong to whoever posted them: use your own, or ones you have permission for.
 - Write the description in your own words. No price (it spoils the game), no agent name, phone number or exact address.
 
-Only `id`, `title`, `city`, `area`, `price` and `photos` are required; leave out what the listing doesn't say.
+Only `id`, `title`, `city`, `price` and `photos` are required; leave out what the listing doesn't say.
 
 ```json
 {
@@ -55,5 +57,5 @@ Only `id`, `title`, `city`, `area`, `price` and `photos` are required; leave out
 }
 ```
 
-`price` is in euros (in `homes-rent.json`: the rent for a month) and the areas in m². `floor` is for an apartment, `levels` for a house. At most 20 photos, the best one first.
+`price` is in euros (in `homes-rent.json`: the rent for a month) and the areas in m². `floor` is for an apartment, `levels` for a house. `yearRange` ("1977 – 1990") is for a listing without an exact `year`. At most 20 photos, the best one first.
 `source` and `url` are shown only after the reveal.

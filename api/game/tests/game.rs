@@ -410,11 +410,13 @@ fn rounds_use_the_chosen_products() {
         Screen::Tv,
         Settings {
             category: Category::Home,
+            rounds: 30,
             ..Settings::default()
         },
     );
     t.start();
-    assert_eq!(t.see(&t.host).rounds, 3);
+    let homes = t.catalog.homes(Deal::Buy).count();
+    assert_eq!(t.see(&t.host).rounds as usize, homes.min(30));
     // baskets: 4-5 products, none twice while there are others left
     let mut t = Table::new(
         Screen::Tv,

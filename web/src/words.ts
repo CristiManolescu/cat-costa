@@ -12,3 +12,5 @@ export const nextLabel = (s: State): string =>
   s.round < s.rounds ? nextUnit(s) : s.screen === "solo" ? "Vezi rezultatul" : "Vezi clasamentul";
 /** in the countdown on the phones */
 export const nextUp = (s: State): string => (s.round < s.rounds ? nextUnit(s) : "Clasamentul");
+/** 5 proprietăți, 19 proprietăți, but 20 de proprietăți, 101 proprietăți */
+export const de = (n: number): string => (n % 100 === 0 || n % 100 >= 20 ? " de" : "");

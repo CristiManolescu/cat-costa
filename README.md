@@ -37,6 +37,8 @@ Ctrl+C stops both. To run them in separate terminals: `pnpm dev:api` and `pnpm d
 
 Both rebuild when you change a file. No Cloudflare account is needed: games and statistics stay on your computer (`docker compose down -v` deletes them).
 
+**Real properties:** `pnpm homes` collects 50 homes for sale and 50 to rent for *Imobiliare*, from storia.ro and olx.ro. They are for games on your own computer; read [the crawler's README](crawler/README.md) before committing them.
+
 **With real phones:** open the game on the computer at `http://<the computer's IP address>:5173`, not at `localhost`. Then the QR code works for phones on the same Wi-Fi.
 
 | Command | What it checks |
@@ -44,6 +46,7 @@ Both rebuild when you change a file. No Cloudflare account is needed: games and 
 | `pnpm typecheck`, `pnpm lint`, `pnpm test` | the site |
 | `pnpm test:api` | the rules, the scoring and the product data (needs Rust) |
 | `pnpm test:e2e` | whole games in browsers, with the game running; once before: `pnpm --filter web exec playwright install chromium` |
+| `pnpm test:crawler` | the property crawler (needs Rust) |
 | `pnpm types` | writes `web/src/protocol.ts` again after a change in `api/game/src/protocol.rs` (needs Rust) |
 
 ## Tech
@@ -58,6 +61,7 @@ Both rebuild when you change a file. No Cloudflare account is needed: games and 
   - `game/`: the rules and scoring, without anything about Cloudflare. `src/protocol.rs` has every message, `src/view.rs` decides what each screen may see.
   - `worker/`: connections, clock and storage. Each game is a [Durable Object](https://developers.cloudflare.com/durable-objects/), found by its 4-letter code.
   - `data/`: the products and prices; see [its README](api/data/README.md).
+- `crawler/`: collects property listings for `api/data/`, in Rust; see [its README](crawler/README.md).
 - How a round works: the server sends the product without its price, collects the guesses until the time is up or everyone answered, gives the points, and only then sends the price. The host's device only shows the game and sends the button presses.
 - Fair play:
   - No device has a price before the reveal, not even the host's. Prices aren't in the site's files either.
@@ -78,7 +82,7 @@ GitHub Actions checks every pull request (`.github/workflows/checks.yml`) and pu
 - Supermarket prices: official sites only (lidl.ro, kaufland.ro, carrefour.ro, auchan.ro, Dec 2026). For products on offer when collected on 25 Dec 2026, the game uses the regular (crossed-out) price. Keep the number of products per store equal.
 - Fast-food prices: official sites only (kfc.ro, taco-bell.ro, mesopotamia.ro, noodlepack.ro, Dec 2026). Never delivery apps.
 - **Exception: McDonald's.** mcdonalds.ro shows no prices, so its 70 prices come from a PriceListo PDF file (pricelisto.com). The game shows pricelisto.com as the source. The PDF is in the repository (`api/data/mcdonalds-ro-menu-prices.pdf`) as the source for these prices. Photos are linked from mcdonalds.ro.
-- **Properties: only examples for now.** The 3 homes in `api/data/homes-example.json` are made up, with made-up prices, and are marked "Exemplu" on screen. They disappear once a real listing is added. Their photos are CC0 ([credits](web/public/img/homes/CREDITS.md)). Why there are no listings from storia.ro and imobiliare.ro yet: see [TODO.md](TODO.md).
+- **Properties:** 300 homes for sale and 300 to rent, collected from storia.ro and olx.ro with `pnpm homes` (Dec 2026), 30 of each in 10 cities. Prices are the asking prices. Photos load from the two sites and stop working when an ad expires; check them at `#verifica`. Publishing them needs permission: see [TODO.md](TODO.md). The made-up homes in `api/data/homes-example.json` are used only when `homes.json` is empty.
 - Chains and items left out for now: see [TODO.md](TODO.md).
 
 Product photos come from the stores' and chains' websites and are used for a private game.

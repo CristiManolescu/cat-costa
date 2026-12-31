@@ -34,7 +34,7 @@ struct HomeRow {
     id: String,
     title: String,
     city: String,
-    area: String,
+    area: Option<String>,
     price: f64,
     photos: Vec<String>,
     usable_area: Option<f64>,
@@ -45,6 +45,7 @@ struct HomeRow {
     floor: Option<String>,
     levels: Option<String>,
     year: Option<u32>,
+    year_range: Option<String>,
     layout: Option<String>,
     furnishing: Option<String>,
     heating: Option<String>,
@@ -209,7 +210,7 @@ fn home(r: HomeRow, deal: Deal, example: bool) -> Product {
         ("Camere", number(r.rooms)),
         ("Etaj", r.floor),
         ("Regim de înălțime", r.levels),
-        ("An construcție", number(r.year)),
+        ("An construcție", number(r.year).or(r.year_range)),
         ("Teren", area(r.land_area)),
         ("Suprafață construită", area(r.built_area)),
         ("Băi", number(r.baths)),
@@ -230,7 +231,10 @@ fn home(r: HomeRow, deal: Deal, example: bool) -> Product {
     Product {
         id: r.id,
         name: r.title,
-        size: format!("{}, {}", r.city, r.area),
+        size: match r.area {
+            Some(area) => format!("{}, {area}", r.city),
+            None => r.city.clone(),
+        },
         store: r.city,
         cents,
         photo: photos.first().cloned().unwrap_or_default(),
@@ -320,6 +324,18 @@ mod tests {
         assert!(!c.example_homes);
         assert_eq!(c.products.len(), 1);
         assert_eq!(c.products[0].home.as_ref().unwrap().1.price_per_meter, 1250);
+    }
+
+    #[test]
+    fn a_listing_can_leave_out_the_area_and_the_exact_year() {
+        let rent = r#"[{"id":"h","title":"Garsonieră","city":"Iași","price":300,"yearRange":"1977 – 1990","photos":["https://x.ro/1.jpg"]}]"#;
+        let c = Catalog::parse("[]", "[]", "[]", "[]", rent, "{}").unwrap();
+        assert_eq!(c.products[0].size, "Iași");
+        let facts = &c.products[0].home.as_ref().unwrap().0.facts;
+        assert_eq!(
+            facts[..],
+            [("An construcție".to_owned(), "1977 – 1990".to_owned())]
+        );
     }
 
     #[test]

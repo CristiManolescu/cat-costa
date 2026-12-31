@@ -1,6 +1,7 @@
 # Local development only.
 #   docker compose up --watch   the whole game at http://localhost:5173
 #   pnpm dev                    only the server here; the site runs next to it, outside Docker
+#   pnpm homes                  collect property listings (crawler/README.md)
 services:
   api:
     build:
@@ -42,6 +43,17 @@ services:
         - { action: sync, path: web/public, target: /app/web/public }
         - { action: sync, path: web/index.html, target: /app/web/index.html }
         - { action: rebuild, path: pnpm-lock.yaml }
+
+  # runs only when asked for by name
+  crawler:
+    profiles: [homes]
+    build: ./crawler
+    user: "${UID:-1000}:${GID:-1000}"   # your own user, so the files stay yours
+    volumes:
+      - ./api/data:/repo/api/data
+      - ./web/public/img/homes:/repo/web/public/img/homes
+      - ./crawler/output:/repo/crawler/output
+    init: true
 
 volumes:
   api-state:
