@@ -66,13 +66,13 @@ function finalHTML(s: State): string {
   const precision = Math.round(h.reduce((t, r) => t + r.precision, 0) / (h.length || 1));
   const best = score <= before ? `Recordul tău: <b>${before} p</b>` : before ? `<b>Record nou!</b> Înainte aveai ${before} p.` : "Ăsta e primul tău record la jocul ăsta.";
   return `
-    <div class="pcard">
+    <div class="pcard fin">
       <h2>Gata jocul!</h2>
       <div class="bigpts">${score} p</div>
       <p class="mut" style="margin:4px 0 14px">din ${h.length * 150} posibile</p>
       <p style="margin:0">Precizie medie: <b>${precision}%</b></p>
       <p style="margin:4px 0 0">${best}</p>
     </div>
-    <h3 style="margin:20px 0 10px">Răspunsurile tale</h3>
-    <div class="bprices recap">${h.map(r => `<div><img src="${esc(r.items[0]?.photo)}" alt=""><span>${esc(r.items.length > 1 ? `Coș de ${r.items.length} produse` : r.items[0]?.name)}<small>${r.guess !== null ? `Ai zis ${money(r.guess, c)}, costă ${money(r.price, c)}` : `Fără răspuns, costă ${money(r.price, c)}`}</small></span><b>+${r.points}</b></div>`).join("")}</div>`;
+    <div class="recapbox"><h3>Răspunsurile tale</h3>
+    <div class="bprices recap">${h.map(r => `<div><img src="${esc(r.items[0]?.photo)}" alt=""><span>${esc(r.items.length > 1 ? `Coș de ${r.items.length} produse` : r.items[0]?.name)}<small>${r.guess !== null ? `Ai zis ${money(r.guess, c)}, costă ${money(r.price, c)}` : `Fără răspuns, costă ${money(r.price, c)}`}</small></span><b>+${r.points}</b></div>`).join("")}</div></div>`;
 }

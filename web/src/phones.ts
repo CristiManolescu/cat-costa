@@ -19,8 +19,8 @@ export function startPhones(reload: boolean): void {
   if (reload && savedGame("phones")) return create(saved?.name ?? "", true);
   $("pBody").innerHTML = `
     <div class="pcard">
-      <h2>Joc doar pe telefoane</h2>
-      <p class="mut">Creezi jocul pe telefonul tău și primești un cod. Ceilalți intră cu codul de pe telefoanele lor. Toată lumea vede produsele și rezultatele pe telefon.</p>
+      <h2>Joc fără televizor</h2>
+      <p class="mut">Creezi jocul aici și primești un cod. Ceilalți intră cu codul de pe telefoanele sau calculatoarele lor. Fiecare vede produsele și rezultatele pe ecranul lui.</p>
       <form id="cForm">
         <label for="cName">Numele tău</label><input id="cName" maxlength="16" autocomplete="nickname" value="${esc(saved?.name)}">
         <p class="small" id="cMsg"></p>
@@ -66,16 +66,17 @@ function bind(id: string, action: () => void): void {
 
 function controlsHTML(s: State): string {
   if (s.phase === "lobby") return `
-        <div class="pcard">
-          <h2>Joc doar pe telefoane</h2>
+        <div class="pcard lobby"><div class="cols"><div>
+          <h2>Joc fără televizor</h2>
           <p class="mut">Trimite-le celorlalți linkul sau spune-le codul. Cu codul, ei deschid ${siteText()}, aleg <b>Am un cod de joc</b> și scriu codul.</p>
           <div class="pcode">${esc(s.code)}</div>
           ${shareHTML(s.code)}
           <p class="small">În joc (${s.players.length}): ${s.players.map(p => esc(p.name)).join(", ")}</p>
+          </div><div>
           ${setupHTML(s)}
           <button id="cStart" style="width:100%">Începe jocul</button>
-          <p class="small" style="margin-top:10px">Joci și tu de pe telefonul ăsta. Tu treci la produsul următor după fiecare dezvăluire.</p>
-        </div>`;
+          <p class="small" style="margin-top:10px">Joci și tu de pe ecranul ăsta. Tu treci la produsul următor după fiecare dezvăluire.</p>
+        </div></div></div>`;
   // the round is in the id, so each round gets fresh buttons
   const round = `<!-- ${s.game}:${s.round} -->`;
   if (s.phase === "guess") return `${round}<button id="cReveal" class="red" style="width:100%;margin-top:12px">${isBasket(s) ? "Dezvăluie totalul acum" : "Dezvăluie prețul acum"}</button>`;

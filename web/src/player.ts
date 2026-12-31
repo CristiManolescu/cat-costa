@@ -55,7 +55,7 @@ function itemsHTML(s: State, r?: Reveal): string {
 function drawGuess(s: State, body: HTMLElement, guess: SendGuess): void {
   const eu = isHome(s), rent = isRent(s), mine = s.you?.guess ?? null, timer = `<span class="ptimer" id="pT"></span>`;
   body.innerHTML = `
-      <div class="pcard${eu ? " phome" : ""}">
+      <div class="pcard guess${eu ? " phome" : ""}">
         ${eu ? "" : timer}
         <div class="small">${unit(s)} ${s.round} din ${s.rounds}${isBasket(s) ? ". Scrie totalul." : ""}</div>
         ${itemsHTML(s)}
@@ -75,8 +75,8 @@ function drawGuess(s: State, body: HTMLElement, guess: SendGuess): void {
     else $("pSent").innerHTML = `<div class="sent">Ai trimis <b>${lei(v)}</b><br><span class="small">Poți schimba până se dezvăluie prețul.</span></div>`;
   };
   if (mine !== null) sent(mine);
-  // at a computer, alone: type right away (for a property the arrow keys stay on the photos)
-  if (s.screen === "solo" && !eu && window.matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true });
+  // at a computer: type right away (for a property the arrow keys stay on the photos)
+  if (!eu && window.matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true });
   if (home) bindHome(home, s.items[0]?.name ?? "");
   // large sums are easy to mistype: show the number as it was understood
   if (eu) input.oninput = () => { const v = parseEur(input.value, s.currency); echo(v ? `Adică ${money(v, s.currency)}` : "", false); };
@@ -98,20 +98,20 @@ const myScore = (s: State): number => s.scores.find(x => x.id === s.you?.id)?.sc
 function revealHTML(s: State, r: Reveal): string {
   const mine = r.results.find(x => x.id === s.you?.id), c = s.currency;
   return `
-      <div class="pcard">
+      <div class="pcard rev">
         <div class="pnx" id="pNx"></div>
         <div class="small">${unit(s)} ${s.round} din ${s.rounds}</div>
         ${itemsHTML(s, r)}
         <div class="pricetag preal"><div class="what">${isRent(s) ? "Chiria din anunț" : r.home ? "Prețul din anunț" : isBasket(s) ? "Totalul real" : "Prețul real"}</div>${priceTag(r.price, c)}${r.home ? homePerMeter(r.home) : ""}</div>
         ${r.home ? `<p class="src">Sursa prețului: ${homeSource(r.source, r.home)}</p>` : ""}
-        ${mine ? `<p style="margin:6px 0 14px">Tu ai zis ${money(mine.guess, c)}</p><div class="bigpts">+${mine.points}</div>${mine.fast ? `<p class="fastnote">Ai fost rapid: +${mine.fast} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte în runda asta. Total: ${myScore(s)}</p>` : `<p class="mut">N-ai trimis un preț în runda asta.</p><p>Total: <b>${myScore(s)}</b> puncte</p>`}
+        <div class="mine">${mine ? `<p style="margin:6px 0 14px">Tu ai zis ${money(mine.guess, c)}</p><div class="bigpts">+${mine.points}</div>${mine.fast ? `<p class="fastnote">Ai fost rapid: +${mine.fast} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte în runda asta. Total: ${myScore(s)}</p>` : `<p class="mut">N-ai trimis un preț în runda asta.</p><p>Total: <b>${myScore(s)}</b> puncte</p>`}</div>
       </div>${s.screen === "phones" ? tablesHTML(s) : ""}`;
 }
 
 function finalHTML(s: State): string {
   const i = s.scores.findIndex(x => x.id === s.you?.id);
   return `
-      <div class="pcard">
+      <div class="pcard fin">
         <h2>${i === 0 ? "Ai câștigat!" : "Gata jocul!"}</h2>
         ${i >= 0 ? `<div class="bigpts">Locul ${i+1}</div><p class="mut">${myScore(s)} puncte</p>` : ""}
         <p>Precizia echipei: <b>${s.teamPrecision}%</b></p>
@@ -122,5 +122,5 @@ function finalHTML(s: State): string {
 function tablesHTML(s: State): string {
   const me = (id: string): string => id === s.you?.id ? ' class="me"' : "", r = s.reveal, c = s.currency;
   const round = !r ? "" : `<h3>Runda asta</h3>${r.results.length ? `<ol class="ptab">${r.results.map(x => `<li${me(x.id)}><span>${esc(x.name)}</span><span>${money(x.guess, c)}</span><b>+${x.points}</b></li>`).join("")}</ol>` : `<p class="mut">Nimeni n-a trimis un preț.</p>`}${r.team ? `<p class="small">Media echipei: ${money(r.team.average, c)}</p>` : ""}`;
-  return `<div class="pcard" style="margin-top:12px">${round}<h3>${s.phase === "final" ? "Clasament final" : "Clasament"}</h3><ol class="ptab">${s.scores.map(x => `<li${me(x.id)}><span>${esc(x.name)}</span><span></span><b>${x.score} p</b></li>`).join("")}</ol></div>`;
+  return `<div class="pcard tabs" style="margin-top:12px">${round}<h3>${s.phase === "final" ? "Clasament final" : "Clasament"}</h3><ol class="ptab">${s.scores.map(x => `<li${me(x.id)}><span>${esc(x.name)}</span><span></span><b>${x.score} p</b></li>`).join("")}</ol></div>`;
 }

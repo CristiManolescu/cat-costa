@@ -69,7 +69,7 @@ test("reloads and lost connections don't lose anything", async ({ browser }) => 
 
 test("a game only on phones, with baskets", async ({ browser }) => {
   const host = await device(browser, "");
-  await host.getByRole("button", { name: "Joc doar pe telefoane" }).click();
+  await host.getByRole("button", { name: "Joc fără televizor" }).click();
   await host.getByLabel("Numele tău").fill("Gazda");
   await host.getByRole("button", { name: "Creează jocul" }).click();
   const code = await host.locator(".pcode").innerText({ timeout: 25_000 });
