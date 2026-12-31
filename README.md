@@ -7,7 +7,7 @@ Live: https://catcostapretul.ro/
 ## How it works
 
 - **Host on a TV ("Joc cu televizorul"):** open the site on the TV and pick "Joc cu televizorul". A 4-letter code appears.
-- **Phones-only game ("Joc doar pe telefoane"):** one person picks this option, types their name and gets a code. Everyone sees the products, the real price, their points, the round results and the standings on their own phone. The creator plays too and moves the game to the next product.
+- **Game without a TV ("Joc fără televizor"), on phones or computers:** one person picks this option, types their name and gets a code. Everyone sees the products, the real price, their points, the round results and the standings on their own screen. The creator plays too and moves the game to the next product.
 - **Alone ("Joc de unul singur"):** one player answers 5 or 10 questions, with no code and no connection to the game servers. The price shows right after each answer, and the end screen lists every answer. Up to 150 points per question (closeness, plus 50 within 2%); the best score for each kind of game is kept in the browser.
 - **Players ("Am un cod de joc"):** open the same site on a phone, pick "Am un cod de joc", type a name and the code.
 - **Invite link:** in the lobby, the host can send a link ("Trimite linkul") or show a QR code. Both open the game with the code filled in (`#joc=ABCD-…`; the part after the code is a fingerprint of the host's key), so players only type their name. Works with and without a TV.

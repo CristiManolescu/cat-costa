@@ -41,13 +41,13 @@ function soloFinal(){
   const b = G.best, u = cy(), max = G.hist.length * 150;
   const acc = Math.round(G.hist.reduce((t, h) => t + (h.g ? basePts(h.g, h.p) : 0), 0) / (G.hist.length || 1));
   return `
-    <div class="pcard">
+    <div class="pcard fin">
       <h2>Gata jocul!</h2>
       <div class="bigpts">${b.score} p</div>
       <p class="mut" style="margin:4px 0 14px">din ${max} posibile</p>
       <p style="margin:0">Precizie medie: <b>${acc}%</b></p>
       <p style="margin:4px 0 0">${b.record && b.prev ? `<b>Record nou!</b> Înainte aveai ${b.prev} p.` : b.record ? "Ăsta e primul tău record la jocul ăsta." : `Recordul tău: <b>${b.prev} p</b>`}</p>
     </div>
-    <h3 style="margin:20px 0 10px">Răspunsurile tale</h3>
-    <div class="bprices recap">${G.hist.map(h => `<div><img src="${esc(PIC(h.k[0]))}" alt=""><span>${esc(h.k.length > 1 ? `Coș de ${h.k.length} produse` : PBY[h.k[0]].n)}<small>${h.g ? `Ai zis ${money(h.g, u)}, costă ${money(h.p, u)}` : `Fără răspuns, costă ${money(h.p, u)}`}</small></span><b>+${h.pts}</b></div>`).join("")}</div>`;
+    <div class="recapbox"><h3>Răspunsurile tale</h3>
+    <div class="bprices recap">${G.hist.map(h => `<div><img src="${esc(PIC(h.k[0]))}" alt=""><span>${esc(h.k.length > 1 ? `Coș de ${h.k.length} produse` : PBY[h.k[0]].n)}<small>${h.g ? `Ai zis ${money(h.g, u)}, costă ${money(h.p, u)}` : `Fără răspuns, costă ${money(h.p, u)}`}</small></span><b>+${h.pts}</b></div>`).join("")}</div></div>`;
 }

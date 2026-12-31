@@ -114,7 +114,7 @@ function pTables(s){
   const me = id => id === P.pid ? ' class="me"' : "";
   const round = s.ph === "reveal" ? `<h3>Runda asta</h3>${(s.res || []).length ? `<ol class="ptab">${s.res.map(r => `<li${me(r[0])}><span>${esc(r[1])}</span><span>${money(r[2], s.u)}</span><b>+${r[3]}</b></li>`).join("")}</ol>` : `<p class="mut">Nimeni n-a trimis un preț.</p>`}${s.team ? `<p class="small">Media echipei: ${money(s.team.avg, s.u)}</p>` : ""}` : "";
   const sc = s.sc || [];
-  return `<div class="pcard" style="margin-top:12px">${round}<h3>${s.ph === "final" ? "Clasament final" : "Clasament"}</h3><ol class="ptab">${sc.map(r => `<li${me(r[0])}><span>${esc(r[1])}</span><span></span><b>${r[2]} p</b></li>`).join("")}</ol></div>`;
+  return `<div class="pcard tabs" style="margin-top:12px">${round}<h3>${s.ph === "final" ? "Clasament final" : "Clasament"}</h3><ol class="ptab">${sc.map(r => `<li${me(r[0])}><span>${esc(r[1])}</span><span></span><b>${r[2]} p</b></li>`).join("")}</ol></div>`;
 }
 function myRes(){ return (H.res || []).find(x => x[0] === P.pid); }
 function myScore(){ const x = (H.sc || []).find(x => x[0] === P.pid); return x ? x[2] : 0; }
@@ -143,7 +143,7 @@ function renderPlayer(){
       else $("pSent").innerHTML = err ? `<p class="small">${err}</p>` : v ? `<div class="sent">Ai trimis <b>${lei(v)}</b><br><span class="small">Poți schimba până se dezvăluie prețul.</span></div>` : "";
     };
     $("pBody").innerHTML = `
-      <div class="pcard${eu ? " phome" : ""}">
+      <div class="pcard guess${eu ? " phome" : ""}">
         ${eu ? "" : timer}
         <div class="small">${pUnit(s)} ${s.r} din ${s.n}${pIsBasket(s) ? ". Scrie totalul." : ""}</div>
         ${pItems(s)}
@@ -157,8 +157,8 @@ function renderPlayer(){
       </div>`;
     if (mine) say(mine);
     window.scrollTo(0, 0);
-    // at a computer, alone: type right away (for a property the arrow keys stay on the photos)
-    if (SOLO && !s.h && window.matchMedia("(pointer: fine)").matches) $("pG").focus({preventScroll:true});
+    // at a computer: type right away (for a property the arrow keys stay on the photos)
+    if (!s.h && window.matchMedia("(pointer: fine)").matches) $("pG").focus({preventScroll:true});
     if (s.h) bindHome($("pBody").querySelector(".home"), s.b[0][1]);
     // large sums are easy to mistype: show the number as it was understood
     if (eu) $("pG").oninput = () => { const v = parseEur($("pG").value, s.u); $("pEcho").textContent = v ? "Adică " + money(v, s.u) : ""; $("pEcho").className = ""; };
@@ -181,13 +181,13 @@ function renderPlayer(){
     const r = myRes();
     closeViewer();
     $("pBody").innerHTML = `
-      <div class="pcard">
+      <div class="pcard rev">
         <div class="pnx" id="pNx" data-k="${esc(key)}">${nxTxt}</div>
         <div class="small">${pUnit(s)} ${s.r} din ${s.n}</div>
         ${pItems(s, s.bp)}
         <div class="pricetag preal"><div class="what">${s.u === "rent" ? "Chiria din anunț" : s.h ? "Prețul din anunț" : pIsBasket(s) ? "Totalul real" : "Prețul real"}</div>${tagM(s.price, s.u)}${s.h ? homePpm(s.h) : ""}</div>
         ${s.h ? `<p class="src">Sursa prețului: ${homeSrc(s.h)}</p>` : ""}
-        ${r ? `<p style="margin:6px 0 14px">Tu ai zis ${money(r[2], s.u)}</p><div class="bigpts">+${r[3]}</div>${r[4] ? `<p class="fastnote">Ai fost rapid: +${r[4]} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte în runda asta. Total: ${myScore()}</p>` : `<p class="mut">N-ai trimis un preț în runda asta.</p><p>Total: <b>${myScore()}</b> puncte</p>`}
+        <div class="mine">${r ? `<p style="margin:6px 0 14px">Tu ai zis ${money(r[2], s.u)}</p><div class="bigpts">+${r[3]}</div>${r[4] ? `<p class="fastnote">Ai fost rapid: +${r[4]} incluse</p>` : ""}<p class="mut" style="margin:4px 0 0">puncte în runda asta. Total: ${myScore()}</p>` : `<p class="mut">N-ai trimis un preț în runda asta.</p><p>Total: <b>${myScore()}</b> puncte</p>`}</div>
       </div>${s.nt ? pTables(s) : ""}`;
     window.scrollTo(0, 0);
     return;
@@ -197,7 +197,7 @@ function renderPlayer(){
     if (SOLO){ $("pBody").innerHTML = soloFinal(); return; }
     const sc = s.sc || [], i = sc.findIndex(x => x[0] === P.pid);
     $("pBody").innerHTML = `
-      <div class="pcard">
+      <div class="pcard fin">
         <h2>${i === 0 ? "Ai câștigat!" : "Gata jocul!"}</h2>
         ${i >= 0 ? `<div class="bigpts">Locul ${i+1}</div><p class="mut">${sc[i][2]} puncte</p>` : ""}
         <p>Precizia echipei: <b>${s.tp || 0}%</b></p>
