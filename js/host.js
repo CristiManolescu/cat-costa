@@ -541,16 +541,17 @@ function renderCtl(force){
     }
     if (key !== ctlKey || force){
       el.innerHTML = `
-        <div class="pcard">
-          <h2>Joc doar pe telefoane</h2>
+        <div class="pcard lobby"><div class="cols"><div>
+          <h2>Joc fără televizor</h2>
           <p class="mut">${IN_CLAUDE ? "Spune-le celorlalți codul." : "Trimite-le celorlalți linkul sau spune-le codul."} Cu codul, ei deschid ${siteTxt()}, aleg <b>Am un cod de joc</b> și scriu codul.</p>
           <div class="pcode">${esc(G.code)}</div>
           <div class="share" id="share"></div>
           <p class="small" id="ctlPl"></p>
+          </div><div>
           ${setupHTML()}
           <button id="cStart" style="width:100%">Începe jocul</button>
-          <p class="small" style="margin-top:10px">Joci și tu de pe telefonul ăsta. Tu treci la produsul următor după fiecare dezvăluire.</p>
-        </div>`;
+          <p class="small" style="margin-top:10px">Joci și tu de pe ecranul ăsta. Tu treci la produsul următor după fiecare dezvăluire.</p>
+        </div></div></div>`;
       bindSetup(); renderShare();
       $("cStart").onclick = startGame;
     }
@@ -578,8 +579,8 @@ function startPhoneHost(){
   P.pid = saved.pid || ("p" + rid(8)); P.name = saved.name || "";
   $("pBody").innerHTML = `
     <div class="pcard">
-      <h2>Joc doar pe telefoane</h2>
-      <p class="mut">Creezi jocul pe telefonul tău și primești un cod. Ceilalți intră cu codul de pe telefoanele lor. Toată lumea vede produsele și rezultatele pe telefon.</p>
+      <h2>Joc fără televizor</h2>
+      <p class="mut">Creezi jocul aici și primești un cod. Ceilalți intră cu codul de pe telefoanele sau calculatoarele lor. Fiecare vede produsele și rezultatele pe ecranul lui.</p>
       <form id="cForm">
         <label for="cName">Numele tău</label><input id="cName" maxlength="16" autocomplete="nickname" value="${esc(P.name)}">
         <p class="small" id="cMsg"></p>
